@@ -212,7 +212,31 @@
     return zipParts(entries);
   }
 
-  const api = { build: build, crc32: crc32, decompressCode: decompressCode, romfsFiles: romfsFiles, readNcch: readNcch };
+  // Both inputs are fingerprinted by the master worker before extraction.
+  // Use the same SD layout and common-engine exheader settings as EN 1.5.
+  function buildCustom(source, patched) {
+    const oldFs=romfsFiles(source,readNcch(source).romfs);
+    const ncch=readNcch(patched), files=romfsFiles(patched,ncch.romfs);
+    const entries=[], prefix='luma/titles/00040000000B4A00/';
+    function add(path,data){entries.push({path:prefix+path,data:data,crc:crc32(data)});}
+    for(const name of oldFs.keys()) if(!files.has(name)) throw new Error('Unsupported removed RomFS file: '+name);
+    for(const [name,data] of files){
+      const old=oldFs.get(name);
+      if(old && old.length===data.length){
+        let i=0;while(i<data.length && old[i]===data[i])++i;
+        if(i===data.length)continue;
+      }
+      add('romfs/'+name,data);
+    }
+    const header=patched.slice(ncch.exheader,ncch.exheader+0x800);
+    const packed=exefsFile(patched,ncch.exefs,'.code');
+    add('code.bin',(header[13]&1) ? decompressCode(packed) : packed);
+    header[13]|=2;
+    add('exheader.bin',header);add('code.ips',new TextEncoder().encode('PATCHEOF'));
+    return zipParts(entries);
+  }
+
+  const api = { build: build, buildCustom: buildCustom, crc32: crc32, decompressCode: decompressCode, romfsFiles: romfsFiles, readNcch: readNcch };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TongariLuma = api;
 })(typeof self !== 'undefined' ? self : this);
