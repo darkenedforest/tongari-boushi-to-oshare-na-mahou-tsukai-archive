@@ -12,30 +12,25 @@ const ds = dsPatches.releases.filter(r => r.downloads.some(d => d.isLocal)).map(
 }));
 ---
 <section class="card patcher" id="web-patcher" data-worker={base+'/3ds-master/worker.js'} aria-labelledby="patch-title">
-  <header>
-    <img src={base+'/decorations/magic-lamp-crystal.png'} width="64" height="64" alt="" />
-    <div><h2 id="patch-title">Patch your ROM in your browser</h2>
-      <p>Choose the game above, then select your original Japanese ROM. Your file stays on your device.</p></div>
-  </header>
+  <h2 id="patch-title">ROM patcher</h2>
   <form>
-    <label class="rom"><strong id="rom-label">Nintendo DS ROM (.nds)</strong>
+    <label class="rom"><strong id="rom-label">DS ROM (.nds)</strong>
       <input type="file" name="rom" accept=".nds" required aria-labelledby="rom-label" />
     </label>
     <div data-options="ds">
       <details><summary>Patch version <span class="chosen-version"></span></summary>
         <label>English release <select name="version">{ds.map((v,i)=><option value={i}>v{v.version}{i===0?' (latest)':''}</option>)}</select></label>
-        <p>The patcher detects Rev 0 and Rev 1 automatically.</p>
       </details>
     </div>
     <div data-options="3ds" hidden>
-      <fieldset><legend>Languages to install</legend>{catalog.languages.map(l => <label><input type="checkbox" name="language" value={l.id} checked={['en','it','ja'].includes(l.id)} /> {l.label}</label>)}</fieldset>
-      <p>Keep Japanese checked to include the original language. With multiple languages installed, open <strong>Other → Language</strong> on the title screen. Restart the game after saving your choice.</p>
-      <fieldset><legend>Optional changes</legend>{catalog.features.map(f => <label><input type="checkbox" name="feature" value={f.id}/> {f.label}</label>)}</fieldset>
-      <fieldset><legend>Where will you play?</legend>
+      <fieldset><legend>Languages</legend>{catalog.languages.map(l => <label><input type="checkbox" name="language" value={l.id} checked={['en','it','ja'].includes(l.id)} /> {l.label}</label>)}</fieldset>
+
+      <fieldset><legend>Features</legend>{catalog.features.map(f => <label><input type="checkbox" name="feature" value={f.id}/> {f.label}</label>)}</fieldset>
+      <fieldset><legend>Output</legend>
         <label><input type="radio" name="target" value="cci" checked /> Azahar emulator (.cci)</label>
         <label><input type="radio" name="target" value="luma" /> Nintendo 3DS with Luma3DS (.zip)</label>
       </fieldset>
-      <p>This preview has been tested in Azahar. Physical 3DS testing is open. <a href={base+'/bug-reports/#3ds'}>Report a 3DS issue</a></p>
+
     </div>
     <button class="btn" type="submit" disabled>Build ROM</button>
     <p role="status" aria-live="polite"></p>
@@ -63,16 +58,9 @@ const ds = dsPatches.releases.filter(r => r.downloads.some(d => d.isLocal)).map(
     if(url)URL.revokeObjectURL(url);
     url='';download.hidden=true;download.removeAttribute('href');saveHelp.hidden=true;
   }
-  function syncFeatures(){
-    const prices=form.querySelector<HTMLInputElement>('input[value="price-advice"]');
-    if(prices){
-      prices.disabled=game==='3ds'&&!form.querySelector<HTMLInputElement>('input[name=language][value=en]')!.checked;
-      if(prices.disabled)prices.checked=false;
-    }
-  }
   function refresh(){
     if(worker)return;
-    resetResult();syncFeatures();
+    resetResult();
     const valid=game==='ds'||!!recipe();
     submit.disabled=!valid||!input.files?.length;
     status.textContent=valid?'':selection('language')?'This combination is unavailable. Change the selected options.':'Select at least one language.';
@@ -87,7 +75,7 @@ const ds = dsPatches.releases.filter(r => r.downloads.some(d => d.isLocal)).map(
     game=next;host.dataset.game=game;
     form.querySelectorAll<HTMLElement>('[data-options]').forEach(el=>el.hidden=el.dataset.options!==game);
     input.value='';input.accept=game==='ds'?'.nds':'.3ds,.cci';
-    form.querySelector('#rom-label')!.textContent=game==='ds'?'Nintendo DS ROM (.nds)':'Decrypted Nintendo 3DS ROM (.3ds or .cci)';
+    form.querySelector('#rom-label')!.textContent=game==='ds'?'DS ROM (.nds)':'3DS ROM (.3ds or .cci)';
     refresh();
   }
   window.addEventListener('patch-game-change',e=>selectGame((e as CustomEvent).detail==='3ds'?'3ds':'ds'));
@@ -99,7 +87,7 @@ const ds = dsPatches.releases.filter(r => r.downloads.some(d => d.isLocal)).map(
     if(worker||!file||(game==='3ds'&&!r))return;
     resetResult();
     const task=new Worker(host.dataset.worker!);worker=task;lock(true);status.textContent='Checking your ROM…';
-    function finish(){task.terminate();worker=null;lock(false);syncFeatures();}
+    function finish(){task.terminate();worker=null;lock(false);}
     task.onmessage=({data})=>{
       if(task!==worker)return;
       if(data.status){status.textContent=data.status;return;}
@@ -117,10 +105,10 @@ const ds = dsPatches.releases.filter(r => r.downloads.some(d => d.isLocal)).map(
 </script>
 <style>
   .patcher{margin:1.5rem 0 2rem;padding:clamp(1.25rem,3vw,2rem);border-top:4px solid var(--color-purple-400);background:var(--surface-strong)}
-  header{display:flex;gap:1rem;align-items:center}header img{object-fit:contain}h2{margin:0}p{margin:.45rem 0;color:var(--color-ink-soft)}form{margin:1.2rem 0 .5rem}
+  h2{margin:0}p{margin:.45rem 0;color:var(--color-ink-soft)}form{margin:1.2rem 0 .5rem}
   .rom{display:grid;gap:.55rem;padding:1rem;background:var(--color-purple-50);border-radius:var(--radius-sm)}input[type=file]{max-width:100%}
   fieldset{border:0;padding:0;margin:1.1rem 0 .35rem}legend,summary{font-weight:700}fieldset label{display:inline-flex;gap:.4rem;align-items:center;margin:.35rem 1rem .35rem 0}
   details{margin:1rem 0}summary{cursor:pointer}details label{display:block;margin-top:.6rem}select{font:inherit}.chosen-version{font-weight:500}
   button{margin-top:1rem}button:disabled{opacity:.6}a.download{display:inline-block;margin:.4rem 0;font-weight:700}
-  [hidden],a.download[hidden]{display:none}small{color:var(--color-ink-soft)}@media(max-width:520px){header img{width:44px;height:44px}header{align-items:flex-start}fieldset label{display:flex}}
+  [hidden],a.download[hidden]{display:none}small{color:var(--color-ink-soft)}@media(max-width:520px){fieldset label{display:flex}}
 </style>

@@ -104,11 +104,7 @@ function renderInline(text: string): Array<{ kind: 'text' | 'bold'; value: strin
       <span>Patches</span>
     </p>
     <h1>Patches <span class="sparkle-mark" aria-hidden="true">✦</span></h1>
-    <p class="lede">
-      Fan-translation patches for two Japan-only Tongari Boushi games: an
-      English patch for the DS game <span lang="ja">{gds.titleJa}</span>, and
-      Italian and English patches for the 3DS game <span lang="ja">{g3.titleJa}</span>.
-    </p>
+
   </section>
 
   <!-- ───────────────────────── Game picker: one column per game ─────────── -->
@@ -120,7 +116,6 @@ function renderInline(text: string): Array<{ kind: 'text' | 'bold'; value: strin
         <span class="game-col-platform">DS</span>
         <span class="game-col-title" lang="ja">{gds.titleJa}</span>
         <span class="game-col-romaji">{gds.titleRomaji}</span>
-        <span class="game-col-status">Latest: <strong>v{latest.version}</strong> · {formatDate(latest.date)}</span>
       </div>
     </a>
     <a class="game-col" href="#3ds" data-game="3ds"
@@ -130,11 +125,6 @@ function renderInline(text: string): Array<{ kind: 'text' | 'bold'; value: strin
         <span class="game-col-platform">3DS</span>
         <span class="game-col-title" lang="ja">{g3.titleJa}</span>
         <span class="game-col-romaji">{g3.titleRomaji}</span>
-        <span class="game-col-status">
-          {latest3ds
-            ? <>{latestByLang3ds.map((r: any, i: number) => <>{i > 0 && ' · '}{`${r.language ?? 'Italian'} `}<strong>v{r.version}</strong></>)}</>
-            : <>In progress — no release yet</>}
-        </span>
       </div>
     </a>
   </nav>
