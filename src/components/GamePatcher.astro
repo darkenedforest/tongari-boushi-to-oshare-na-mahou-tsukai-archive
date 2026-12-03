@@ -2,6 +2,9 @@
 import catalog from '../data/master-3ds-release.json';
 import dsPatches from '../../public/data/patches.json';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const pageLanguage = (Astro.currentLocale || 'en').split('-')[0];
+const featureLabel = (feature: { label: string, labels?: Record<string, string> }) =>
+  feature.labels?.[pageLanguage] ?? feature.label;
 const ds = dsPatches.releases.filter(r => r.downloads.some(d => d.isLocal)).map(r => ({
   version: r.version,
   result: r.patchedRomSha256 ?? null,
@@ -25,7 +28,7 @@ const ds = dsPatches.releases.filter(r => r.downloads.some(d => d.isLocal)).map(
     <div data-options="3ds" hidden>
       <fieldset><legend>Languages</legend>{catalog.languages.map(l => <label><input type="checkbox" name="language" value={l.id} checked={['en','it','ja'].includes(l.id)} /> {l.label}</label>)}</fieldset>
 
-      <fieldset><legend>Features</legend>{catalog.features.map(f => <label><input type="checkbox" name="feature" value={f.id}/> {f.label}</label>)}</fieldset>
+      <fieldset><legend>Features</legend>{catalog.features.map(f => <label><input type="checkbox" name="feature" value={f.id}/> {featureLabel(f)}</label>)}</fieldset>
       <fieldset><legend>Output</legend>
         <label><input type="radio" name="target" value="cci" checked /> Azahar emulator (.cci)</label>
         <label><input type="radio" name="target" value="luma" /> Nintendo 3DS with Luma3DS (.zip)</label>
