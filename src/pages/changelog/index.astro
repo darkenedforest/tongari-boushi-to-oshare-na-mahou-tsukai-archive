@@ -2,6 +2,8 @@
 import GameBadge from '../../components/GameBadge.astro';
 import Layout from '../../layouts/Layout.astro';
 import SubscribeSeal from '../../components/SubscribeSeal.astro';
+import v28meta from '../../data/changelog_v2.8_meta.json';
+import v27meta from '../../data/changelog_v2.7_meta.json';
 import v264meta from '../../data/changelog_v2.6.4_meta.json';
 import v263meta from '../../data/changelog_v2.6.3_meta.json';
 import v262meta from '../../data/changelog_v2.6.2_meta.json';
@@ -37,13 +39,14 @@ type ReleaseCard = {
 };
 
 const releases: ReleaseCard[] = [
+  { version: v28meta.version, date: v28meta.date, headline: v28meta.headline, href: `${base}/changelog/v2.8/`, totalChanges: v28meta.counts.playerChanges, isLatest: true },
+  { version: v27meta.version, date: v27meta.date, headline: v27meta.headline, href: `${base}/changelog/v2.7/`, totalChanges: v27meta.counts.playerChanges },
   {
     version: v264meta.version,
     date: v264meta.date,
     href: `${base}/changelog/v2.6.4/`,
     headline: v264meta.headline,
     totalChanges: v264meta.counts.bootFix + v264meta.counts.nessieCaseFix,
-    isLatest: true,
   },
   {
     version: v263meta.version,

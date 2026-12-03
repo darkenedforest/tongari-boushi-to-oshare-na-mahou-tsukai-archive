@@ -1,0 +1,31 @@
+{
+  "version": "2.7",
+  "date": "2026-12-04",
+  "edition": "Stable",
+  "headline": "Translated artwork on the v2.6.4 game code",
+  "summary": "v2.7 adds the English artwork to the existing v2.6.4 DS translation. Choose this edition to keep the same game code as v2.6.4.",
+  "otherChanges": [
+    "Shop signs, magazine pages, classroom boards and menus now have English artwork.",
+    "Request results and deadlines, the lucky bags and the handmade soba stand have English labels.",
+    "Clothing prints, decorative calligraphy and unreadable marks keep their original artwork."
+  ],
+  "patchedRomSha256": "7652f38e53daec476361a7b841745255b5a763c421f73b2f2d32f30224daa6a3",
+  "downloads": [
+    {
+      "label": "Japanese Rev 0",
+      "romMd5": "a37fc3e00813fd05d47cd770e4f9e958",
+      "isLocal": true,
+      "url": "https://storage.googleapis.com/media-library-119506-public/patches/ds/tongari-boushi-en-v2.7-rev0.xdelta",
+      "patchSizeBytes": 20214313,
+      "patchSha256": "f71e49dc89673235c2ffe3a1bb5e28c7cda4561a02b86214c8eb0ff1e873a555"
+    },
+    {
+      "label": "Japanese Rev 1",
+      "romMd5": "bef1d8ad5f80ceb8886331ecf33bc467",
+      "isLocal": true,
+      "url": "https://storage.googleapis.com/media-library-119506-public/patches/ds/tongari-boushi-en-v2.7-rev1.xdelta",
+      "patchSizeBytes": 8813892,
+      "patchSha256": "f84a9be12f619209f254dfa2695501f5f0a58348d2681c2c29c7e129e4c15f94"
+    }
+  ]
+}

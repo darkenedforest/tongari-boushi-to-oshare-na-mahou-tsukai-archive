@@ -23,6 +23,84 @@
   },
   "releases": [
     {
+      "version": "2.8",
+      "date": "2026-12-04",
+      "edition": "Optimized",
+      "headline": "Translated artwork and game performance improvements",
+      "summary": "v2.8 includes the same English artwork as v2.7 and adds 15 game-engine improvements. If you encounter a problem with v2.8, you can switch to v2.7 and keep the artwork.",
+      "changes": [
+        "Includes the full v2.7 artwork update.",
+        "Includes improvements to character lookup, classroom updates and resource loading.",
+        "Includes the English ending credits and dialogue corrections from the optimized build."
+      ],
+      "companionVersion": "2.7",
+      "changelogUrl": "/changelog/v2.8/",
+      "revGuidance": "Apply this patch to a clean Japanese DS ROM. Choose the download that matches its MD5.",
+      "patchedRomSha256": "7247a2bf099866f3ab7f0fc542d77c458f47b1c12260287b03ca684701ada626",
+      "patchedRomMd5": "1f1905542f38c1990d32c5ef4bdea011",
+      "downloads": [
+        {
+          "label": "Japanese Rev 0",
+          "romMd5": "a37fc3e00813fd05d47cd770e4f9e958",
+          "isLocal": true,
+          "url": "https://storage.googleapis.com/media-library-119506-public/patches/ds/tongari-boushi-en-v2.8-rev0.xdelta",
+          "patchSizeBytes": 21256106,
+          "patchSha256": "458bc44295f49c88dcfd51d15355f7963ab6f80df86ede86782d5179dfbf2897"
+        },
+        {
+          "label": "Japanese Rev 1",
+          "romMd5": "bef1d8ad5f80ceb8886331ecf33bc467",
+          "isLocal": true,
+          "url": "https://storage.googleapis.com/media-library-119506-public/patches/ds/tongari-boushi-en-v2.8-rev1.xdelta",
+          "patchSizeBytes": 9985780,
+          "patchSha256": "ea117c6d7d564f7ff9fc4b9ae4861dfa079976bd09908277ef41a4058c758e4e"
+        }
+      ],
+      "announcement": {
+        "subject": "DS English patches v2.7 and v2.8",
+        "paragraphs": [
+          "We released two English patches for Tongari Boushi on DS.",
+          "v2.7 adds the translated artwork and keeps the v2.6.4 game code. v2.8 includes the same artwork and adds performance improvements.",
+          "If you run into a bug with v2.8, you can use v2.7 and keep the translated artwork."
+        ]
+      }
+    },
+    {
+      "version": "2.7",
+      "date": "2026-12-04",
+      "edition": "Stable",
+      "headline": "Translated artwork on the v2.6.4 game code",
+      "summary": "v2.7 adds the English artwork to the existing v2.6.4 DS translation. Choose this edition to keep the same game code as v2.6.4.",
+      "changes": [
+        "Shop signs, magazine pages, classroom boards and menus now have English artwork.",
+        "Request results and deadlines, the lucky bags and the handmade soba stand have English labels.",
+        "Clothing prints, decorative calligraphy and unreadable marks keep their original artwork."
+      ],
+      "companionVersion": "2.8",
+      "changelogUrl": "/changelog/v2.7/",
+      "revGuidance": "Apply this patch to a clean Japanese DS ROM. Choose the download that matches its MD5.",
+      "patchedRomSha256": "7652f38e53daec476361a7b841745255b5a763c421f73b2f2d32f30224daa6a3",
+      "patchedRomMd5": "c3a3483b69e2efe53bb1018762cbc138",
+      "downloads": [
+        {
+          "label": "Japanese Rev 0",
+          "romMd5": "a37fc3e00813fd05d47cd770e4f9e958",
+          "isLocal": true,
+          "url": "https://storage.googleapis.com/media-library-119506-public/patches/ds/tongari-boushi-en-v2.7-rev0.xdelta",
+          "patchSizeBytes": 20214313,
+          "patchSha256": "f71e49dc89673235c2ffe3a1bb5e28c7cda4561a02b86214c8eb0ff1e873a555"
+        },
+        {
+          "label": "Japanese Rev 1",
+          "romMd5": "bef1d8ad5f80ceb8886331ecf33bc467",
+          "isLocal": true,
+          "url": "https://storage.googleapis.com/media-library-119506-public/patches/ds/tongari-boushi-en-v2.7-rev1.xdelta",
+          "patchSizeBytes": 8813892,
+          "patchSha256": "f84a9be12f619209f254dfa2695501f5f0a58348d2681c2c29c7e129e4c15f94"
+        }
+      ]
+    },
+    {
       "version": "2.6.4",
       "date": "2026-10-15",
       "headline": "The game starts without the lid trick, and Nessie's mystery can be finished",

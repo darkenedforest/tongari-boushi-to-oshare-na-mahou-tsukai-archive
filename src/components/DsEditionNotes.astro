@@ -1,0 +1,42 @@
+---
+import Layout from '../layouts/Layout.astro';
+interface Props {
+  release: {
+    version: string; date: string; edition: string; headline: string; summary: string;
+    otherChanges: string[]; patchedRomSha256: string;
+    downloads: { label: string; url: string; romMd5: string }[];
+  };
+}
+const { release } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const other = release.edition === 'Stable' ? '2.8' : '2.7';
+const date = new Date(release.date + 'T00:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+---
+<Layout title={`DS English patch v${release.version} · ${release.edition}`}>
+  <header>
+    <a href={base+'/changelog/'}>Changelog</a>
+    <h1>DS v{release.version} · {release.edition}</h1>
+    <time datetime={release.date}>{date}</time>
+    <p>{release.summary}</p>
+  </header>
+  <section class="card">
+    <h2>What changed</h2>
+    <ul>{release.otherChanges.map(change => <li>{change}</li>)}</ul>
+    <a href={base+'/changelog/v'+other+'/'}>Compare v{other}</a>
+  </section>
+  <section class="card">
+    <h2>Downloads</h2>
+    <p>Choose the patch for your clean Japanese DS cartridge. To change editions, start again from the original ROM.</p>
+    <p><a href={base+'/patches/#web-patcher'}>Patch in your browser</a></p>
+    <ul>{release.downloads.map(file => <li><a href={file.url}>{file.label} patch</a> · MD5 <code>{file.romMd5}</code></li>)}</ul>
+    <p>Patched ROM SHA-256 <code>{release.patchedRomSha256}</code></p>
+  </section>
+</Layout>
+<style>
+  header { padding: 2.5rem 0 1rem; }
+  h1, h2 { color: var(--color-ink); }
+  header p, section p, li { line-height: 1.6; }
+  time { color: var(--color-ink-soft); }
+  section { padding: 1.5rem; margin: 1rem 0; }
+  code { overflow-wrap: anywhere; }
+</style>

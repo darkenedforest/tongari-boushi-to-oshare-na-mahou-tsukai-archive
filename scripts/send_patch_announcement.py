@@ -206,6 +206,17 @@ def build_email(release: dict) -> tuple[str, str, str]:
     )
     unsub_url = f"{SITE_URL}/patches/#subscribe"
 
+    announcement = release.get("announcement")
+    if announcement:
+        from html import escape
+        paragraphs = announcement["paragraphs"]
+        footer = 'To unsubscribe, reply with "unsubscribe" or use the subscription form.'
+        text = "\n\n".join([*paragraphs, "Downloads and release notes\n" + patches_url, footer + "\n" + unsub_url])
+        html = "".join(f"<p>{escape(p)}</p>" for p in paragraphs)
+        html += f'<p><a href="{escape(patches_url)}">Downloads and release notes</a></p>'
+        html += f'<p><small>{escape(footer)} <a href="{escape(unsub_url)}">Subscription form</a></small></p>'
+        return announcement["subject"], text, html
+
     # A release may carry one `callout`: the thing every player needs to
     # act on (v2.6.3: repair / update the bulletin board in your save).
     # It goes right after the summary, before the change list, in both

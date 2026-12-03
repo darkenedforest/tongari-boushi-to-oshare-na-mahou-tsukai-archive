@@ -1,0 +1,31 @@
+{
+  "version": "2.8",
+  "date": "2026-12-04",
+  "edition": "Optimized",
+  "headline": "Translated artwork and game performance improvements",
+  "summary": "v2.8 includes the same English artwork as v2.7 and adds 15 game-engine improvements. If you encounter a problem with v2.8, you can switch to v2.7 and keep the artwork.",
+  "otherChanges": [
+    "Includes the full v2.7 artwork update.",
+    "Includes improvements to character lookup, classroom updates and resource loading.",
+    "Includes the English ending credits and dialogue corrections from the optimized build."
+  ],
+  "patchedRomSha256": "7247a2bf099866f3ab7f0fc542d77c458f47b1c12260287b03ca684701ada626",
+  "downloads": [
+    {
+      "label": "Japanese Rev 0",
+      "romMd5": "a37fc3e00813fd05d47cd770e4f9e958",
+      "isLocal": true,
+      "url": "https://storage.googleapis.com/media-library-119506-public/patches/ds/tongari-boushi-en-v2.8-rev0.xdelta",
+      "patchSizeBytes": 21256106,
+      "patchSha256": "458bc44295f49c88dcfd51d15355f7963ab6f80df86ede86782d5179dfbf2897"
+    },
+    {
+      "label": "Japanese Rev 1",
+      "romMd5": "bef1d8ad5f80ceb8886331ecf33bc467",
+      "isLocal": true,
+      "url": "https://storage.googleapis.com/media-library-119506-public/patches/ds/tongari-boushi-en-v2.8-rev1.xdelta",
+      "patchSizeBytes": 9985780,
+      "patchSha256": "ea117c6d7d564f7ff9fc4b9ae4861dfa079976bd09908277ef41a4058c758e4e"
+    }
+  ]
+}

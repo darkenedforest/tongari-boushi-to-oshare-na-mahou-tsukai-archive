@@ -1,0 +1,10 @@
+{
+  "version": "2.8",
+  "date": "2026-12-04",
+  "headline": "Translated artwork and game performance improvements",
+  "summary": "v2.8 includes the same English artwork as v2.7 and adds 15 game-engine improvements. If you encounter a problem with v2.8, you can switch to v2.7 and keep the artwork.",
+  "previousVersionLabel": "v2.7",
+  "counts": {
+    "playerChanges": 3
+  }
+}
