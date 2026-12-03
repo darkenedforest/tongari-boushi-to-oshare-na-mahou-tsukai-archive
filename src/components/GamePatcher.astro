@@ -6,14 +6,13 @@ const pageLanguage = (Astro.currentLocale || 'en').split('-')[0];
 const featureLabel = (feature: { label: string, labels?: Record<string, string> }) =>
   feature.labels?.[pageLanguage] ?? feature.label;
 const ds = dsPatches.releases.filter(r => r.downloads.some(d => d.isLocal)).map(r => ({
-  version: r.version, edition: r.edition,
+  version: r.version,
   result: r.patchedRomSha256 ?? null,
   revisions: r.downloads.filter(d => d.isLocal).map(d => ({
     label: d.label, md5: d.romMd5, sha256: d.patchSha256,
     file: /^https?:\/\//.test(d.url) ? d.url : base + '/' + d.url.replace(/^\/+/, ''),
   })),
 }));
-const dsDefault = ds.findIndex(r => r.version === dsPatches.releases[0].companionVersion && r.edition === "Stable");
 ---
 <section class="card patcher" id="web-patcher" data-worker={base+'/3ds-master/worker.js'} aria-labelledby="patch-title">
   <h2 id="patch-title">ROM patcher</h2>
@@ -22,8 +21,8 @@ const dsDefault = ds.findIndex(r => r.version === dsPatches.releases[0].companio
       <input type="file" name="rom" accept=".nds" required aria-labelledby="rom-label" />
     </label>
     <div data-options="ds">
-      <details open><summary>Patch version <span class="chosen-version"></span></summary>
-        <label>English release <select name="version">{ds.map((v,i)=><option value={i} selected={i === Math.max(0, dsDefault)}>v{v.version}{v.edition ? " · " + v.edition : ""}</option>)}</select></label>
+      <details><summary>Patch version <span class="chosen-version"></span></summary>
+        <label>English release <select name="version">{ds.map((v,i)=><option value={i}>v{v.version}{i===0?' (latest)':''}</option>)}</select></label>
       </details>
     </div>
     <div data-options="3ds" hidden>

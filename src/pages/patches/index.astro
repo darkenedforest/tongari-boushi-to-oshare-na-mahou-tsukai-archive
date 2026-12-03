@@ -10,10 +10,8 @@ import { GAMES } from '../../data/games';
 const base = import.meta.env.BASE_URL;
 
 const releases = patchData.releases;
-const newest = releases[0];
-const companion = releases.find(r => r.version === newest.companionVersion);
-const featured = companion ? [companion, newest] : [newest];
-const olderReleases = releases.filter(r => !featured.includes(r));
+const latest = releases[0];
+const olderReleases = releases.slice(1);
 const legacy = patchData.legacy;
 const patcher = patchData.patcherInfo;
 
@@ -175,13 +173,12 @@ function renderInline(text: string): Array<{ kind: 'text' | 'bold'; value: strin
   <section class="releases">
     <h2>Release history</h2>
 
-    {featured.map(latest => (
-    <article class="release latest" id={'ds-v' + latest.version}>
+    <article class="release latest">
       <img class="release-sprite" src={`${base}/decorations/magic-lamp-gold.png`} alt="" aria-hidden="true" />
       <header class="release-head">
         <div class="version-line">
           <span class="version-tag">v{latest.version}</span>
-          <span class="latest-chip">{latest.edition ?? "Latest"}</span>
+          <span class="latest-chip" aria-label="Latest release">Latest</span>
         </div>
         <time datetime={latest.date}>{formatDate(latest.date)}</time>
       </header>
@@ -275,7 +272,6 @@ function renderInline(text: string): Array<{ kind: 'text' | 'bold'; value: strin
         )}
       </div>
     </article>
-    ))}
 
     {olderReleases.length > 0 && (
       <div class="older">

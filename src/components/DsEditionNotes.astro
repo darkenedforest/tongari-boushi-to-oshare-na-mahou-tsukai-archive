@@ -1,42 +1,222 @@
 ---
 import Layout from '../layouts/Layout.astro';
-interface Props {
-  release: {
-    version: string; date: string; edition: string; headline: string; summary: string;
-    otherChanges: string[]; patchedRomSha256: string;
-    downloads: { label: string; url: string; romMd5: string }[];
-  };
+import type releaseData from '../data/changelog_v2.7.json';
+interface Props { release: typeof releaseData }
+const { release: data } = Astro.props;
+
+const base = import.meta.env.BASE_URL;
+
+function formatDate(iso: string): string {
+  const d = new Date(iso + 'T00:00:00Z');
+  return d.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
 }
-const { release } = Astro.props;
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const other = release.edition === 'Stable' ? '2.8' : '2.7';
-const date = new Date(release.date + 'T00:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+
+
 ---
-<Layout title={`DS English patch v${release.version} · ${release.edition}`}>
-  <header>
-    <a href={base+'/changelog/'}>Changelog</a>
-    <h1>DS v{release.version} · {release.edition}</h1>
-    <time datetime={release.date}>{date}</time>
-    <p>{release.summary}</p>
-  </header>
-  <section class="card">
-    <h2>What changed</h2>
-    <ul>{release.otherChanges.map(change => <li>{change}</li>)}</ul>
-    <a href={base+'/changelog/v'+other+'/'}>Compare v{other}</a>
+
+<Layout title={`Changelog · v${data.version}`}>
+  <section class="page-header">
+    <p class="breadcrumb">
+      <a href={`${base}/`}>Home</a>
+      <span aria-hidden="true">›</span>
+      <a href={`${base}/changelog/`}>Changelog</a>
+      <span aria-hidden="true">›</span>
+      <span>v{data.version}</span>
+    </p>
+    <div class="header-sprites" aria-hidden="true">
+      <img src={`${base}/decorations/butterfly-yellow.png`} alt="" />
+      <img src={`${base}/decorations/magic-lamp-crystal.png`} alt="" />
+      <img src={`${base}/decorations/dragonfly.png`} alt="" />
+    </div>
+    <div class="title-row">
+      <h1>v{data.version} <span class="sparkle-mark" aria-hidden="true">✦</span></h1>
+      <time datetime={data.date}>{formatDate(data.date)}</time>
+    </div>
+    <p class="lede">{data.headline}</p>
+    <p class="back-link">
+      <a href={`${base}/changelog/`}>← Back to changelog index</a>
+      <span class="sep">·</span>
+      <a href={`${base}/patches/`}>Download patches</a>
+    </p>
   </section>
-  <section class="card">
-    <h2>Downloads</h2>
-    <p>Choose the patch for your clean Japanese DS cartridge. To change editions, start again from the original ROM.</p>
-    <p><a href={base+'/patches/#web-patcher'}>Patch in your browser</a></p>
-    <ul>{release.downloads.map(file => <li><a href={file.url}>{file.label} patch</a> · MD5 <code>{file.romMd5}</code></li>)}</ul>
-    <p>Patched ROM SHA-256 <code>{release.patchedRomSha256}</code></p>
+
+  <section class="summary card">
+    <h2>Release summary</h2>
+    <p>{data.summary}</p>
   </section>
-</Layout>
+
+  <section class="changes">
+    <h2>What changed for players</h2>
+    <div class="change-list">
+      {data.otherChanges.map((c) => (
+        <article class="change-card">
+          <h3>{c.title}</h3>
+          <p>{c.body}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="ship-info card">
+    <h2>How v{data.version} shipped</h2>
+    <ul class="ship-files">
+      {data.downloads.map(file => <li><a href={file.url}>{file.label} patch</a> · MD5 <code>{file.romMd5}</code></li>)}
+      <li>Patched ROM SHA-256: <code>{data.patchedRomSha256}</code></li>
+    </ul>
+  </section>
+
+  <section class="source card">
+    <h2>Source</h2>
+    <ul>
+      <li><code>notes/CHANGELOG_v{data.version}.md</code> — release notes.</li>
+    </ul>
+  </section>
+  </Layout>
+
 <style>
-  header { padding: 2.5rem 0 1rem; }
-  h1, h2 { color: var(--color-ink); }
-  header p, section p, li { line-height: 1.6; }
-  time { color: var(--color-ink-soft); }
-  section { padding: 1.5rem; margin: 1rem 0; }
-  code { overflow-wrap: anywhere; }
+  .page-header { padding: 40px 0 20px; }
+  .breadcrumb {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    color: var(--color-ink-soft);
+    font-size: 0.9rem;
+    margin: 0 0 12px;
+    flex-wrap: wrap;
+  }
+  .breadcrumb a {
+    color: var(--color-purple-400);
+    font-weight: 600;
+  }
+  .header-sprites {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin: 6px 0 4px;
+    opacity: 0.78;
+  }
+  .header-sprites img {
+    width: 40px;
+    height: 40px;
+  }
+  .header-sprites img:nth-child(2) {
+    width: 48px;
+    height: 48px;
+  }
+  .title-row {
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin: 0 0 8px;
+  }
+  .title-row h1 {
+    margin: 0;
+  }
+  .title-row time {
+    color: var(--color-ink-soft);
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .sparkle-mark {
+    color: var(--color-pink-400);
+  }
+  .lede {
+    max-width: 72ch;
+    line-height: 1.6;
+    color: var(--color-ink);
+    font-size: 1.02rem;
+  }
+  .back-link {
+    margin: 14px 0 0;
+    font-size: 0.92rem;
+  }
+  .back-link a {
+    color: var(--color-purple-400);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .back-link a:hover {
+    color: var(--color-pink-600);
+  }
+  .back-link .sep {
+    margin: 0 8px;
+    color: var(--color-ink-soft);
+    opacity: 0.5;
+  }
+  .summary, .ship-info, .source {
+    padding: 22px 26px;
+    margin: 20px 0;
+    background: var(--surface-strong);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-pink-100);
+    box-shadow: var(--shadow-soft);
+  }
+  .summary h2, .ship-info h2, .source h2, .changes h2 {
+    margin: 0 0 12px;
+    font-size: 1.2rem;
+    color: var(--color-purple-600);
+  }
+  .summary p, .ship-info p, .source ul {
+    line-height: 1.6;
+    color: var(--color-ink);
+    margin: 0 0 8px;
+  }
+  .ship-note {
+    background: var(--color-pink-50);
+    border-left: 3px solid var(--color-pink-400);
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+  }
+  .ship-files {
+    margin: 8px 0 0;
+    padding-left: 22px;
+    line-height: 1.7;
+    font-size: 0.92rem;
+  }
+  .ship-files code {
+    background: var(--color-purple-50);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.88em;
+  }
+  .changes {
+    margin: 20px 0;
+  }
+  .counters {
+    color: var(--color-ink-soft);
+    font-size: 0.92rem;
+    margin: 0 0 16px;
+  }
+  .counters strong {
+    color: var(--color-purple-600);
+  }
+  .change-list {
+    display: grid;
+    gap: 14px;
+  }
+  .change-card {
+    padding: 20px 24px;
+    background: var(--surface-strong);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-pink-100);
+    box-shadow: var(--shadow-soft);
+  }
+  .change-card h3 {
+    margin: 0 0 8px;
+    color: var(--color-pink-600);
+    font-size: 1.05rem;
+  }
+  .change-card p {
+    margin: 0;
+    line-height: 1.6;
+    color: var(--color-ink);
+    font-size: 0.95rem;
+  }
 </style>

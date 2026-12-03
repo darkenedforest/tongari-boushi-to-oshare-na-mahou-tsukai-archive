@@ -1,13 +1,21 @@
 {
   "version": "2.8",
   "date": "2026-12-04",
-  "edition": "Optimized",
-  "headline": "Translated artwork and game performance improvements",
-  "summary": "v2.8 includes the same English artwork as v2.7 and adds 15 game-engine improvements. If you encounter a problem with v2.8, you can switch to v2.7 and keep the artwork.",
+  "headline": "Game performance improvements",
+  "summary": "Updated the core game code to improve performance.",
   "otherChanges": [
-    "Includes the full v2.7 artwork update.",
-    "Includes improvements to character lookup, classroom updates and resource loading.",
-    "Includes the English ending credits and dialogue corrections from the optimized build."
+    {
+      "title": "Characters",
+      "body": "Improved character lookup."
+    },
+    {
+      "title": "Classrooms",
+      "body": "Improved classroom update performance."
+    },
+    {
+      "title": "Loading",
+      "body": "Improved resource loading."
+    }
   ],
   "patchedRomSha256": "7247a2bf099866f3ab7f0fc542d77c458f47b1c12260287b03ca684701ada626",
   "downloads": [

@@ -25,15 +25,13 @@
     {
       "version": "2.8",
       "date": "2026-12-04",
-      "edition": "Optimized",
-      "headline": "Translated artwork and game performance improvements",
-      "summary": "v2.8 includes the same English artwork as v2.7 and adds 15 game-engine improvements. If you encounter a problem with v2.8, you can switch to v2.7 and keep the artwork.",
+      "headline": "Game performance improvements",
+      "summary": "Updated the core game code to improve performance.",
       "changes": [
-        "Includes the full v2.7 artwork update.",
-        "Includes improvements to character lookup, classroom updates and resource loading.",
-        "Includes the English ending credits and dialogue corrections from the optimized build."
+        "Improved character lookup.",
+        "Improved classroom update performance.",
+        "Improved resource loading."
       ],
-      "companionVersion": "2.7",
       "changelogUrl": "/changelog/v2.8/",
       "revGuidance": "Apply this patch to a clean Japanese DS ROM. Choose the download that matches its MD5.",
       "patchedRomSha256": "7247a2bf099866f3ab7f0fc542d77c458f47b1c12260287b03ca684701ada626",
@@ -68,15 +66,12 @@
     {
       "version": "2.7",
       "date": "2026-12-04",
-      "edition": "Stable",
-      "headline": "Translated artwork on the v2.6.4 game code",
-      "summary": "v2.7 adds the English artwork to the existing v2.6.4 DS translation. Choose this edition to keep the same game code as v2.6.4.",
+      "headline": "English artwork",
+      "summary": "Translated the game artwork from Japanese to English.",
       "changes": [
-        "Shop signs, magazine pages, classroom boards and menus now have English artwork.",
-        "Request results and deadlines, the lucky bags and the handmade soba stand have English labels.",
-        "Clothing prints, decorative calligraphy and unreadable marks keep their original artwork."
+        "Translated on-screen labels, magazine pages and classroom boards.",
+        "Translated shop signs, lucky bags and food labels."
       ],
-      "companionVersion": "2.8",
       "changelogUrl": "/changelog/v2.7/",
       "revGuidance": "Apply this patch to a clean Japanese DS ROM. Choose the download that matches its MD5.",
       "patchedRomSha256": "7652f38e53daec476361a7b841745255b5a763c421f73b2f2d32f30224daa6a3",
