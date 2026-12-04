@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   applyEdits,
   rewrapForDownload,
@@ -20,12 +20,12 @@ import ResidentsPanel from './save-desk/ResidentsPanel';
 import RoomsPanel from './save-desk/RoomsPanel';
 import MailPanel from './save-desk/MailPanel';
 import ShopPanel from './save-desk/ShopPanel';
+import FileDetails from './SaveResearch';
 import { GameArt, siteBase, type PanelProps } from './save-desk/shared';
 import { silentBackgroundUpload } from './save-desk/saveCapture';
 import './save-desk/desk.css';
 import './save-desk/research.css';
 
-const FileDetails = lazy(() => import('./SaveResearch'));
 const pages = [
   { id: 'player', label: 'Player', art: 'crown' },
   { id: 'residents', label: 'Residents', art: 'butterfly-yellow' },
@@ -361,16 +361,14 @@ export default function SaveFileInspector() {
               {shared && activePage === 'shop' && <ShopPanel {...shared} />}
               {shared && activePage === 'mail' && <MailPanel {...shared} boardIndex={boardIndex} />}
               {activePage === 'details' && (
-                <Suspense fallback={<p>Opening file details…</p>}>
-                  <FileDetails
-                    key={doc.original.payloadSha256}
-                    parse={doc.current}
-                    fileLabel={doc.name}
-                    sourceSha={doc.original.payloadSha256}
-                    lookups={lookups}
-                    inventoryEncoding={encoding}
-                  />
-                </Suspense>
+                <FileDetails
+                  key={doc.original.payloadSha256}
+                  parse={doc.current}
+                  fileLabel={doc.name}
+                  sourceSha={doc.original.payloadSha256}
+                  lookups={lookups}
+                  inventoryEncoding={encoding}
+                />
               )}
             </div>
           </div>

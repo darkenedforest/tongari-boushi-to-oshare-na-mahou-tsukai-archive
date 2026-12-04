@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Component, useEffect, useState, type ReactNode } from 'react';
 import { REGION_DESCRIPTORS } from '../lib/savefile/parser';
 import type {
   Confidence,
@@ -32,7 +32,14 @@ export function loadNotes(sha: string): NotesByRegion {
     const raw = window.localStorage.getItem(NOTES_STORAGE_KEY_PREFIX + sha);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed === 'object') return parsed as NotesByRegion;
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return Object.fromEntries(
+        Object.entries(parsed).filter((pair): pair is [string, SectionNote] => {
+          const note = pair[1];
+          return !!note && typeof note === 'object' && 'body' in note && typeof note.body === 'string';
+        }),
+      );
+    }
   } catch {
     /* ignore */
   }
@@ -609,7 +616,7 @@ function RegionValue({ value }: { value: unknown }) {
   return <pre>{jsonText(value)}</pre>;
 }
 
-export default function FileDetails({
+function DetailRegions({
   parse,
   fileLabel,
   sourceSha,
@@ -778,4 +785,28 @@ export default function FileDetails({
       </Section>
     </div>
   );
+}
+
+// Keep an unexpected diagnostic record from unmounting the document and its undo history.
+class DetailsBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <section aria-label="File details">
+        <h2>File details</h2>
+        <p role="alert">These details could not be displayed. Your open save and pending edits are still available.</p>
+        <button type="button" onClick={() => this.setState({ failed: false })}>Retry file details</button>
+      </section>
+    );
+  }
+}
+
+export default function FileDetails(props: FileDetailsProps) {
+  return <DetailsBoundary><DetailRegions {...props} /></DetailsBoundary>;
 }

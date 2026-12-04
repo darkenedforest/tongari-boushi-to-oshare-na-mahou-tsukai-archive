@@ -26,14 +26,14 @@ function PriceDesk({
   iid,
   disabled,
   commit,
-  pick,
+  copy,
 }: {
   listing: ShopListing;
   name: string;
   iid: number | null;
   disabled: boolean;
   commit: PanelProps['commit'];
-  pick: (copy: boolean) => void;
+  copy: () => void;
 }) {
   const [exact, setExact] = useState(false);
   const [price, setPrice] = useState(String(listing.price));
@@ -119,10 +119,7 @@ function PriceDesk({
           </button>
         </div>
         <div className="shop-actions">
-          <button type="button" disabled={disabled} onClick={() => pick(false)}>
-            Move
-          </button>
-          <button type="button" disabled={disabled} onClick={() => pick(true)}>
+          <button type="button" disabled={disabled} onClick={copy}>
             Copy
           </button>
           <button type="button" aria-expanded={exact} onClick={() => setExact(!exact)}>
@@ -477,7 +474,7 @@ function ShopCounter({
           iid={iid(current.itemStored)}
           commit={commit}
           disabled={disabled}
-          pick={(copy) => pickPayload(held(sourceFor(current.slotIndex), copy))}
+          copy={() => pickPayload(held(sourceFor(current.slotIndex), true))}
         />
       )}
       <section className="shop-stock">

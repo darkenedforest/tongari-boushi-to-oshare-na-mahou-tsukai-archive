@@ -215,10 +215,7 @@ export default function ResidentsPanel({ bytes, player, npcs, slot, commit, disa
       </div>
       <div className="resident-workspace">
         <section className="resident-houses" aria-label="Resident homes">
-          <div className="resident-section-title"><h3>Town homes</h3>
-            {person?.editable && !held && <button type="button" className="resident-move" disabled={disabled}
-              onClick={() => setPending(homeSource(person))}>Move {label(person.npcId!)}</button>}
-          </div>
+          <div className="resident-section-title"><h3>Town homes</h3></div>
           <div className="resident-house-grid">
             {numbers.map(map => {
               const r = homeByMap.get(map);

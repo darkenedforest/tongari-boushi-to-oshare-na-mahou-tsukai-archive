@@ -9,6 +9,8 @@ const art = JSON.parse(readFileSync(resolve('public/data/original-2d.json'), 'ut
   formats: { NANR: number };
 };
 const count = (n: number) => n.toLocaleString('en-US');
+const audio = JSON.parse(readFileSync(resolve('public/data/original-audio.json'), 'utf8'));
+const wifiAudio = JSON.parse(readFileSync(resolve('public/data/original-wifi-audio.json'), 'utf8'));
 
 const base = import.meta.env.BASE_URL;
 ---
@@ -49,6 +51,10 @@ const base = import.meta.env.BASE_URL;
 
   <h2>Nintendo Wi-Fi setup graphics</h2>
   <p>The outer file <code>dwc/utility.bin</code> contains a second Nintendo file-name and allocation table. It has 394 files, of which 391 use LZ10 compression. A separate inventory identified 384 <a href={`${base}/assets/?collection=wifi`}>image, font and palette resources for Nintendo Wi-Fi setup</a>. Those resources are additional to the main game’s 10,826 components.</p>
+
+  <h2>Sound</h2>
+  <p>The main game stores music, voices, sound effects and instrument samples in <code>sound_data.sdat</code>. The archive lists {count(audio.count)} original records with {count(audio.playable)} playable previews. A sequence preview plays the notes using the game's instrument bank and samples. Each wave sample can also be played on its own. <a href={`${base}/assets/?collection=audio`}>Browse game audio</a></p>
+  <p>The Wi-Fi setup utility has its own sound archive in member 393 of <code>dwc/utility.bin</code>. It contains {wifiAudio.categories['Nintendo Wi-Fi setup sounds']} numbered cues and {wifiAudio.categories['Nintendo Wi-Fi setup samples']} samples. The cues share one sequence file. Each preview starts at the selected cue, and the original download preserves the complete shared sequence. <a href={`${base}/assets/?collection=wifi-audio`}>Browse Wi-Fi setup audio</a></p>
 
   <h2>Models, textures and animation</h2>
   <p>The scan found 25,646 BMD0 containers with 32,428 named model entries. Of those containers, 464 hold multiple models. A converted GLB is a viewing copy and can serve several occurrences of the same model. The 14,593 standalone BTX0 banks hold 55,928 named texture entries. An embedded texture dictionary in a BMD0 can refer to pixels supplied elsewhere.</p>

@@ -89,7 +89,7 @@
 .resident-workspace { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(190px,1fr); gap:16px; align-items:start; }
 .resident-section-title { display:flex; justify-content:space-between; align-items:center; gap:5px; min-height:32px; margin:0 0 7px; }
 .resident-section-title h3 { font:700 1.1rem/1.2 var(--font-display); margin:0; }
-.save-desk .resident-section-title .resident-move,.save-desk .resident-place-hint button { font-size:.79rem; padding:3px 8px; }
+.save-desk .resident-place-hint button { font-size:.79rem; padding:3px 8px; }
 .resident-house-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(111px, 100%),1fr)); gap:7px; }
 .save-desk .resident-house,.save-desk .resident-choice {
   color:var(--resident-ink); display:flex; flex-direction:column; align-items:stretch; padding:5px; min-width:0;

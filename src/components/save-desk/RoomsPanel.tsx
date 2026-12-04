@@ -54,12 +54,9 @@ function targetFor(room: RoomLayout, s: Source, key: string | null): Target {
     const pos = cellAt(key);
     let change: RoomChange;
     if (s.kind !== 'furniture') {
-      if (
-        key !== s.kind &&
-        !(s.kind === 'wallpaper' && key === 'wallpaper-swatch') &&
-        !(s.kind === 'flooring' && pos)
-      )
-        throw new Error(s.kind === 'wallpaper' ? 'Choose the wall.' : 'Choose the floor.');
+      const onPlan = !!pos || key === 'room-plan' || key === 'wallpaper';
+      const swatch = s.kind === 'wallpaper' ? 'wallpaper-swatch' : 'flooring';
+      if (!onPlan && key !== swatch) throw new Error('Choose the floor plan.');
       change = { action: s.kind, storedValue: s.stored };
     } else {
       if (!pos) throw new Error('Choose a floor square.');
@@ -211,7 +208,6 @@ export default function RoomsPanel({
   const [focusCell, setFocusCell] = useState(0);
   const [problem, setProblem] = useState('');
   const floor = useRef<HTMLDivElement>(null);
-  const pane = useRef<HTMLDivElement>(null);
   const selectedPiece = selected === null ? null : room.placements[selected];
   const pieces = useMemo(
     () =>
@@ -320,15 +316,7 @@ export default function RoomsPanel({
       setHover(null);
       setChoosing(false);
       setSelected(s.kind === 'furniture' ? s.slot : null);
-      if (mode === 'keyboard') {
-        if (s.kind === 'furniture' || s.kind === 'flooring') focusFloor();
-        else
-          requestAnimationFrame(() =>
-            pane.current
-              ?.querySelector<HTMLButtonElement>('[data-desk-target="wallpaper"]')
-              ?.focus(),
-          );
-      }
+      if (mode === 'keyboard') focusFloor();
     },
     preview: (s) =>
       s.kind === 'furniture' ? (
@@ -451,13 +439,13 @@ export default function RoomsPanel({
       {room.residentId !== null && (
         <p className="desk-home-note">A new resident moving in can redecorate this house.</p>
       )}
-      <div className="desk-room-studio" ref={pane}>
+      <div className="desk-room-studio">
         <div className="desk-room-scene">
           <div className="desk-inventory-head">
             <h3>Floor plan</h3>
             <span>{pieces.length} / 32 objects</span>
           </div>
-          <div className="desk-room-preview">
+          <div className="desk-room-preview" {...drag.targetProps('room-plan')}>
             <button
               type="button"
               {...drag.targetProps('wallpaper')}
@@ -467,7 +455,10 @@ export default function RoomsPanel({
               }
               className="desk-back-wall"
               style={wall ? { backgroundImage: 'url("' + wall.url + '")' } : undefined}
-              onClick={() => chooseFinish('wallpaper')}
+              onClick={() => {
+                if (held && held.kind !== 'furniture') void applyDrop(held, 'wallpaper');
+                else chooseFinish('wallpaper');
+              }}
             />
             <div
               className={'desk-floor' + (flooring ? ' textured' : '')}
@@ -539,6 +530,10 @@ export default function RoomsPanel({
                     onClick={() => {
                       if (held) {
                         void applyDrop(held, key);
+                        return;
+                      }
+                      if (!top && !disabled && selectedPiece?.footprintKnown) {
+                        void applyDrop(sourceFromPiece(selectedPiece), key);
                         return;
                       }
                       setSelected(top?.index ?? null);
@@ -640,16 +635,6 @@ export default function RoomsPanel({
             ) : selectedPiece ? (
               <>
                 <span>{itemName(selectedPiece.storedValue)}</span>
-                <button
-                  type="button"
-                  disabled={disabled || !selectedPiece.footprintKnown}
-                  onClick={() => {
-                    pick(sourceFromPiece(selectedPiece));
-                    focusFloor();
-                  }}
-                >
-                  Move
-                </button>
                 <button
                   type="button"
                   disabled={disabled}
@@ -759,13 +744,7 @@ export default function RoomsPanel({
             onPick={(id) => {
               const source = fromCatalog(id);
               pick(source);
-              if (source.kind === 'wallpaper')
-                requestAnimationFrame(() =>
-                  pane.current
-                    ?.querySelector<HTMLButtonElement>('[data-desk-target="wallpaper"]')
-                    ?.focus(),
-                );
-              else focusFloor();
+              focusFloor();
             }}
           />
         </aside>

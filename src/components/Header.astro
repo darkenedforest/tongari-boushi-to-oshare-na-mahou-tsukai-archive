@@ -19,233 +19,187 @@ const baseNorm = base.replace(/\/$/, '');
 ---
 
 <header class="site-header">
-  <div class="container header-brand-row">
-    <a href={`${base}/`} class="brand">
+  <div class="header-inner">
+    <a href={baseNorm + '/'} class="brand">
       <span class="brand-hat" aria-hidden="true">🎩</span>
       <span class="brand-text">
         <span class="brand-title">Tongari Boushi</span>
         <span class="brand-subtitle">to Oshare na Mahou Tsukai — Archive</span>
       </span>
     </a>
-  </div>
-  <nav class="site-nav" aria-label="Primary">
-    <div class="nav-inner">
-      <input type="checkbox" id="nav-toggle" class="nav-toggle-checkbox" aria-hidden="true" tabindex="-1" />
-      <label for="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
-        <span class="nav-toggle-bars" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </span>
-        <span class="nav-toggle-label">Menu</span>
-      </label>
-      <ul class="nav-list">
+    <nav class="site-nav" aria-label="Primary">
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-links" hidden>
+        <span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        Menu
+      </button>
+      <ul class="nav-list" id="primary-links">
         {sections.map(s => {
           const norm = s.href.replace(/\/$/, '');
-          // Home matches only the bare base; section roots match themselves + subpaths
-          const active = norm === baseNorm
-            ? current === baseNorm
-            : current === norm || current.startsWith(norm + '/');
+          const active = current === norm || (norm !== baseNorm && current.startsWith(norm + '/'));
           return (
             <li>
-              <a href={s.href} class:list={['nav-link', { active }]}>{s.label}</a>
+              <a href={s.href} class:list={['nav-link', { active }]}
+                aria-current={active ? (current === norm ? 'page' : 'location') : undefined}>{s.label}</a>
             </li>
           );
         })}
       </ul>
-    </div>
-  </nav>
+    </nav>
+  </div>
 </header>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('.site-header .site-nav');
+  const toggle = nav?.querySelector<HTMLButtonElement>('.nav-toggle');
+  if (nav && toggle) {
+    nav.classList.add('has-toggle');
+    toggle.hidden = false;
+    function closeMenu() {
+      toggle?.setAttribute('aria-expanded', 'false');
+    }
+    toggle.addEventListener('click', () => {
+      toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'));
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        closeMenu();
+        toggle.focus();
+      }
+    });
+    document.addEventListener('click', (event) => {
+      if (event.target instanceof Node && !nav.contains(event.target)) closeMenu();
+    });
+    matchMedia('(min-width: 64rem)').addEventListener('change', closeMenu);
+  }
+</script>
 
 <style>
   .site-header {
     position: sticky;
     top: 0;
     z-index: 50;
-    background: linear-gradient(180deg, rgba(255, 240, 246, 0.92), rgba(245, 240, 255, 0.85));
+    background: linear-gradient(180deg, rgba(255,240,246,.96), rgba(245,240,255,.94));
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--color-pink-100);
   }
-
-  .header-brand-row {
+  .header-inner {
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding-top: 16px;
-    padding-bottom: 10px;
+    justify-content: space-between;
+    gap: clamp(8px, 1.2vw, 22px);
+    width: 100%;
+    max-width: 1600px;
+    min-height: 3.5rem;
+    margin-inline: auto;
+    padding: 4px clamp(12px, 1.3vw, 24px);
   }
-
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: 12px;
+    flex: none;
+    gap: clamp(5px, .55vw, 10px);
     text-decoration: none;
     color: var(--color-ink);
   }
-
   .brand-hat {
-    font-size: 1.9rem;
-    filter: drop-shadow(0 2px 4px rgba(155, 123, 217, 0.3));
+    font-size: 1.65rem;
+    line-height: 1;
+    filter: drop-shadow(0 2px 3px rgba(155,123,217,.3));
   }
-
   .brand-text {
     display: flex;
     flex-direction: column;
-    line-height: 1.05;
+    line-height: 1.1;
     text-align: left;
   }
-
   .brand-title {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1.35rem;
+    font: 700 clamp(1.05rem, 1.45vw, 1.35rem)/1.05 var(--font-display);
     color: var(--color-pink-600);
-    letter-spacing: 0.01em;
+    letter-spacing: .01em;
   }
-
   .brand-subtitle {
-    font-size: 0.78rem;
+    margin-top: 3px;
     color: var(--color-ink-soft);
+    font-size: clamp(.61rem, .8vw, .75rem);
     font-weight: 600;
-    margin-top: 2px;
   }
-
-  /* Nav row spans the full viewport width, with the link strip itself
-     centered inside the .container max width. */
-  .site-nav {
-    width: 100%;
-    border-top: 1px solid rgba(255, 174, 206, 0.35);
-    background: linear-gradient(180deg, rgba(255, 240, 246, 0.55), rgba(245, 240, 255, 0.45));
-    padding-bottom: 6px;
-  }
-
-  .nav-inner {
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 6px 24px 4px;
-  }
-
-  /* CSS-only collapse: hidden checkbox drives a sibling :checked selector
-     to expand the list on mobile. The toggle label is the visible
-     hamburger pill. No <details>, no JS. */
-  .nav-toggle-checkbox {
-    position: absolute;
-    left: -9999px;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .nav-toggle {
-    display: none;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 14px;
-    border-radius: var(--radius-pill);
-    background: var(--surface-strong);
-    color: var(--color-purple-600);
-    font-weight: 700;
-    cursor: pointer;
-    width: fit-content;
-    border: 1px solid var(--color-purple-100);
-    box-shadow: var(--shadow-soft);
-    user-select: none;
-  }
-
-  .nav-toggle-bars {
-    display: inline-flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 3px;
-    width: 18px;
-    height: 14px;
-  }
-
-  .nav-toggle-bars span {
-    display: block;
-    height: 2px;
-    width: 100%;
-    background: linear-gradient(90deg, var(--color-pink-400), var(--color-purple-400));
-    border-radius: 2px;
-  }
-
-  /* Desktop default: list is always a horizontal flex strip. */
+  .site-nav {min-width:0}
   .nav-list {
     display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    justify-content: center;
-    list-style: none;
+    align-items: center;
+    justify-content: flex-end;
+    gap: clamp(1px, .14vw, 3px);
     margin: 0;
-    padding: 4px 0 6px;
+    padding: 0;
+    list-style: none;
   }
-
   .nav-link {
-    display: inline-block;
-    padding: 8px 16px;
-    border-radius: var(--radius-pill);
-    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.45rem;
+    padding: 4px clamp(4px, .43vw, 9px);
     color: var(--color-ink-soft);
-    transition: background 0.15s ease, color 0.15s ease;
+    font-size: clamp(.8125rem, 1.08vw, 1rem);
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .nav-link:hover {background:var(--color-purple-100);color:var(--color-purple-600)}
+  .nav-link.active {background:linear-gradient(135deg,var(--color-pink-400),var(--color-purple-400));color:#2c1c37}
+  .brand:focus-visible,.nav-link:focus-visible,.nav-toggle:focus-visible {
+    outline: 3px solid var(--color-purple-600);
+    outline-offset: 1px;
+  }
+  .nav-toggle {display:none}
+
+  @media (min-width:64rem) and (max-width:70rem) {
+    .header-inner {gap:7px;padding-inline:9px}
+    .brand {gap:4px}
+    .brand-hat {font-size:1.3rem}
+    .brand-text {max-width:9.25rem}
+    .brand-subtitle {font-size:.64rem}
+    .nav-list {gap:1px}
+    .nav-link {font-size:.8rem;padding-inline:3px}
   }
 
-  .nav-link:hover {
-    background: var(--color-purple-100);
-    color: var(--color-purple-600);
-  }
-
-  .nav-link.active {
-    background: linear-gradient(135deg, var(--color-pink-400), var(--color-purple-400));
-    color: white;
-  }
-
-  /* Mobile: show the hamburger label, collapse the list under it.
-     :checked sibling selector expands. */
-  @media (max-width: 720px) {
-    .header-brand-row {
-      padding-top: 12px;
-      padding-bottom: 8px;
-    }
-
-    .brand-title {
-      font-size: 1.15rem;
-    }
-
-    .brand-subtitle {
-      font-size: 0.7rem;
-    }
-
-    .nav-inner {
-      padding: 6px 16px 10px;
-    }
-
-    .nav-toggle {
+  @media (max-width:63.999rem) {
+    .header-inner {flex-wrap:wrap;gap:0 .5rem;min-height:3.25rem;padding:4px 12px}
+    .brand {flex:1 1 0;min-width:0}
+    .brand-text {min-width:0}
+    .brand-title {font-size:1.14rem}
+    .brand-subtitle {font-size:.67rem}
+    .brand-hat {font-size:1.45rem}
+    .site-nav:not(.has-toggle) {flex:1 1 100%}
+    .nav-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:2px}
+    .has-toggle .nav-toggle {
       display: inline-flex;
+      align-items: center;
+      gap: .42rem;
+      min-height: 40px;
+      padding: 4px 10px;
+      border: 1px solid var(--color-purple-200);
+      background: var(--surface-strong);
+      color: var(--color-purple-600);
+      font: 600 .92rem var(--font-body);
+      cursor: pointer;
     }
-
-    .nav-list {
-      display: none;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 4px;
-      padding: 10px 0 4px;
+    .nav-toggle-bars {display:grid;gap:3px;width:14px}
+    .nav-toggle-bars span {height:2px;background:linear-gradient(90deg,var(--color-pink-400),var(--color-purple-400))}
+    .has-toggle .nav-list {
+      position: absolute;
+      top: 100%;
+      inset-inline: 0;
+      padding: 6px 12px 8px;
+      max-height: calc(100dvh - 3.3rem);
+      overflow-y: auto;
+      background: var(--color-purple-50);
+      border-block: 1px solid var(--color-purple-200);
+      box-shadow: var(--shadow-soft);
     }
-
-    .nav-toggle-checkbox:checked ~ .nav-list {
-      display: flex;
-    }
-
-    .nav-toggle-checkbox:checked ~ .nav-toggle {
-      background: linear-gradient(135deg, var(--color-pink-100), var(--color-purple-100));
-    }
-
-    .nav-list li {
-      width: 100%;
-    }
-
-    .nav-link {
-      display: block;
-      text-align: center;
-      padding: 10px 14px;
-    }
+    .has-toggle .nav-toggle[aria-expanded="false"] + .nav-list {display:none}
+    .nav-link {min-height:42px;font-size:.95rem}
   }
 </style>

@@ -138,6 +138,7 @@ function ItemDesk({ bytes, player, encoding, lookups, commit, disabled }: PanelP
             onClick={() => {
               if (tapSource?.kind === 'slot' && tapSource.location.container === container && tapSource.location.slotIndex === slotIndex) cancelPick();
               else if (tapSource && !disabled) void drop(tapSource, key);
+              else if (chosen && source && !disabled && !replacing) { arm(source); say(''); }
               else inspect(to);
             }}>
             {storedValue === null
@@ -153,7 +154,6 @@ function ItemDesk({ bytes, player, encoding, lookups, commit, disabled }: PanelP
   const draftValue = replacing && replacement !== null ? replacement : record.storedValue;
   const same = draftValue === record.storedValue;
   const limit = draftValue === null ? 0 : inventoryItemLimit(draftValue, selected.container, same ? record.metadata : undefined);
-  const currentSource = slotSource(player, selected.container, record);
   return <div {...drag.rootProps} className="item-desk" onKeyDown={e => {
     if (e.key === 'Escape') cancelPick();
   }}>
@@ -194,7 +194,6 @@ function ItemDesk({ bytes, player, encoding, lookups, commit, disabled }: PanelP
               </div>
             </div>}
             <div className="desk-row-actions">
-              {currentSource && !replacing && <button type="button" disabled={disabled} onClick={() => {arm(currentSource); say('');}}>Move stack</button>}
               {!replacing && <button type="button" disabled={disabled || !encoding?.ok} onClick={() => { cancelPick(); setReplacing(true); }}>
                 {record.storedValue === null ? 'Add item' : 'Replace item'}
               </button>}
