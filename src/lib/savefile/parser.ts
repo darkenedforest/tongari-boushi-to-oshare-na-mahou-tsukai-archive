@@ -1131,7 +1131,7 @@ export const REGION_DESCRIPTORS = {
   ritch: { id: 'ritch', title: 'Ritch (wallet) + bank balance (editable)', range: 'player record +0x1E0 / +0x1E4 (0x1CFD0 / 0x1CFD4 for record 0), u32 LE', confidence: 'confirmed' as const },
   wizard: { id: 'wizard', title: 'Wizard level + rank (editable)', range: 'player record +0x1FDA (level 1..50) / +0x1FDB (rank 0..5); title + wand = equipped slots 7 / 8 at +0x1112', confidence: 'confirmed' as const },
   playerRecords: { id: 'playerRecords', title: 'Player characters — the four extra records (read-only)', range: 'slot_rel 0x1CDF0 + n·0x22F8, n = 0..3; each with its own RFC1071 checksum', confidence: 'confirmed' as const },
-  npcRecords: { id: 'npcRecords', title: 'NPC affinity — 140 per-NPC records (affinity editable)', range: 'slot_rel 0x1257C, 0x70-byte stride; +7 = affinity 0..100', confidence: 'confirmed' as const },
+  npcRecords: { id: 'npcRecords', title: 'Classmate records — daily outfit selection chance', range: 'slot_rel 0x1257C, 0x70-byte stride; +7 = outfit selection chance (0–100%)', confidence: 'confirmed' as const },
   playerShop: { id: 'playerShop', title: "Player's shop — shelves, prices, rank (read-only)", range: 'slot_rel 0x17DA2, 16 × 0x16 shelf records, rank at +0x1B5', confidence: 'confirmed' as const },
   shopLedger: { id: 'shopLedger', title: 'Shop sales ledger — 2 display sets × 22 slots (read-only)', range: 'character record 0 + 0xA8 / + 0x1B0, 12-byte entries; lifetime total at +0x2CC', confidence: 'confirmed' as const },
   customItems: { id: 'customItems', title: 'Custom-named items (read-only)', range: 'slot_rel 0x1AECA, 8 × 0x5E (UTF-16 name + item ref)', confidence: 'confirmed' as const },

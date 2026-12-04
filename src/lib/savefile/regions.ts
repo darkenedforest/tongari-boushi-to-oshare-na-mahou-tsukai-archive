@@ -212,7 +212,8 @@ export interface NpcRecord {
   slotOffset: number;
   /** Item stored_value at +0 (0xFFFF = none): the item this NPC took from the player's shop. */
   itemStored: number;
-  /** +7: 0..100, the stat the game raises/lowers with the −10/−10/+15/+100/+30/+20 table. */
+  /** +7: percent chance to run the daily outfit selection (overlay 156 calls ARM9 0x0206371C).
+   * The stored API name predates identification of the active outfit slot. */
   affinity: number;
   /** +8 bit0: affinity was raised. */
   raised: boolean;

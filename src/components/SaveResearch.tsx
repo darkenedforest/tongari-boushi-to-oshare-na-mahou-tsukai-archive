@@ -705,8 +705,9 @@ function DetailRegions({
       {
         id: 'npcRecords',
         name: 'Classmate records',
-        value: slot.npcRecords.map((v) => ({
+        value: slot.npcRecords.map(({ affinity, ...v }) => ({
           ...v,
+          dailyOutfitSelectionChancePercent: affinity,
           name: lookups?.npcs[v.index] ?? '',
           itemName: itemName(v.itemStored),
         })),

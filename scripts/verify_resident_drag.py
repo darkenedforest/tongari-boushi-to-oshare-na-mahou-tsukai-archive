@@ -104,8 +104,10 @@ def verify(url, save, executable):
         undo()
         assert int(slider.input_value()) == original_value
 
-        affinity = page.get_by_role("slider", name="Shared affinity")
+        affinity = page.get_by_role("slider", name="Daily chance to pick an outfit")
         original_value = int(affinity.input_value())
+        assert affinity.get_attribute("aria-valuetext") == f"{original_value}%"
+        assert affinity.locator("xpath=ancestor::div[contains(@class, 'resident-meter') and .//output][1]").locator("output").inner_text() == f"{original_value}%"
         affinity.focus()
         page.keyboard.press("ArrowLeft" if original_value == 100 else "ArrowRight")
         page.get_by_text("1 change", exact=True).wait_for()

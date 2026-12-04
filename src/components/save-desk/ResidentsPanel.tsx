@@ -19,11 +19,12 @@ function Portrait({ id, className = '' }: { id: number; className?: string }) {
   );
 }
 
-function Meter({ label, value, max, hearts, disabled, onCommit }: {
+function Meter({ label, value, max, hearts, percent, disabled, onCommit }: {
   label: string;
   value: number;
   max: number;
   hearts?: boolean;
+  percent?: boolean;
   disabled: boolean;
   onCommit: (value: number) => Promise<boolean>;
 }) {
@@ -40,7 +41,7 @@ function Meter({ label, value, max, hearts, disabled, onCommit }: {
     <div className={'resident-meter ' + (hearts ? 'friendship-meter' : 'affinity-meter')}>
       <div className="resident-meter-label">
         <label htmlFor={id}>{label}</label>
-        <output htmlFor={id}>{preview} <span>/ {max}</span></output>
+        <output htmlFor={id}>{preview}{percent ? '%' : <span> / {max}</span>}</output>
       </div>
       <div className="resident-meter-track" style={{ '--meter-position': preview / max * 100 + '%' } as CSSProperties}>
         {hearts ? (
@@ -51,7 +52,7 @@ function Meter({ label, value, max, hearts, disabled, onCommit }: {
           </span>
         ) : <span className="resident-affinity-track" aria-hidden="true"><i /></span>}
         <input id={id} type="range" min={0} max={max} step={1} value={preview} disabled={disabled}
-          aria-valuetext={preview + ' of ' + max}
+          aria-valuetext={percent ? preview + '%' : preview + ' of ' + max}
           onPointerDown={e => { gesture.current = 'pointer'; e.currentTarget.setPointerCapture(e.pointerId); }}
           onPointerUp={e => { if (gesture.current === 'pointer') void finish(e.currentTarget.valueAsNumber); }}
           onPointerCancel={() => { gesture.current = null; setPreview(value); }}
@@ -198,8 +199,8 @@ export default function ResidentsPanel({ bytes, player, npcs, slot, commit, disa
                     kind:'resident_friendship', slotIndex:person.slotIndex, expectedId:focusId, playerIndex:player, value,
                   }])} />
               )}
-              {affinity !== undefined && <Meter key={'affinity-' + focusId} label="Shared affinity" max={100}
-                value={affinity} disabled={disabled} onCommit={value => commit('Set affinity for ' + label(focusId), [{
+              {affinity !== undefined && <Meter key={'affinity-' + focusId} label="Daily chance to pick an outfit" max={100} percent
+                value={affinity} disabled={disabled} onCommit={value => commit('Set outfit selection chance for ' + label(focusId), [{
                   kind:'npc_affinity', npcIndex:focusId - 1000, value,
                 }])} />}
             </div>
