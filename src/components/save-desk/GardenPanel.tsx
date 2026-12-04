@@ -7,6 +7,7 @@ import {
   type OutdoorPosition,
 } from '../../lib/savefile/outdoor';
 import { saveIcon } from '../../lib/savefile/visuals';
+import { gardenArt } from '../../lib/savefile/outdoorArt';
 import { useDeskDrag } from './drag';
 import { SectionTitle, type PanelProps } from './shared';
 import './garden.css';
@@ -53,8 +54,9 @@ function initialPlant(field: OutdoorField, size: Zoom): OutdoorPosition {
   );
 }
 
-const PlantPicture = memo(function PlantPicture({ iid }: { iid: number | null }) {
-  const v = iid === null ? null : saveIcon('item', iid);
+const PlantPicture = memo(function PlantPicture({ plant, iid }: { plant: OutdoorPlant; iid: number | null }) {
+  const placed = gardenArt(plant.id, plant.attributes);
+  const v = placed ?? (iid === null ? null : saveIcon('item', iid, plant.attributes >>> 16));
   if (!v)
     return (
       <span aria-hidden="true" className="garden-unspecified">
@@ -62,7 +64,7 @@ const PlantPicture = memo(function PlantPicture({ iid }: { iid: number | null })
       </span>
     );
   return (
-    <svg aria-hidden="true" className="garden-plant-art" viewBox={'0 0 ' + v.size + ' ' + v.size}>
+    <svg aria-hidden="true" className="garden-plant-art" data-garden-art={placed ? 'planted' : 'inventory'} viewBox={'0 0 ' + v.size + ' ' + v.size}>
       <svg
         width={v.size}
         height={v.size}
@@ -275,7 +277,7 @@ export default function GardenPanel({ bytes, lookups, encoding, commit, disabled
     rejectReason: reason,
     preview: (p) => (
       <span className="garden-ghost">
-        <PlantPicture iid={iid(p)} />
+        <PlantPicture plant={p} iid={iid(p)} />
       </span>
     ),
     onPickup: (p, mode) => {
@@ -477,7 +479,8 @@ export default function GardenPanel({ bytes, lookups, encoding, commit, disabled
                   {...(p && p.movable && !readOnly ? drag.sourceProps(p) : {})}
                   {...drag.targetProps(key)}
                   aria-label={'X ' + x + ', Z ' + z + ' · ' + accessible}
-                  title={'X ' + x + ', Z ' + z + ' · ' + accessible}
+                  title={'X ' + x + ', Z ' + z + ' · ' + accessible +
+                    (p && !gardenArt(p.id, p.attributes) && iid(p) !== null ? ' · Inventory icon' : '')}
                   aria-pressed={same(selected, pos)}
                   tabIndex={same(focus, pos) ? 0 : -1}
                   className={
@@ -496,7 +499,7 @@ export default function GardenPanel({ bytes, lookups, encoding, commit, disabled
                   }}
                   onClick={() => chooseCell(pos)}
                 >
-                  {p && <PlantPicture iid={iid(p)} />}
+                  {p && <PlantPicture plant={p} iid={iid(p)} />}
                 </button>
               );
             })}
@@ -622,7 +625,7 @@ export default function GardenPanel({ bytes, lookups, encoding, commit, disabled
                 onClick={() => pick(p, true)}
               >
                 <span className="garden-list-icon">
-                  <PlantPicture iid={iid(p)} />
+                  <PlantPicture plant={p} iid={iid(p)} />
                 </span>
                 <span>
                   {name(p)}
