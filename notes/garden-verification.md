@@ -2,9 +2,7 @@
 
 The DS stores the outdoor field as 80 columns and 96 rows. The edit moves an existing flower, mature blackberry bush or berry sapling onto verified empty soil. All five bytes move together. Ordinary roses, tulips, marguerites and May lilies use stored IDs 400–415. The two verified blackberry stages use 324 and 334. Trees, other berry stages, special or wilted flowers, fungi, weeds and Mandrake remain available for inspection.
 
-## Saved coordinates
-
-### Planted artwork
+## Planted artwork
 
 The grid, plant list and drag preview select artwork by the stored plant ID and
 its three attribute bytes. In the verified native field, the mature picked
@@ -15,13 +13,16 @@ the editor can move. For a combination without a verified field binding, the
 editor uses its original inventory icon where available.
 
 To rebuild the atlas, run `python scripts/build_garden_art.py original.nds`
-with the clean Japanese Rev 1 cartridge. The generator resolves the native model,
-submodel, texture and palette listed in `src/data/outdoor_art_bindings.json`.
+with the clean Japanese Rev 1 cartridge. The generator reads model names and
+submodel indices from `src/data/outdoor_art_bindings.json`, then resolves their
+textures and palettes from the cartridge's material records.
 It omits geometry the terrain hides underground and frames the remaining plant
 on a transparent tile. Use `--evidence output.json` to record the source paths
 and materials for each model.
 
-### Grid layout
+The [native field comparison](<../../../Tongari DS3 Finalization - Review/Engine audit experiments/Garden planted model and color verification.zip>) records the model bindings and original screen renders. The [published editor checks](<../../../Tongari DS3 Finalization - Review/Engine audit experiments/Published native Garden artwork and save verification.zip>) cover desktop and touch rendering as well as export and re-import.
+
+## Saved coordinates
 
 The grid begins at 0x04ac in the independently selected world bank. At runtime it starts at [0x020a3d1c] + 0x498. Slot offset 0x9aac holds the layout ID. The supported field uses layout 0. The normal outdoor world has map ID 65535. Interior rooms use separate records.
 
