@@ -123,7 +123,7 @@ export default function PlayerPanel({ slot, bytes, player, commit, disabled }: P
                 />
               </label>
               <label>
-                Town name
+                School name
                 <input
                   value={townName}
                   maxLength={TOWN_NAME_MAX_CHARS}

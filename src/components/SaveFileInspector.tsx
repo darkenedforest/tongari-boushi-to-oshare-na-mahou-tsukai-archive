@@ -301,6 +301,7 @@ export default function SaveFileInspector() {
               <img src={siteBase + '/decorations/title_castle_day.png'} alt="" />
             </div>
             <div className="desk-town-info">
+              {(slot?.townName || current?.game1?.schoolName) && <span>School</span>}
               <h2>{slot?.townName || current?.game1?.schoolName || 'Save file'}</h2>
               <span title={doc.name}>
                 {slot && bytes && characters.length

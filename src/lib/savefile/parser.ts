@@ -97,7 +97,7 @@ export const OFFSETS = {
   // trivially matched. Submission #16 (Harry Potter playthrough with
   // distinct names) refuted that:
   //
-  //   - body 0x47E   = TOWN name   (e.g. "HOGSMEADE" in submission #16)
+  //   - body 0x47E   = SCHOOL name   (e.g. "HOGSMEADE" in submission #16)
   //                    10 bytes UTF-16 LE, up to 5 chars.
   //   - body 0x1149C = PLAYER name (e.g. "WEASLEY" in submission #16)
   //                    22 bytes UTF-16 LE, character-record copy.
@@ -115,11 +115,11 @@ export const OFFSETS = {
   //     location was itself wrong — the data lives 0x100 earlier.
   //
   // The pre-step-258 editor treated player_name writes as mirrors
-  // across 0x47E + 0x1149C + 0x114BA, which clobbered the town name
+  // across 0x47E + 0x1149C + 0x114BA, which clobbered the school name
   // on every player rename and corrupted the middle of the shop
   // name. step-258 separates the three fields and exposes them as
   // independent edit kinds.
-  // Shop and town field WIDTHS used for reading. The in-game name-entry
+  // Shop and school field WIDTHS used for reading. The in-game name-entry
   // surface lets the player type at most ~6 chars for shop, ~5 for town,
   // but submitted saves (e.g. submission #16) show the underlying byte
   // fields can hold significantly longer strings — likely set by the
@@ -132,7 +132,7 @@ export const OFFSETS = {
   // edit.
   shopName: 0x114b2,
   shopNameLen: 32, // up to 16 chars read; editor writes up to 6 chars + zero pads
-  /** Town name. Body 0x47E. Field runs up to the timestamp marker at
+  /** School name. Body 0x47E. Field runs up to the timestamp marker at
    *  body 0x494, so read up to 22 bytes (11 chars). Editor caps writes
    *  at 5 chars. */
   townName: 0x47e,
@@ -1137,7 +1137,7 @@ export const REGION_DESCRIPTORS = {
   extra0Checksum: { id: 'extra0Checksum', title: 'Extra[0] checksum (RFC1071)', range: 'extra[0][0:0x22F8], stored at extra[0][0:2] (file 0x01CEF0 / 0x05CDF0)', confidence: 'confirmed' as const },
   versionMagic: { id: 'versionMagic', title: 'Format version magic + sub-code', range: 'body[0x02:0x04] + body[0x16:0x18]', confidence: 'confirmed' as const },
   eventFlags: { id: 'eventFlags', title: 'Event flag region', range: 'body[0x18:0x460], ~1 KiB bit-flags', confidence: 'candidate' as const },
-  profile: { id: 'profile', title: 'Player + Shop + Town names (3 independent fields, editable)', range: 'player body[0x1149C]; shop body[0x114B2]; town body[0x47E]', confidence: 'candidate' as const },
+  profile: { id: 'profile', title: 'Player + Shop + School names (3 independent fields, editable)', range: 'player body[0x1149C]; shop body[0x114B2]; school body[0x47E]', confidence: 'candidate' as const },
   inventoryBag: { id: 'inventoryBag', title: 'Inventory bag — 15 slots (editable)', range: 'body[0x1D9B6:0x1DA14], 6-byte stride; per-slot u16 LE stored_value + 3B instance attributes + u8 quantity', confidence: 'confirmed' as const },
   board: { id: 'board', title: 'Bulletin board — 14 posts (view, update to the current translation, remove, edit)', range: 'body[0x162BC:0x16BEC], 168-byte records: 136-byte text, 22-byte author, message no., author id, addressee id, flag, date', confidence: 'confirmed' as const },
   letters: { id: 'letters', title: 'Letter queues — 10 + 12 records (same layout as board posts)', range: 'body[0x16BEC:0x1765C], 168-byte records', confidence: 'candidate' as const },

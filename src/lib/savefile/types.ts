@@ -181,12 +181,12 @@ export interface SlotParse {
   // not three mirrors of one field as step-252 mistakenly believed):
   //   - body 0x1149C : PLAYER name  (character-record copy)
   //   - body 0x114B2 : SHOP name    (the player's shop / business name)
-  //   - body 0x47E   : TOWN name    (the player's town name)
+  //   - body 0x47E   : SCHOOL name  (the shared school name)
   // Submission #16 (Harry Potter playthrough with distinct
-  // player="WEASLEY" / shop="Shop Weasleys" / town="HOGSMEADE") refuted
+  // player="WEASLEY" / shop="Shop Weasleys" / school="HOGSMEADE") refuted
   // step-252's "all three are player-name mirrors" claim. The
   // pre-step-258 editor's player_name edit kind wrote to all three
-  // offsets and corrupted town + shop on every player rename.
+  // offsets and corrupted school + shop on every player rename.
   /** Player display name from the character record at body 0x1149C. */
   playerName: string;
   /** Shop name from body 0x114B2 (UTF-16 LE; 12 bytes / 6 chars
@@ -195,7 +195,7 @@ export interface SlotParse {
    *  editor caps writes at 6 chars to match the in-game name-entry
    *  surface. */
   shopName: string;
-  /** Town name from body 0x47E (10 bytes UTF-16 LE / 5 chars). */
+  /** School name (legacy property name) from body 0x47E (10 bytes UTF-16 LE / 5 chars). */
   townName: string;
   lastSaveTimestamp: DateTimeInfo;
   characterCreateTimestamp: DateTimeInfo;

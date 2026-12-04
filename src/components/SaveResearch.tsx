@@ -680,7 +680,7 @@ export default function FileDetails({
         name: 'Names & dates',
         value: {
           Player: slot.playerName,
-          Town: slot.townName,
+          School: slot.townName,
           Shop: slot.shopName,
           'Recorded game clock': slot.lastSaveTimestamp,
           'Character created': slot.characterCreateTimestamp,
