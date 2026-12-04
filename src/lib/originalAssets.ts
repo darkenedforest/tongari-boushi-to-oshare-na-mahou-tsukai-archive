@@ -98,6 +98,12 @@ export function mediaUrl(path: string, sourceUrl: string): string {
   return url.href;
 }
 
+// Direct previews belong to the archive, even when their metadata comes from a remote shard.
+export function directPreviewUrl(path: string): string {
+  const archive = new URL(import.meta.env.BASE_URL.replace(/\/?$/, '/'), window.location.origin);
+  return mediaUrl(path, archive.href);
+}
+
 async function readJson<T>(url: string, signal?: AbortSignal): Promise<T> {
   const res = await fetch(url, { signal });
   if (!res.ok) throw new Error('HTTP ' + res.status + ' while loading the asset index.');

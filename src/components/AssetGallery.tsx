@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  assetTitle, mediaUrl, previewType, readIndex, readPacked, readShard, sourceLabel,
+  assetTitle, directPreviewUrl, previewType, readIndex, readPacked, readShard, sourceLabel,
   type AssetIndex, type CatalogShard, type OriginalAsset, type PackedAsset,
 } from '../lib/originalAssets';
 import './AssetGallery.css';
@@ -48,7 +48,7 @@ function MediaPreview({item, tile = false}: {item: Item; tile?: boolean}) {
     return () => { abort.abort(); if (url) URL.revokeObjectURL(url); };
   }, [visible, packed, shard.url, retry, canShow]);
 
-  const url = packed ? blobUrl : direct && visible ? mediaUrl(direct, shard.url) : '';
+  const url = packed ? blobUrl : direct && visible ? directPreviewUrl(direct) : '';
   return <div ref={element} className={'asset-media' + (tile ? ' asset-thumbnail' : '')}>
     {failed ? <span>Preview unavailable{!tile && <button onClick={() => {
       setBlobUrl(''); setFailed(false); setRetry(retry + 1);
@@ -178,7 +178,7 @@ function AssetDetail({item, base, close}: {item: Item; base: string; close: () =
         {row.original && <Download shard={shard} refData={row.original.sha256 || !row.sha256 ? row.original : {...row.original,sha256:row.sha256}} fallbackName={row.id+'.'+row.format.toLowerCase()}>Download original</Download>}
         {rendered.row.preview && <Download shard={shard} refData={rendered.row.preview} fallbackName={row.id+'.'+(rendered.row.preview.mime?.split('/')[1] || 'bin')}>Download preview</Download>}
         {!row.preview && (row.audio_path || row.animation_path || row.png_path) && <a className="asset-action"
-          href={mediaUrl((row.audio_path || row.animation_path || row.png_path)!,shard.url)} target="_blank" rel="noreferrer">Open preview file</a>}
+          href={directPreviewUrl((row.audio_path || row.animation_path || row.png_path)!)} target="_blank" rel="noreferrer">Open preview file</a>}
         {row.timeline && <Download shard={shard} refData={row.timeline} fallbackName={row.id+'.json'}>Download frame data</Download>}
         {row.animation && <Download shard={shard} refData={row.animation} fallbackName={row.id+'.glb'}>Download animation GLB</Download>}
         {row.model && <Download shard={shard} refData={row.model} fallbackName={row.id+'.glb'}>Download GLB</Download>}
