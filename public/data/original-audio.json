@@ -1,0 +1,788 @@
+{
+  "schema": 1,
+  "previews_first": true,
+  "source": {
+    "romSha256": "f23309b01a333c97fd6da0af64ddc1190f9c61e0d6b4ac2ec5460d59103c9386",
+    "revision": "Japanese Rev 1",
+    "path": "sound_data.sdat",
+    "sha256": "5a0cabca84746e3020df7bb11d1977927d3d78a8a5cdb732968ca7fb9b677e5f",
+    "renderer": "kode54/SSEQPlayer@77222d3657adff358fb4e610d3e56bb7ada8ec24"
+  },
+  "count": 8933,
+  "categories": {
+    "Music": 500,
+    "Sequences": 267,
+    "Sound banks": 1189,
+    "Sound effects": 618,
+    "Sound groups": 3,
+    "Sound players": 11,
+    "Voices": 71,
+    "Wave archives": 93,
+    "Wave samples": 6181
+  },
+  "native_slots": {
+    "SEQ": 2097,
+    "SEQARC": 0,
+    "BANK": 1306,
+    "WAVEARC": 93,
+    "PLAYER": 11,
+    "GROUP": 3,
+    "PLAYER2": 0,
+    "STRM": 0
+  },
+  "populated_slots": {
+    "SEQ": 1456,
+    "SEQARC": 0,
+    "BANK": 1189,
+    "WAVEARC": 93,
+    "PLAYER": 11,
+    "GROUP": 3,
+    "PLAYER2": 0,
+    "STRM": 0
+  },
+  "playable": 7632,
+  "shards": [
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F988d51fd83be59eec3c6d8b48c6442373026be261d1c5a60361ddbb7f6846bd0.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Music",
+      "label": "Music",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "SSEQ"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F89e76dcbe1bd74994f24d801f337f8b1390358be76d5b047103713bf1bce885b.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Music",
+      "label": "Music",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "SSEQ"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2Ff5c89df2838507215f9614d1314416a43f7f22cbc8f84f3777e57c600c96b5d0.json.gz?alt=media",
+      "count": 99,
+      "kind": "audio",
+      "category": "Music",
+      "label": "Music",
+      "status": "preview",
+      "preview_count": 99,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "SSEQ"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F8c250d8cb85840bf66ec3774bd2cd36647af46bf7bfe9876c86493749ff860cd.json.gz?alt=media",
+      "count": 1,
+      "kind": "audio",
+      "category": "Music",
+      "label": "Music",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "SSEQ"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F22a0795a8826b721581cbcd5af87a3ad9d8303cc8ece8a697ceb330eb5543635.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Sequences",
+      "label": "Sequences",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "SSEQ"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F1cd4df21f4dc7f640c1d4080e0200a78104cf550b82b3b2f16b15233be46a9fc.json.gz?alt=media",
+      "count": 67,
+      "kind": "audio",
+      "category": "Sequences",
+      "label": "Sequences",
+      "status": "preview",
+      "preview_count": 67,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "SSEQ"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F336615bf2c4ae7310bdf9c406630ed4e1c284433334b408f84880ac776446065.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Sound banks",
+      "label": "Sound banks",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "SBNK"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2Fb2f57886273e663495a65d7217edf733f7cbfb69c08001f10fee832aa23b7633.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Sound banks",
+      "label": "Sound banks",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "SBNK"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2Fcfaf474fdb338bb3ec0e8a28f570b658590fc8b86a000a172d957918ad39ad17.json.gz?alt=media",
+      "count": 173,
+      "kind": "audio",
+      "category": "Sound banks",
+      "label": "Sound banks",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "SBNK"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F22aac545f0af6f3e6e3d4423c72caa897ce7179e363da259e4ebd9a04fcc1f02.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Sound banks",
+      "label": "Sound banks",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "SBNK"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F9e026350f9b27fc1514388cefee043e7d2e414a202118cabcead8cb7e4617775.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Sound banks",
+      "label": "Sound banks",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "SBNK"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F89ce723bab560904397f2aa98918f18ddf6ebfe600aded50ab2e50801366a3da.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Sound banks",
+      "label": "Sound banks",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "SBNK"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F7be6025a8d4c453e993254336db987fa7e0d14a56ad90b26dbde3ae7bb1d2595.json.gz?alt=media",
+      "count": 16,
+      "kind": "audio",
+      "category": "Sound banks",
+      "label": "Sound banks",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "SBNK"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F1fbbd1eb62f6587f3bf6cd7192cb6ee90c7e6d3e6149342d7be2cfa56086bb7b.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Sound effects",
+      "label": "Sound effects",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "SSEQ"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F5c6e7bc9403d2a7b2218caf87c5a42439cd195f7badb89b0f03296bc3c1b1186.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Sound effects",
+      "label": "Sound effects",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "SSEQ"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F696cd26b1f3086b878b201e6fef62c125b6e093ea0cccdd6da602fea7b71467c.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Sound effects",
+      "label": "Sound effects",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "SSEQ"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F03fd76945ab6f923bbd22cb84acc74432776577426ed430274fe7332900b46c1.json.gz?alt=media",
+      "count": 14,
+      "kind": "audio",
+      "category": "Sound effects",
+      "label": "Sound effects",
+      "status": "preview",
+      "preview_count": 14,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "SSEQ"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F73db0fa9d03446847a987ebf7bb322be390dd3a480ce43f74172ddca5b9689c0.json.gz?alt=media",
+      "count": 4,
+      "kind": "audio",
+      "category": "Sound effects",
+      "label": "Sound effects",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "SSEQ"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F9114ff20a8ace0b97aad65afc33ef1217609a266cbdbe70ff30d517f91c46a25.json.gz?alt=media",
+      "count": 3,
+      "kind": "audio",
+      "category": "Sound groups",
+      "label": "Sound groups",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "SDAT group record"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F9d1ba960fe1b960a2692e7a9e4d93283517280e0091eaec544207725eb864ebf.json.gz?alt=media",
+      "count": 11,
+      "kind": "audio",
+      "category": "Sound players",
+      "label": "Sound players",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "SDAT player record"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2Fb22527a86c1f810c592fb166b6a711764808401c0d7f63fe53b1560814d672a3.json.gz?alt=media",
+      "count": 71,
+      "kind": "audio",
+      "category": "Voices",
+      "label": "Voices",
+      "status": "preview",
+      "preview_count": 71,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "SSEQ"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F7519d5d56fdecde1c62623e2a149b83e1d655d93a1675f7a837cc871d12fa03f.json.gz?alt=media",
+      "count": 93,
+      "kind": "audio",
+      "category": "Wave archives",
+      "label": "Wave archives",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "SWAR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F3149f4ea17c57c191632861e1004319e95de97468c96cd1c6acaedd0687a20c7.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F5c3d244bcd207ae55861793d9fd04275182170e46f41463484c09f6be3b4608b.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F857c5e1acb8f30c9f71addea7f829cad9d5bcbab55047d0313e85c8837862817.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F7aecabbd7efe164fb3f9570dd0df023ca56de34c7f1f529c3acd01372c06b42d.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F0aa8d56ef49b2cc595ffa704331a5bcaf1270ebba6d79c55bc134c08f58cf62d.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2Fa7eda309ce95f9376e9186dd916475dbfbc1faf1257850dc02cfa5711a03a734.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F3e2c39def23432130e8417f09fcf49b011baa69b10fc7e9a522d120f20374afe.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F874e19f749d247f5d39ffaa5e992136711c24caf747aa175c043bca97c549934.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F75eb457544716019afdd8986afbbc1327e39156552c9c186d32730d6c4ccd73d.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2Fd82e1df08a065a3134b63fad15722f0feeec7b891761a132510f688d96b98311.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F73b92d573c5f56906e40fac688b9e4c29784033c7a8e100153c46132792373b9.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2Fb30885abfb32528ba538452208670c81e992f918f9e0e35514395ab9989e2350.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F34bf22ab41281706d0acf852c9a67f31cc09d64d263704696eea456058c0a2bf.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2Fac3c0120e68c6bb244fbaf966a00dfe4efdd295bb268b438484f0d5fc8d0805d.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F64b8cb2a036576481fbeb83daa5348e34c8df3415a36e1b7662c3623ab82f5d6.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F5a6ad5e2fc69ee86d70d6e2b4ad1d9f5de16a57cc39100c4e10e5eab9c09ee1f.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F5388c4b34e3fcc2716df3cc773a8cc19b9bcecfc6f7ba96ca5cbef52a704c54b.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F49ac81568ec57144a7ce51947d03b8ba2e09b1fcceb6887580b84b93ab42074f.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F42c77e6bf97afe486b1ff4980d00dad1b22325c0467ba1b6b2d770420b399cdb.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F63540328ded60cfb3c32b62dd5f3fab7dca72fe1445c0051e562d962dcb29633.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F2c237445c6535dd4f482efb23bca7c87d10f6219cf781a220a4cb0958a7b9be3.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2Fb555e650a621586e3731c1c58cadaa431cd2d5e8b646e88d9a58885687ee99b7.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2Ffd0bef21f6cd01e69a2aa13399ebebcff485907034bd5edb6a144be06d7a9ef3.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2Ff54ace723ae1b6f90f127dc7e6c359f383ce320841a789ebe89f035c50017678.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F6d4b6e6e59aa410f8d17427fb72d21b045501b1a2597e724feacd8d7ee9373fb.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F977492a1dd8ef69fba76dc0e54e8baeb77e96b95f95f27fb2bc840e4268a92ca.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F3f1113e2ab1408da6de431c5280161067deb5f356152c905a74dd365861bffb1.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F26a3339c28ee2eda1f0e2b7b967c022d5bf7e1aa9b33e7741b61fd4070881396.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2Ffb5131ec06377e4d82619ca8caa03171223b66ae057c29e75ca6c9c2f514ec6f.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2Fbaec60fed7f42fb110c526723f19449ae572e6c36f3c57182b34a68663a7af29.json.gz?alt=media",
+      "count": 200,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 200,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-audio%2Findex%2F0a0ac909acdd19a665a72736b227c3c961e300d1058b21fb2892bd45a163babd.json.gz?alt=media",
+      "count": 181,
+      "kind": "audio",
+      "category": "Wave samples",
+      "label": "Wave samples",
+      "status": "preview",
+      "preview_count": 181,
+      "source_first": "sound_data.sdat",
+      "source_last": "sound_data.sdat",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    }
+  ]
+}
