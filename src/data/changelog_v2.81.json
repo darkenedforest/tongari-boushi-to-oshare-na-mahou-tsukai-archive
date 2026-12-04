@@ -1,0 +1,55 @@
+{
+  "version": "2.81",
+  "date": "2026-12-04",
+  "headline": "Gameplay improvements and bug fixes",
+  "summary": "Improved performance during songs, in crowds and in the player’s shop.",
+  "otherChanges": [
+    {
+      "title": "Songs",
+      "body": "Singing responds more smoothly while an audience is watching."
+    },
+    {
+      "title": "Crowds",
+      "body": "Spread character updates across frames when several residents gather."
+    },
+    {
+      "title": "Shops",
+      "body": "Reduced the wait to enter your shop and to calculate prices during a sale."
+    },
+    {
+      "title": "Cooking",
+      "body": "Shortened the animation after taking a cake out of the oven."
+    },
+    {
+      "title": "Movement",
+      "body": "Increased walking speed by 10% and running speed by 15%."
+    },
+    {
+      "title": "Fashion show",
+      "body": "Fixed an audition freeze when fewer than four models qualify."
+    },
+    {
+      "title": "Yeti",
+      "body": "The Yeti now shows the correct three magic symbols in each prompt."
+    }
+  ],
+  "patchedRomSha256": "151b77c13a7753733d6552e2ace1ae106f15f51230d0653ebe2d96a5264e5292",
+  "downloads": [
+    {
+      "label": "Japanese Rev 0",
+      "romMd5": "a37fc3e00813fd05d47cd770e4f9e958",
+      "isLocal": true,
+      "url": "https://storage.googleapis.com/media-library-119506-public/patches/ds/tongari-boushi-en-v2.81-rev0.xdelta",
+      "patchSizeBytes": 21441150,
+      "patchSha256": "6c24b4ce53f71040d6e79a315bfa05631b8026a92af36b2a6f21a224950dcd5b"
+    },
+    {
+      "label": "Japanese Rev 1",
+      "romMd5": "bef1d8ad5f80ceb8886331ecf33bc467",
+      "isLocal": true,
+      "url": "https://storage.googleapis.com/media-library-119506-public/patches/ds/tongari-boushi-en-v2.81-rev1.xdelta",
+      "patchSizeBytes": 10233076,
+      "patchSha256": "3fdbda8e6c9def877509c3e4ef9ae7e21a3edca38d194831c299f66a9123d7b9"
+    }
+  ]
+}

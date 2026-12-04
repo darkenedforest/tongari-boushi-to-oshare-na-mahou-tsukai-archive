@@ -1,0 +1,10 @@
+{
+  "version": "2.71",
+  "date": "2026-12-04",
+  "headline": "Yeti dialogue fix",
+  "summary": "Corrected the symbols in the Yeti’s dialogue.",
+  "previousVersionLabel": "v2.7",
+  "counts": {
+    "playerChanges": 1
+  }
+}

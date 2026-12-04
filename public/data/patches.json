@@ -23,6 +23,81 @@
   },
   "releases": [
     {
+      "version": "2.81",
+      "date": "2026-12-04",
+      "headline": "Gameplay improvements and bug fixes",
+      "summary": "Improved performance during songs, in crowds and in the player’s shop.",
+      "changes": [
+        "Singing responds more smoothly while an audience is watching.",
+        "Spread character updates across frames when several residents gather.",
+        "Reduced the wait to enter your shop and to calculate prices during a sale.",
+        "Shortened the animation after taking a cake out of the oven.",
+        "Increased walking speed by 10% and running speed by 15%.",
+        "Fixed an audition freeze when fewer than four models qualify.",
+        "The Yeti now shows the correct three magic symbols in each prompt."
+      ],
+      "changelogUrl": "/changelog/v2.81/",
+      "revGuidance": "Apply this patch to a clean Japanese DS ROM. Choose the download that matches its MD5.",
+      "patchedRomSha256": "151b77c13a7753733d6552e2ace1ae106f15f51230d0653ebe2d96a5264e5292",
+      "patchedRomMd5": "e4cd5147bf3258ec5069797753e2002a",
+      "downloads": [
+        {
+          "label": "Japanese Rev 0",
+          "romMd5": "a37fc3e00813fd05d47cd770e4f9e958",
+          "isLocal": true,
+          "url": "https://storage.googleapis.com/media-library-119506-public/patches/ds/tongari-boushi-en-v2.81-rev0.xdelta",
+          "patchSizeBytes": 21441150,
+          "patchSha256": "6c24b4ce53f71040d6e79a315bfa05631b8026a92af36b2a6f21a224950dcd5b"
+        },
+        {
+          "label": "Japanese Rev 1",
+          "romMd5": "bef1d8ad5f80ceb8886331ecf33bc467",
+          "isLocal": true,
+          "url": "https://storage.googleapis.com/media-library-119506-public/patches/ds/tongari-boushi-en-v2.81-rev1.xdelta",
+          "patchSizeBytes": 10233076,
+          "patchSha256": "3fdbda8e6c9def877509c3e4ef9ae7e21a3edca38d194831c299f66a9123d7b9"
+        }
+      ],
+      "announcement": {
+        "subject": "DS English patches v2.71 and v2.81",
+        "paragraphs": [
+          "v2.71 fixes the Yeti’s repeated symbols. Each prompt now shows three different symbols.",
+          "v2.81 includes the Yeti fix and improves performance during songs, in crowds, and in shops. It also fixes a fashion-show audition freeze and makes walking and running a little faster."
+        ]
+      }
+    },
+    {
+      "version": "2.71",
+      "date": "2026-12-04",
+      "headline": "Yeti dialogue fix",
+      "summary": "Corrected the symbols in the Yeti’s dialogue.",
+      "changes": [
+        "The Yeti now shows the correct three magic symbols in each prompt."
+      ],
+      "changelogUrl": "/changelog/v2.71/",
+      "revGuidance": "Apply this patch to a clean Japanese DS ROM. Choose the download that matches its MD5.",
+      "patchedRomSha256": "4dfaee14ae1c6982eb693a5927b15076e952373f6b1a7d61aaef7da4dec13b58",
+      "patchedRomMd5": "e118736cd9c8303cf6a7a5631fdf6afa",
+      "downloads": [
+        {
+          "label": "Japanese Rev 0",
+          "romMd5": "a37fc3e00813fd05d47cd770e4f9e958",
+          "isLocal": true,
+          "url": "https://storage.googleapis.com/media-library-119506-public/patches/ds/tongari-boushi-en-v2.71-rev0.xdelta",
+          "patchSizeBytes": 20214338,
+          "patchSha256": "f250f048ab584f91ba1a3e778e15f8977febe0bacd969755677f8ef2155ccc4d"
+        },
+        {
+          "label": "Japanese Rev 1",
+          "romMd5": "bef1d8ad5f80ceb8886331ecf33bc467",
+          "isLocal": true,
+          "url": "https://storage.googleapis.com/media-library-119506-public/patches/ds/tongari-boushi-en-v2.71-rev1.xdelta",
+          "patchSizeBytes": 8813917,
+          "patchSha256": "80a0bbb51092c2e755bb0304629ec009765b28c5e78eeb0e103e15a70d4ebbfe"
+        }
+      ]
+    },
+    {
       "version": "2.8",
       "date": "2026-12-04",
       "headline": "Game performance improvements",

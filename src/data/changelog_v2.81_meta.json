@@ -1,0 +1,10 @@
+{
+  "version": "2.81",
+  "date": "2026-12-04",
+  "headline": "Gameplay improvements and bug fixes",
+  "summary": "Improved performance during songs, in crowds and in the player’s shop.",
+  "previousVersionLabel": "v2.8",
+  "counts": {
+    "playerChanges": 7
+  }
+}
