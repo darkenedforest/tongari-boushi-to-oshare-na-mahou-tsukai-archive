@@ -1,0 +1,1751 @@
+{
+  "color_composed_graphics": 4737,
+  "blank_native_graphics": [
+    "2d/bank_in.lzs#4",
+    "2d/bank_out.lzs#4",
+    "pc_shop/redecoration/outer/pack1gcmn.lzs#0"
+  ],
+  "native_files": {
+    "bbs.lzs": {
+      "parts": 36,
+      "graphics": 12,
+      "bound_graphics": 12,
+      "records": 54
+    },
+    "catchdisp.lzs": {
+      "parts": 9,
+      "graphics": 3,
+      "bound_graphics": 3,
+      "records": 29
+    },
+    "entryitmname.lzs": {
+      "parts": 18,
+      "graphics": 6,
+      "bound_graphics": 6,
+      "records": 33
+    },
+    "global.lzs": {
+      "parts": 32,
+      "graphics": 5,
+      "bound_graphics": 5,
+      "records": 96
+    },
+    "goodslist.lzs": {
+      "parts": 39,
+      "graphics": 13,
+      "bound_graphics": 13,
+      "records": 83
+    },
+    "inputbbs.lzs": {
+      "parts": 6,
+      "graphics": 2,
+      "bound_graphics": 2,
+      "records": 8
+    },
+    "inputmail.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "letter.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "locker.lzs": {
+      "parts": 21,
+      "graphics": 8,
+      "bound_graphics": 8,
+      "records": 36
+    },
+    "mailorder.lzs": {
+      "parts": 41,
+      "graphics": 13,
+      "bound_graphics": 13,
+      "records": 116
+    },
+    "makeprofile.lzs": {
+      "parts": 17,
+      "graphics": 6,
+      "bound_graphics": 6,
+      "records": 36
+    },
+    "saleranking.lzs": {
+      "parts": 18,
+      "graphics": 6,
+      "bound_graphics": 6,
+      "records": 29
+    },
+    "selectmusic.lzs": {
+      "parts": 84,
+      "graphics": 28,
+      "bound_graphics": 28,
+      "records": 117
+    },
+    "shopinfo.lzs": {
+      "parts": 9,
+      "graphics": 3,
+      "bound_graphics": 3,
+      "records": 16
+    },
+    "shopprofile.lzs": {
+      "parts": 22,
+      "graphics": 8,
+      "bound_graphics": 8,
+      "records": 47
+    },
+    "2d/audition.lzs": {
+      "parts": 37,
+      "graphics": 12,
+      "bound_graphics": 12,
+      "records": 68
+    },
+    "2d/bank_in.lzs": {
+      "parts": 39,
+      "graphics": 10,
+      "bound_graphics": 10,
+      "records": 99
+    },
+    "2d/bank_out.lzs": {
+      "parts": 39,
+      "graphics": 10,
+      "bound_graphics": 10,
+      "records": 99
+    },
+    "2d/buyitem.lzs": {
+      "parts": 84,
+      "graphics": 33,
+      "bound_graphics": 33,
+      "records": 229
+    },
+    "2d/changelogo.lzs": {
+      "parts": 34,
+      "graphics": 11,
+      "bound_graphics": 11,
+      "records": 93
+    },
+    "2d/chat.lzs": {
+      "parts": 13,
+      "graphics": 5,
+      "bound_graphics": 5,
+      "records": 19
+    },
+    "2d/chest.lzs": {
+      "parts": 29,
+      "graphics": 10,
+      "bound_graphics": 10,
+      "records": 93
+    },
+    "2d/customerlist.lzs": {
+      "parts": 33,
+      "graphics": 12,
+      "bound_graphics": 12,
+      "records": 65
+    },
+    "2d/designcloth.lzs": {
+      "parts": 206,
+      "graphics": 84,
+      "bound_graphics": 84,
+      "records": 335
+    },
+    "2d/designlogo.lzs": {
+      "parts": 246,
+      "graphics": 77,
+      "bound_graphics": 77,
+      "records": 376
+    },
+    "2d/directmail.lzs": {
+      "parts": 38,
+      "graphics": 13,
+      "bound_graphics": 13,
+      "records": 62
+    },
+    "2d/dustbox.lzs": {
+      "parts": 29,
+      "graphics": 10,
+      "bound_graphics": 10,
+      "records": 93
+    },
+    "2d/ein_upbg.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/expect.ofs": {
+      "parts": 355,
+      "graphics": 111,
+      "bound_graphics": 111,
+      "records": 468
+    },
+    "2d/fukidashi.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 15
+    },
+    "2d/goodslist.lzs": {
+      "parts": 39,
+      "graphics": 13,
+      "bound_graphics": 13,
+      "records": 83
+    },
+    "2d/itemorderwnd.lzs": {
+      "parts": 28,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 65
+    },
+    "2d/itemstackwnd.lzs": {
+      "parts": 15,
+      "graphics": 6,
+      "bound_graphics": 6,
+      "records": 41
+    },
+    "2d/loadicon.lzs": {
+      "parts": 4,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 21
+    },
+    "2d/logo.lzs": {
+      "parts": 12,
+      "graphics": 4,
+      "bound_graphics": 4,
+      "records": 16
+    },
+    "2d/mailorder.lzs": {
+      "parts": 41,
+      "graphics": 13,
+      "bound_graphics": 13,
+      "records": 116
+    },
+    "2d/makechime.lzs": {
+      "parts": 47,
+      "graphics": 15,
+      "bound_graphics": 15,
+      "records": 113
+    },
+    "2d/mapname.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 5
+    },
+    "2d/mealmenu.lzs": {
+      "parts": 40,
+      "graphics": 13,
+      "bound_graphics": 13,
+      "records": 80
+    },
+    "2d/neticon.ofs": {
+      "parts": 10,
+      "graphics": 4,
+      "bound_graphics": 4,
+      "records": 30
+    },
+    "2d/npcvisitor.lzs": {
+      "parts": 22,
+      "graphics": 7,
+      "bound_graphics": 7,
+      "records": 37
+    },
+    "2d/paypanel.lzs": {
+      "parts": 5,
+      "graphics": 2,
+      "bound_graphics": 2,
+      "records": 8
+    },
+    "2d/pcshp_base.lzs": {
+      "parts": 24,
+      "graphics": 12,
+      "bound_graphics": 12,
+      "records": 36
+    },
+    "2d/pic2d.ofs": {
+      "parts": 1353,
+      "graphics": 451,
+      "bound_graphics": 451,
+      "records": 1804
+    },
+    "2d/picturebook.lzs": {
+      "parts": 38,
+      "graphics": 11,
+      "bound_graphics": 11,
+      "records": 91
+    },
+    "2d/requestlist.lzs": {
+      "parts": 43,
+      "graphics": 15,
+      "bound_graphics": 15,
+      "records": 88
+    },
+    "2d/safe.lzs": {
+      "parts": 57,
+      "graphics": 28,
+      "bound_graphics": 28,
+      "records": 208
+    },
+    "2d/saveload.lzs": {
+      "parts": 7,
+      "graphics": 2,
+      "bound_graphics": 2,
+      "records": 13
+    },
+    "2d/scrollbar.ofs": {
+      "parts": 28,
+      "graphics": 7,
+      "bound_graphics": 7,
+      "records": 100
+    },
+    "2d/selectrecipe.lzs": {
+      "parts": 85,
+      "graphics": 36,
+      "bound_graphics": 36,
+      "records": 155
+    },
+    "2d/sellitem.lzs": {
+      "parts": 40,
+      "graphics": 14,
+      "bound_graphics": 14,
+      "records": 119
+    },
+    "2d/selmaterial.lzs": {
+      "parts": 126,
+      "graphics": 55,
+      "bound_graphics": 55,
+      "records": 230
+    },
+    "2d/selmusicshow.lzs": {
+      "parts": 18,
+      "graphics": 6,
+      "bound_graphics": 6,
+      "records": 29
+    },
+    "2d/setprice.lzs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 58
+    },
+    "2d/signboard.lzs": {
+      "parts": 282,
+      "graphics": 83,
+      "bound_graphics": 83,
+      "records": 411
+    },
+    "2d/singminigame.lzs": {
+      "parts": 20,
+      "graphics": 5,
+      "bound_graphics": 5,
+      "records": 75
+    },
+    "2d/staffroll.lzs": {
+      "parts": 18,
+      "graphics": 6,
+      "bound_graphics": 6,
+      "records": 25
+    },
+    "2d/stamp.lzs": {
+      "parts": 12,
+      "graphics": 4,
+      "bound_graphics": 4,
+      "records": 21
+    },
+    "2d/touchicon.lzs": {
+      "parts": 8,
+      "graphics": 2,
+      "bound_graphics": 2,
+      "records": 22
+    },
+    "2d/warehouse.lzs": {
+      "parts": 49,
+      "graphics": 16,
+      "bound_graphics": 16,
+      "records": 153
+    },
+    "2d/battle_hud/battle_hud.lzs": {
+      "parts": 6,
+      "graphics": 2,
+      "bound_graphics": 2,
+      "records": 8
+    },
+    "2d/charmake/scr_top.lzs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 93
+    },
+    "2d/charmake/scr_under_0.lzs": {
+      "parts": 31,
+      "graphics": 10,
+      "bound_graphics": 10,
+      "records": 157
+    },
+    "2d/charmake/scr_under_1.lzs": {
+      "parts": 31,
+      "graphics": 10,
+      "bound_graphics": 10,
+      "records": 157
+    },
+    "2d/hair_catalog/hc_bg.ofs": {
+      "parts": 21,
+      "graphics": 7,
+      "bound_graphics": 7,
+      "records": 28
+    },
+    "2d/hair_catalog/hc_catalog.ofs": {
+      "parts": 21,
+      "graphics": 7,
+      "bound_graphics": 7,
+      "records": 126
+    },
+    "2d/hair_catalog/hc_common.lzs": {
+      "parts": 19,
+      "graphics": 6,
+      "bound_graphics": 6,
+      "records": 32
+    },
+    "2d/hair_catalog/ho_bg.ofs": {
+      "parts": 21,
+      "graphics": 7,
+      "bound_graphics": 7,
+      "records": 28
+    },
+    "2d/hair_catalog/ho_color.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 27
+    },
+    "2d/hair_catalog/ho_style.lzs": {
+      "parts": 6,
+      "graphics": 2,
+      "bound_graphics": 2,
+      "records": 60
+    },
+    "2d/hair_catalog/thum_f0.lzs": {
+      "parts": 24,
+      "graphics": 8,
+      "bound_graphics": 8,
+      "records": 32
+    },
+    "2d/hair_catalog/thum_f1.lzs": {
+      "parts": 24,
+      "graphics": 8,
+      "bound_graphics": 8,
+      "records": 32
+    },
+    "2d/hair_catalog/thum_f2.lzs": {
+      "parts": 24,
+      "graphics": 8,
+      "bound_graphics": 8,
+      "records": 32
+    },
+    "2d/hair_catalog/thum_f3.lzs": {
+      "parts": 24,
+      "graphics": 8,
+      "bound_graphics": 8,
+      "records": 32
+    },
+    "2d/hair_catalog/thum_f4.lzs": {
+      "parts": 24,
+      "graphics": 8,
+      "bound_graphics": 8,
+      "records": 32
+    },
+    "2d/hair_catalog/thum_f5.lzs": {
+      "parts": 24,
+      "graphics": 8,
+      "bound_graphics": 8,
+      "records": 32
+    },
+    "2d/hair_catalog/thum_f6.lzs": {
+      "parts": 24,
+      "graphics": 8,
+      "bound_graphics": 8,
+      "records": 32
+    },
+    "2d/hair_catalog/thum_f7.lzs": {
+      "parts": 24,
+      "graphics": 8,
+      "bound_graphics": 8,
+      "records": 32
+    },
+    "2d/hair_catalog/thum_f8.lzs": {
+      "parts": 24,
+      "graphics": 8,
+      "bound_graphics": 8,
+      "records": 32
+    },
+    "2d/hair_catalog/thum_m0.lzs": {
+      "parts": 24,
+      "graphics": 8,
+      "bound_graphics": 8,
+      "records": 32
+    },
+    "2d/hair_catalog/thum_m1.lzs": {
+      "parts": 24,
+      "graphics": 8,
+      "bound_graphics": 8,
+      "records": 32
+    },
+    "2d/hair_catalog/thum_m2.lzs": {
+      "parts": 24,
+      "graphics": 8,
+      "bound_graphics": 8,
+      "records": 32
+    },
+    "2d/hair_catalog/thum_m3.lzs": {
+      "parts": 24,
+      "graphics": 8,
+      "bound_graphics": 8,
+      "records": 32
+    },
+    "2d/hair_catalog/thum_m4.lzs": {
+      "parts": 24,
+      "graphics": 8,
+      "bound_graphics": 8,
+      "records": 32
+    },
+    "2d/hair_catalog/thum_m5.lzs": {
+      "parts": 24,
+      "graphics": 8,
+      "bound_graphics": 8,
+      "records": 32
+    },
+    "2d/hair_catalog/thum_m6.lzs": {
+      "parts": 24,
+      "graphics": 8,
+      "bound_graphics": 8,
+      "records": 32
+    },
+    "2d/hair_catalog/thum_m7.lzs": {
+      "parts": 24,
+      "graphics": 8,
+      "bound_graphics": 8,
+      "records": 32
+    },
+    "2d/hair_catalog/thum_m8.lzs": {
+      "parts": 24,
+      "graphics": 8,
+      "bound_graphics": 8,
+      "records": 32
+    },
+    "2d/inputmagic/bg_m0.lzs": {
+      "parts": 6,
+      "graphics": 2,
+      "bound_graphics": 2,
+      "records": 8
+    },
+    "2d/inputmagic/bg_m1.lzs": {
+      "parts": 6,
+      "graphics": 2,
+      "bound_graphics": 2,
+      "records": 8
+    },
+    "2d/inputmagic/bg_s0.lzs": {
+      "parts": 6,
+      "graphics": 2,
+      "bound_graphics": 2,
+      "records": 8
+    },
+    "2d/inputmagic/input.lzs": {
+      "parts": 28,
+      "graphics": 8,
+      "bound_graphics": 8,
+      "records": 83
+    },
+    "2d/inputmagic/input2.lzs": {
+      "parts": 18,
+      "graphics": 6,
+      "bound_graphics": 6,
+      "records": 42
+    },
+    "2d/inputmagic/mgc00.ofs": {
+      "parts": 4,
+      "graphics": 0,
+      "bound_graphics": 0,
+      "records": 4
+    },
+    "2d/inputmagic/mgc01.lzs": {
+      "parts": 72,
+      "graphics": 72,
+      "bound_graphics": 72,
+      "records": 216
+    },
+    "2d/inputmagic/mgc02.lzs": {
+      "parts": 54,
+      "graphics": 54,
+      "bound_graphics": 54,
+      "records": 162
+    },
+    "2d/inputmagic/mgc03.lzs": {
+      "parts": 36,
+      "graphics": 36,
+      "bound_graphics": 36,
+      "records": 108
+    },
+    "2d/inputmagic/mgc04.lzs": {
+      "parts": 54,
+      "graphics": 54,
+      "bound_graphics": 54,
+      "records": 162
+    },
+    "2d/inputmagic/mgc05.lzs": {
+      "parts": 54,
+      "graphics": 54,
+      "bound_graphics": 54,
+      "records": 162
+    },
+    "2d/inputmagic/mgc06.lzs": {
+      "parts": 18,
+      "graphics": 18,
+      "bound_graphics": 18,
+      "records": 54
+    },
+    "2d/inputmagic/mgc09.lzs": {
+      "parts": 45,
+      "graphics": 45,
+      "bound_graphics": 45,
+      "records": 135
+    },
+    "2d/inputmagic/mgc09b.lzs": {
+      "parts": 46,
+      "graphics": 46,
+      "bound_graphics": 46,
+      "records": 138
+    },
+    "2d/inputmagic/mgc09c.lzs": {
+      "parts": 55,
+      "graphics": 55,
+      "bound_graphics": 55,
+      "records": 165
+    },
+    "2d/inputmagic/mgc80.ofs": {
+      "parts": 4,
+      "graphics": 0,
+      "bound_graphics": 0,
+      "records": 4
+    },
+    "2d/inputmagic/mgcall.ofs": {
+      "parts": 389,
+      "graphics": 389,
+      "bound_graphics": 389,
+      "records": 1167
+    },
+    "2d/inputmagic/pika.lzs": {
+      "parts": 28,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 54
+    },
+    "2d/mainmenu/mainmenu.lzs": {
+      "parts": 72,
+      "graphics": 18,
+      "bound_graphics": 18,
+      "records": 162
+    },
+    "2d/mainmenu/title_pack.ofs": {
+      "parts": 30,
+      "graphics": 10,
+      "bound_graphics": 10,
+      "records": 40
+    },
+    "2d/selwindow/selwd1.lzs": {
+      "parts": 14,
+      "graphics": 4,
+      "bound_graphics": 4,
+      "records": 50
+    },
+    "2d/selwindow/selwd2.lzs": {
+      "parts": 14,
+      "graphics": 4,
+      "bound_graphics": 4,
+      "records": 50
+    },
+    "2d/solvedeventlist/solvedevlist.lzs": {
+      "parts": 12,
+      "graphics": 4,
+      "bound_graphics": 4,
+      "records": 19
+    },
+    "2d/solvedeventlist/uma00.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma01.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma02.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma03.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma04.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma05.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma06.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma07.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma08.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma09.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma10.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma11.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma12.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma13.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma14.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma15.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma16.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma17.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma18.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma19.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma20.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma21.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma22.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma23.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma24.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma25.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma26.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma27.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma28.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma29.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma30.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma31.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma32.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma33.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma34.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma35.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma36.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma37.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma38.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma39.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma40.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma41.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma42.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma43.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma44.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma45.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma46.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma47.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma48.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma49.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma50.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma51.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma52.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/solvedeventlist/uma57.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "2d/status/common.lzs": {
+      "parts": 48,
+      "graphics": 15,
+      "bound_graphics": 15,
+      "records": 100
+    },
+    "2d/status/friend.lzs": {
+      "parts": 35,
+      "graphics": 12,
+      "bound_graphics": 12,
+      "records": 93
+    },
+    "2d/status/letter.lzs": {
+      "parts": 10,
+      "graphics": 3,
+      "bound_graphics": 3,
+      "records": 16
+    },
+    "2d/status/magic.lzs": {
+      "parts": 6,
+      "graphics": 2,
+      "bound_graphics": 2,
+      "records": 13
+    },
+    "2d/status/map.lzs": {
+      "parts": 13,
+      "graphics": 4,
+      "bound_graphics": 4,
+      "records": 104
+    },
+    "2d/status/my.lzs": {
+      "parts": 7,
+      "graphics": 2,
+      "bound_graphics": 2,
+      "records": 24
+    },
+    "coordinate/coordinate.lzs": {
+      "parts": 35,
+      "graphics": 12,
+      "bound_graphics": 12,
+      "records": 69
+    },
+    "coordinate/crdiicon.lzs": {
+      "parts": 42,
+      "graphics": 14,
+      "bound_graphics": 14,
+      "records": 70
+    },
+    "coordinate/crdiicon_g.lzs": {
+      "parts": 43,
+      "graphics": 14,
+      "bound_graphics": 14,
+      "records": 71
+    },
+    "coordinate/crdires.lzs": {
+      "parts": 20,
+      "graphics": 7,
+      "bound_graphics": 7,
+      "records": 39
+    },
+    "coordinate/crdislot.lzs": {
+      "parts": 29,
+      "graphics": 8,
+      "bound_graphics": 8,
+      "records": 44
+    },
+    "coordinate/crditype.ofs": {
+      "parts": 60,
+      "graphics": 20,
+      "bound_graphics": 20,
+      "records": 80
+    },
+    "inputstr/inp_bg.lzs": {
+      "parts": 6,
+      "graphics": 2,
+      "bound_graphics": 2,
+      "records": 8
+    },
+    "inputstr/inp_objcell.lzs": {
+      "parts": 46,
+      "graphics": 0,
+      "bound_graphics": 0,
+      "records": 46
+    },
+    "inputstr/inp_objchara.lzs": {
+      "parts": 25,
+      "graphics": 25,
+      "bound_graphics": 25,
+      "records": 98
+    },
+    "item/fieldicon.lzs": {
+      "parts": 7,
+      "graphics": 3,
+      "bound_graphics": 3,
+      "records": 15
+    },
+    "item/itemicon.ofs": {
+      "parts": 656,
+      "graphics": 656,
+      "bound_graphics": 656,
+      "records": 1312
+    },
+    "item/itemslot.lzs": {
+      "parts": 28,
+      "graphics": 11,
+      "bound_graphics": 11,
+      "records": 63
+    },
+    "item/itemsubpane2.lzs": {
+      "parts": 44,
+      "graphics": 20,
+      "bound_graphics": 20,
+      "records": 73
+    },
+    "item/itemsubpanel.lzs": {
+      "parts": 44,
+      "graphics": 20,
+      "bound_graphics": 20,
+      "records": 73
+    },
+    "magazine/magazine.lzs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 54
+    },
+    "magazine/magpage.ofs": {
+      "parts": 66,
+      "graphics": 22,
+      "bound_graphics": 22,
+      "records": 88
+    },
+    "magazine/MG01.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG02.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG03.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG04.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG05.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG06.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG07.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG08.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG09.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG10.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG11.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG12.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG13.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG14.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG15.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG16.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG17.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG18.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG19.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG20.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG21.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG22.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG23.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG24.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG25.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG26.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG27.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG28.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG29.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG30.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG31.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG32.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG33.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG34.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG35.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG36.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG37.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG38.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG39.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG40.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG41.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG42.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG43.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG44.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG45.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG46.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG47.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG48.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG49.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG50.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG51.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG52.ofs": {
+      "parts": 27,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 36
+    },
+    "magazine/MG53.ofs": {
+      "parts": 195,
+      "graphics": 65,
+      "bound_graphics": 65,
+      "records": 269
+    },
+    "magazine/MG54.ofs": {
+      "parts": 195,
+      "graphics": 65,
+      "bound_graphics": 65,
+      "records": 269
+    },
+    "magazine/MG55.ofs": {
+      "parts": 165,
+      "graphics": 55,
+      "bound_graphics": 55,
+      "records": 229
+    },
+    "magazine/MG56.ofs": {
+      "parts": 165,
+      "graphics": 55,
+      "bound_graphics": 55,
+      "records": 229
+    },
+    "magazine/MG57.ofs": {
+      "parts": 54,
+      "graphics": 18,
+      "bound_graphics": 18,
+      "records": 72
+    },
+    "magazine/MG58.ofs": {
+      "parts": 216,
+      "graphics": 72,
+      "bound_graphics": 72,
+      "records": 288
+    },
+    "magazine/MG59.ofs": {
+      "parts": 72,
+      "graphics": 24,
+      "bound_graphics": 24,
+      "records": 96
+    },
+    "magazine/MG60.ofs": {
+      "parts": 21,
+      "graphics": 7,
+      "bound_graphics": 7,
+      "records": 37
+    },
+    "magazine/MG61.ofs": {
+      "parts": 48,
+      "graphics": 16,
+      "bound_graphics": 16,
+      "records": 64
+    },
+    "magazine/MG62.ofs": {
+      "parts": 30,
+      "graphics": 10,
+      "bound_graphics": 10,
+      "records": 40
+    },
+    "magazine/MG63.ofs": {
+      "parts": 33,
+      "graphics": 11,
+      "bound_graphics": 11,
+      "records": 53
+    },
+    "minigame/npcrunway.lzs": {
+      "parts": 28,
+      "graphics": 8,
+      "bound_graphics": 8,
+      "records": 56
+    },
+    "minigame/pcrunway.lzs": {
+      "parts": 23,
+      "graphics": 7,
+      "bound_graphics": 7,
+      "records": 51
+    },
+    "minigame/snap.lzs": {
+      "parts": 57,
+      "graphics": 18,
+      "bound_graphics": 18,
+      "records": 108
+    },
+    "mydesign/brandlogo.ofs": {
+      "parts": 40,
+      "graphics": 20,
+      "bound_graphics": 20,
+      "records": 60
+    },
+    "mydesign/designpalset.ofs": {
+      "parts": 37,
+      "graphics": 0,
+      "bound_graphics": 0,
+      "records": 37
+    },
+    "npcstamp/npcstamp.ofs": {
+      "parts": 140,
+      "graphics": 140,
+      "bound_graphics": 140,
+      "records": 420
+    },
+    "npcstamp/npcstpcmn.lzs": {
+      "parts": 3,
+      "graphics": 0,
+      "bound_graphics": 0,
+      "records": 3
+    },
+    "pc_shop/redecoration/inner/pack1gcmn.lzs": {
+      "parts": 17,
+      "graphics": 8,
+      "bound_graphics": 8,
+      "records": 54
+    },
+    "pc_shop/redecoration/inner/pack1gseled.lzs": {
+      "parts": 4,
+      "graphics": 3,
+      "bound_graphics": 3,
+      "records": 24
+    },
+    "pc_shop/redecoration/inner/pack1gseling.lzs": {
+      "parts": 16,
+      "graphics": 11,
+      "bound_graphics": 11,
+      "records": 82
+    },
+    "pc_shop/redecoration/inner/pack2.lzs": {
+      "parts": 46,
+      "graphics": 0,
+      "bound_graphics": 0,
+      "records": 46
+    },
+    "pc_shop/redecoration/outer/pack1gcmn.lzs": {
+      "parts": 38,
+      "graphics": 19,
+      "bound_graphics": 18,
+      "records": 115
+    },
+    "pc_shop/redecoration/outer/pack1gseled.lzs": {
+      "parts": 4,
+      "graphics": 3,
+      "bound_graphics": 3,
+      "records": 21
+    },
+    "pc_shop/redecoration/outer/pack1gseling.lzs": {
+      "parts": 12,
+      "graphics": 8,
+      "bound_graphics": 8,
+      "records": 53
+    },
+    "pc_shop/redecoration/outer/pack2.lzs": {
+      "parts": 54,
+      "graphics": 0,
+      "bound_graphics": 0,
+      "records": 54
+    },
+    "title/titledata.lzs": {
+      "parts": 9,
+      "graphics": 3,
+      "bound_graphics": 3,
+      "records": 12
+    },
+    "trendranking/npcicon.ofs": {
+      "parts": 143,
+      "graphics": 141,
+      "bound_graphics": 141,
+      "records": 284
+    },
+    "trendranking/trendranking.lzs": {
+      "parts": 37,
+      "graphics": 13,
+      "bound_graphics": 13,
+      "records": 85
+    },
+    "ucc/magicpie.lzs": {
+      "parts": 3,
+      "graphics": 1,
+      "bound_graphics": 1,
+      "records": 4
+    },
+    "ucc/uccact_gra.ofs": {
+      "parts": 200,
+      "graphics": 50,
+      "bound_graphics": 50,
+      "records": 439
+    },
+    "ucc/uccact_timer.lzs": {
+      "parts": 12,
+      "graphics": 3,
+      "bound_graphics": 3,
+      "records": 28
+    },
+    "ucc/uccact_txt.ofs": {
+      "parts": 68,
+      "graphics": 17,
+      "bound_graphics": 17,
+      "records": 102
+    },
+    "ucc/brush/brush_2d.ofs": {
+      "parts": 12,
+      "graphics": 3,
+      "bound_graphics": 3,
+      "records": 21
+    },
+    "ucc/dishup/dishup_2d.ofs": {
+      "parts": 36,
+      "graphics": 9,
+      "bound_graphics": 9,
+      "records": 80
+    }
+  },
+  "notes": {
+    "animation: Sequence references a missing cell": 11
+  },
+  "verified": {
+    "named_files": 2469,
+    "matched_native_members": 10826,
+    "matched_banner_members": 2,
+    "native_graphics_containers": 274,
+    "records": 19900,
+    "verified_preview_rows": 11893,
+    "verified_palette_variants": 16982,
+    "unique_preview_extents_and_sizes": 12726,
+    "earlier_gallery": {
+      "classroom_card": {
+        "checked": 450,
+        "exact_original": 450
+      },
+      "item_icon": {
+        "checked": 656,
+        "exact_original": 656
+      },
+      "language_tile": {
+        "checked": 823,
+        "exact_original": 823
+      },
+      "title_castle": {
+        "checked": 5,
+        "exact_original": 5
+      }
+    },
+    "checked_retail_pictures": {
+      "Menu-and-catalog-stored-artwork.zip": {
+        "matched": 582,
+        "uncompared": 0
+      },
+      "Purchase-storage-and-ordering-menus.zip": {
+        "matched": 605,
+        "uncompared": 7
+      },
+      "Requests-meals-and-shop-profiles.zip": {
+        "matched": 156,
+        "uncompared": 0
+      },
+      "Spell-music-recipes-status-and-catch-menus.zip": {
+        "matched": 492,
+        "uncompared": 338
+      },
+      "Design-music-and-staff-artwork.zip": {
+        "matched": 179,
+        "uncompared": 0
+      }
+    }
+  },
+  "magazine": {
+    "checks": {
+      "regular exact": 468,
+      "special exact": 452
+    },
+    "mismatches": []
+  },
+  "cloud": {
+    "verified_public_packs": [
+      [
+        "705acd44975886eca9080d00783b2c59bfad93b545e8e521823207dea932393c",
+        16763879
+      ],
+      [
+        "0a9c4831c8035bda494fb67c41d82c534e7d7b9e9b7863609418939cfb5e7e38",
+        16775265
+      ],
+      [
+        "8d44ed9cea716d4b5fd68d6770a187ea1419ae026261fa3ae772805af1801322",
+        16775088
+      ],
+      [
+        "ef0f7f98e4c1f3431c5458fd4c8fb5fc93d8c7f825fe31c6d54df37c6eb4692f",
+        16776119
+      ],
+      [
+        "6b2e5a5e0023d2c6a525119709bc2569ec5a3dca5f596663f62a23a592e9e905",
+        16772908
+      ],
+      [
+        "337eafd6c3afc1a73bcad9084532647e92a2ad9ece123356403675a5aa17805e",
+        5587959
+      ],
+      [
+        "20d220667b017d327063d0fb43623ed646dec9c9060f78c03cf14e040f70c06c",
+        155801
+      ]
+    ],
+    "verified_public_shards": 82,
+    "rows": 19900,
+    "total_bytes": 89607019,
+    "cors_range": "206 with original bytes on all packs"
+  },
+  "unresolved_index_previews": []
+}

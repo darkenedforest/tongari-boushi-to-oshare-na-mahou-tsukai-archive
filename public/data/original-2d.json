@@ -1,0 +1,1225 @@
+{
+  "schema": 1,
+  "source": {
+    "romSha256": "f23309b01a333c97fd6da0af64ddc1190f9c61e0d6b4ac2ec5460d59103c9386",
+    "revision": "Japanese Rev 1"
+  },
+  "named_files": 2469,
+  "native_parts": 10826,
+  "containers": 274,
+  "formats": {
+    "NCGR": 4740,
+    "NCLR": 2819,
+    "NSCR": 1148,
+    "NCER": 1795,
+    "NFTR": 1,
+    "NANR": 323
+  },
+  "record_count": 19900,
+  "categories": [
+    "Classroom boards and cards",
+    "Design and crafts",
+    "Games and activities",
+    "Items and outfits",
+    "Keyboards and magic",
+    "Magazines",
+    "Menus and interfaces",
+    "Residents and rankings",
+    "Shops and food",
+    "Title and credits"
+  ],
+  "shards": [
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F01695064e475c9272d33970c07d89c66351368b268dbb93fbcae8a4552360ac2.json.gz?alt=media",
+      "count": 5,
+      "kind": "animation",
+      "category": "Design and crafts",
+      "label": "Design and crafts",
+      "status": "preview",
+      "preview_count": 5,
+      "source_first": "2d/designcloth.lzs",
+      "source_last": "2d/signboard.lzs",
+      "formats": [
+        "NANR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F7350c90bfb27f1919811c1eda885ba2395c948a7b46f010a4063a13c55bd89ad.json.gz?alt=media",
+      "count": 5,
+      "kind": "animation",
+      "category": "Design and crafts",
+      "label": "Design and crafts",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "2d/designcloth.lzs",
+      "source_last": "2d/signboard.lzs",
+      "formats": [
+        "NANR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F9170ab607ed716d926b7b6cfd7905af4251724db0b7b0061270c79fe5de6dfed.json.gz?alt=media",
+      "count": 172,
+      "kind": "animation",
+      "category": "Games and activities",
+      "label": "Games and activities",
+      "status": "preview",
+      "preview_count": 172,
+      "source_first": "minigame/npcrunway.lzs",
+      "source_last": "ucc/uccact_txt.ofs",
+      "formats": [
+        "NANR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Fb3f82ceb80f981e693f4e5e52b9bdc6f04b5e1dc4d09c4ee5a2950e586d0c4b1.json.gz?alt=media",
+      "count": 92,
+      "kind": "animation",
+      "category": "Games and activities",
+      "label": "Games and activities",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "minigame/npcrunway.lzs",
+      "source_last": "ucc/uccact_txt.ofs",
+      "formats": [
+        "NANR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F66d2e0c73a78d54f293b14d29df5d0530b30f489440b7f2262e02ea4f6d6003d.json.gz?alt=media",
+      "count": 33,
+      "kind": "animation",
+      "category": "Items and outfits",
+      "label": "Items and outfits",
+      "status": "preview",
+      "preview_count": 33,
+      "source_first": "coordinate/crdiicon.lzs",
+      "source_last": "coordinate/crdislot.lzs",
+      "formats": [
+        "NANR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F45c6a1599a1ca0fa8ecb48059a951a1640186c66e11ea147e68deb02d65e06e8.json.gz?alt=media",
+      "count": 33,
+      "kind": "animation",
+      "category": "Items and outfits",
+      "label": "Items and outfits",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "coordinate/crdiicon.lzs",
+      "source_last": "coordinate/crdislot.lzs",
+      "formats": [
+        "NANR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Fcd2c1cc7174a20fd1b55bb54a06d8a92a6e103446ba61f28f758dced1a3efe6c.json.gz?alt=media",
+      "count": 53,
+      "kind": "animation",
+      "category": "Keyboards and magic",
+      "label": "Keyboards and magic",
+      "status": "preview",
+      "preview_count": 53,
+      "source_first": "2d/inputmagic/input.lzs",
+      "source_last": "inputstr/inp_objcell.lzs",
+      "formats": [
+        "NANR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F3cac190ee469f4c7b41135d7437ec8e8dafbe015b583d0063d0230d78e55f9aa.json.gz?alt=media",
+      "count": 38,
+      "kind": "animation",
+      "category": "Keyboards and magic",
+      "label": "Keyboards and magic",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "2d/inputmagic/input.lzs",
+      "source_last": "inputstr/inp_objcell.lzs",
+      "formats": [
+        "NANR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Ff8a6cef044758324c77d99fcc9bdda1aa8b2247445ae4e1824fa36ea0e60cb86.json.gz?alt=media",
+      "count": 171,
+      "kind": "animation",
+      "category": "Menus and interfaces",
+      "label": "Menus and interfaces",
+      "status": "preview",
+      "preview_count": 171,
+      "source_first": "2d/audition.lzs",
+      "source_last": "goodslist.lzs",
+      "formats": [
+        "NANR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F311b85f5602bc5136676eddd64cdeedf92f6f406ea06db206820c7f05a9bfd68.json.gz?alt=media",
+      "count": 65,
+      "kind": "animation",
+      "category": "Menus and interfaces",
+      "label": "Menus and interfaces",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "2d/audition.lzs",
+      "source_last": "goodslist.lzs",
+      "formats": [
+        "NANR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Fb7f4917d00f2fa6e7d72dcedd9cd7e21daf0305ca5263948f2c92b928c429812.json.gz?alt=media",
+      "count": 236,
+      "kind": "animation",
+      "category": "Shops and food",
+      "label": "Shops and food",
+      "status": "preview",
+      "preview_count": 236,
+      "source_first": "2d/buyitem.lzs",
+      "source_last": "pc_shop/redecoration/outer/pack2.lzs",
+      "formats": [
+        "NANR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F31d71f0b2ea4c157ed68c4fc4f239d5fb8c9adc73b97a51eb2f58c5a5ff2ac5e.json.gz?alt=media",
+      "count": 72,
+      "kind": "animation",
+      "category": "Shops and food",
+      "label": "Shops and food",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "2d/buyitem.lzs",
+      "source_last": "pc_shop/redecoration/outer/pack2.lzs",
+      "formats": [
+        "NANR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F511ab640abe0fe668fd63054b82893cefcd6a027aad7ce3bec756c9ac7337077.json.gz?alt=media",
+      "count": 54,
+      "kind": "animation",
+      "category": "Title and credits",
+      "label": "Title and credits",
+      "status": "preview",
+      "preview_count": 54,
+      "source_first": "2d/mainmenu/mainmenu.lzs",
+      "source_last": "2d/mainmenu/mainmenu.lzs",
+      "formats": [
+        "NANR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Fd4c8a362c2efa195a9bc85d07222f1fdd570931092fac83bca35891693f36996.json.gz?alt=media",
+      "count": 18,
+      "kind": "animation",
+      "category": "Title and credits",
+      "label": "Title and credits",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "2d/mainmenu/mainmenu.lzs",
+      "source_last": "2d/mainmenu/mainmenu.lzs",
+      "formats": [
+        "NANR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F55e07f7819f3d9a9a308e1f3cc0e983f6997d3953e6496ab1ebc16ed7617b7c9.json.gz?alt=media",
+      "count": 451,
+      "kind": "background",
+      "category": "Classroom boards and cards",
+      "label": "Classroom boards and cards",
+      "status": "preview",
+      "preview_count": 451,
+      "source_first": "2d/pic2d.ofs",
+      "source_last": "2d/pic2d.ofs",
+      "formats": [
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Fbc428b18e3e9a0fba7a030dfef5d2bd36b887d12c730f1a300a7071eb3d581e7.json.gz?alt=media",
+      "count": 38,
+      "kind": "background",
+      "category": "Design and crafts",
+      "label": "Design and crafts",
+      "status": "preview",
+      "preview_count": 38,
+      "source_first": "2d/designcloth.lzs",
+      "source_last": "2d/signboard.lzs",
+      "formats": [
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F927bc61fd809ec52b670af0d63726801cb2aa93bc94cb5f4986d3dd229388f81.json.gz?alt=media",
+      "count": 5,
+      "kind": "background",
+      "category": "Games and activities",
+      "label": "Games and activities",
+      "status": "preview",
+      "preview_count": 5,
+      "source_first": "minigame/snap.lzs",
+      "source_last": "ucc/magicpie.lzs",
+      "formats": [
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Ff516c0b13fe6d112fc9a1bc59ad40db59f1ae948796bfff24d21b4a948729896.json.gz?alt=media",
+      "count": 10,
+      "kind": "background",
+      "category": "Items and outfits",
+      "label": "Items and outfits",
+      "status": "preview",
+      "preview_count": 10,
+      "source_first": "coordinate/coordinate.lzs",
+      "source_last": "item/itemslot.lzs",
+      "formats": [
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Fbc8694c6979a74588bd3e1b4c7269e27c6a1dd1254b36b92ef98651cb0d544ae.json.gz?alt=media",
+      "count": 4,
+      "kind": "background",
+      "category": "Keyboards and magic",
+      "label": "Keyboards and magic",
+      "status": "preview",
+      "preview_count": 4,
+      "source_first": "2d/inputmagic/bg_s0.lzs",
+      "source_last": "inputstr/inp_bg.lzs",
+      "formats": [
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F8b3a415654032a5d52cab60178c1ca30f727fd6991decda467bbe5e4e372bc71.json.gz?alt=media",
+      "count": 500,
+      "kind": "background",
+      "category": "Magazines",
+      "label": "Magazines",
+      "status": "preview",
+      "preview_count": 500,
+      "source_first": "magazine/MG01.ofs",
+      "source_last": "magazine/MG61.ofs",
+      "formats": [
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F7defcc143ca9357bb991e16224be9295fe5827ba542d22b8d8918ec5b6ec9965.json.gz?alt=media",
+      "count": 26,
+      "kind": "background",
+      "category": "Magazines",
+      "label": "Magazines",
+      "status": "preview",
+      "preview_count": 26,
+      "source_first": "magazine/MG61.ofs",
+      "source_last": "magazine/magpage.ofs",
+      "formats": [
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Fb8c320fd60c1430971b88b45b506ea30b1d6e2b332ac7f57b72c0478f44e674e.json.gz?alt=media",
+      "count": 72,
+      "kind": "background",
+      "category": "Menus and interfaces",
+      "label": "Menus and interfaces",
+      "status": "preview",
+      "preview_count": 72,
+      "source_first": "2d/audition.lzs",
+      "source_last": "selectmusic.lzs",
+      "formats": [
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Fb6737af24b81b3a2da3fde027c36ecaa1f04af5bfdbda770b0466eec71be889b.json.gz?alt=media",
+      "count": 2,
+      "kind": "background",
+      "category": "Residents and rankings",
+      "label": "Residents and rankings",
+      "status": "preview",
+      "preview_count": 2,
+      "source_first": "trendranking/trendranking.lzs",
+      "source_last": "trendranking/trendranking.lzs",
+      "formats": [
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Fbd781ff871aa06de3ff72f3f05aa1cebdc8a44e65977cb8b013944f492d38c4b.json.gz?alt=media",
+      "count": 25,
+      "kind": "background",
+      "category": "Shops and food",
+      "label": "Shops and food",
+      "status": "preview",
+      "preview_count": 25,
+      "source_first": "2d/buyitem.lzs",
+      "source_last": "shopprofile.lzs",
+      "formats": [
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F646c7b27fb313fa7d0b40a92ec2983ad2cf9ef4c52e3584e760dea34e61acf34.json.gz?alt=media",
+      "count": 18,
+      "kind": "background",
+      "category": "Title and credits",
+      "label": "Title and credits",
+      "status": "preview",
+      "preview_count": 18,
+      "source_first": "2d/logo.lzs",
+      "source_last": "2d/staffroll.lzs",
+      "formats": [
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F3e5cfb00fdc63064e755ed9fda43bc68c1c3ae33f71a160c45aeabbe53c0c864.json.gz?alt=media",
+      "count": 500,
+      "kind": "component",
+      "category": "Classroom boards and cards",
+      "label": "Classroom boards and cards",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "2d/pic2d.ofs",
+      "source_last": "2d/pic2d.ofs",
+      "formats": [
+        "NCGR",
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Fd283885121cb4560c6bba59eb1a78f19763ecc3e9047711671f94588ceeca545.json.gz?alt=media",
+      "count": 402,
+      "kind": "component",
+      "category": "Classroom boards and cards",
+      "label": "Classroom boards and cards",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "2d/pic2d.ofs",
+      "source_last": "2d/pic2d.ofs",
+      "formats": [
+        "NCGR",
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Fd1744529573d8fcce1aa2b161a93d3280c103706a9eaeb3767a58e740d09df10.json.gz?alt=media",
+      "count": 500,
+      "kind": "component",
+      "category": "Design and crafts",
+      "label": "Design and crafts",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "2d/designcloth.lzs",
+      "source_last": "2d/signboard.lzs",
+      "formats": [
+        "NCER",
+        "NCGR",
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F968007b8355f23525182eb2926bac6b01e0fc706fc73d3ec666abf5f0a7530f8.json.gz?alt=media",
+      "count": 100,
+      "kind": "component",
+      "category": "Design and crafts",
+      "label": "Design and crafts",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "2d/signboard.lzs",
+      "source_last": "mydesign/brandlogo.ofs",
+      "formats": [
+        "NCER",
+        "NCGR",
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Ff2c71c307700a2991d7b1d2b69a3de2bab78a5ef3ed9d89f87623bd89cc6d0f4.json.gz?alt=media",
+      "count": 232,
+      "kind": "component",
+      "category": "Games and activities",
+      "label": "Games and activities",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "minigame/npcrunway.lzs",
+      "source_last": "ucc/uccact_txt.ofs",
+      "formats": [
+        "NCER",
+        "NCGR",
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Fe54f816d7a98db902d92fd252174dbb8157c2dd74ec5a5ce34d36ccf7ef19522.json.gz?alt=media",
+      "count": 500,
+      "kind": "component",
+      "category": "Items and outfits",
+      "label": "Items and outfits",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "coordinate/coordinate.lzs",
+      "source_last": "item/itemicon.ofs",
+      "formats": [
+        "NCER",
+        "NCGR",
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Fdd77cbaa262d273e0e0a9440fe18369aeb0e03e6030a07eaf20ad20b400a30bd.json.gz?alt=media",
+      "count": 414,
+      "kind": "component",
+      "category": "Items and outfits",
+      "label": "Items and outfits",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "item/itemicon.ofs",
+      "source_last": "item/itemsubpanel.lzs",
+      "formats": [
+        "NCER",
+        "NCGR",
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F0249b218383b520ab20d7576e91fdae34e0526741c931d49c55abc3d0893f7e2.json.gz?alt=media",
+      "count": 500,
+      "kind": "component",
+      "category": "Keyboards and magic",
+      "label": "Keyboards and magic",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "2d/inputmagic/bg_m0.lzs",
+      "source_last": "2d/inputmagic/mgcall.ofs",
+      "formats": [
+        "NCER",
+        "NCGR",
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Fe1edeb5e48c75a8f2775fce738ce050c8229207e622074ebe3de54ad5d2d94ad.json.gz?alt=media",
+      "count": 425,
+      "kind": "component",
+      "category": "Keyboards and magic",
+      "label": "Keyboards and magic",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "2d/inputmagic/mgcall.ofs",
+      "source_last": "inputstr/inp_objchara.lzs",
+      "formats": [
+        "NCER",
+        "NCGR",
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Ff09ca47ed35505d3640962e8573aeb6117cdd2746c4c8268d742b5b60d42c061.json.gz?alt=media",
+      "count": 500,
+      "kind": "component",
+      "category": "Magazines",
+      "label": "Magazines",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "magazine/MG01.ofs",
+      "source_last": "magazine/MG28.ofs",
+      "formats": [
+        "NCER",
+        "NCGR",
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Fdd713ac2829ad6b44b31873adb18041a13823c1fceaba630cbf638154b7b09ff.json.gz?alt=media",
+      "count": 500,
+      "kind": "component",
+      "category": "Magazines",
+      "label": "Magazines",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "magazine/MG28.ofs",
+      "source_last": "magazine/MG53.ofs",
+      "formats": [
+        "NCER",
+        "NCGR",
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F68fd5707a55a95142af66aadac5b4374dd5a87fe053cb5607f577efc3575b3cf.json.gz?alt=media",
+      "count": 500,
+      "kind": "component",
+      "category": "Magazines",
+      "label": "Magazines",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "magazine/MG53.ofs",
+      "source_last": "magazine/MG58.ofs",
+      "formats": [
+        "NCER",
+        "NCGR",
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F0a0fc4a1130da39d57d7282b5f87687dec8c33e01f38657bef9c70d5d4d71847.json.gz?alt=media",
+      "count": 294,
+      "kind": "component",
+      "category": "Magazines",
+      "label": "Magazines",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "magazine/MG58.ofs",
+      "source_last": "magazine/magpage.ofs",
+      "formats": [
+        "NCER",
+        "NCGR",
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Ff9b1daee5846b2d0f160687f3e7ce3222e6ccb63bde6bb48ba24440367fad7fc.json.gz?alt=media",
+      "count": 500,
+      "kind": "component",
+      "category": "Menus and interfaces",
+      "label": "Menus and interfaces",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "2d/audition.lzs",
+      "source_last": "2d/hair_catalog/hc_catalog.ofs",
+      "formats": [
+        "NCER",
+        "NCGR",
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F8d7b46d69ba40abf5aaab27d8d64b70b0ef7a9e27b66425298fd97a2d73a4655.json.gz?alt=media",
+      "count": 500,
+      "kind": "component",
+      "category": "Menus and interfaces",
+      "label": "Menus and interfaces",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "2d/hair_catalog/hc_catalog.ofs",
+      "source_last": "2d/safe.lzs",
+      "formats": [
+        "NCER",
+        "NCGR",
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F306505d721e5950617fb52692d3b7a11f83df507e66305f41740cd3fb9f871c3.json.gz?alt=media",
+      "count": 500,
+      "kind": "component",
+      "category": "Menus and interfaces",
+      "label": "Menus and interfaces",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "2d/safe.lzs",
+      "source_last": "locker.lzs",
+      "formats": [
+        "NCER",
+        "NCGR",
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F69fbc66439944d6d7f91b68d5abbbbd837504fa7d36e769ea2dd4525385bd3f3.json.gz?alt=media",
+      "count": 92,
+      "kind": "component",
+      "category": "Menus and interfaces",
+      "label": "Menus and interfaces",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "locker.lzs",
+      "source_last": "selectmusic.lzs",
+      "formats": [
+        "NCER",
+        "NCGR",
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F37775caaaab43cab5687516f3ec43a49992162386cc795af5999e80be1143fbf.json.gz?alt=media",
+      "count": 309,
+      "kind": "component",
+      "category": "Residents and rankings",
+      "label": "Residents and rankings",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "npcstamp/npcstamp.ofs",
+      "source_last": "trendranking/trendranking.lzs",
+      "formats": [
+        "NCER",
+        "NCGR",
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Fcd5de20a1bbcc02a0cfa91b6952957494c0957b69b475557dc22475bf0f05999.json.gz?alt=media",
+      "count": 333,
+      "kind": "component",
+      "category": "Shops and food",
+      "label": "Shops and food",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "2d/buyitem.lzs",
+      "source_last": "shopprofile.lzs",
+      "formats": [
+        "NCER",
+        "NCGR",
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F807f4e625e4bed91d8da7882ca88a11ffcbae0f9a5563671d4b47c924b511d6b.json.gz?alt=media",
+      "count": 82,
+      "kind": "component",
+      "category": "Title and credits",
+      "label": "Title and credits",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "2d/logo.lzs",
+      "source_last": "title/titledata.lzs",
+      "formats": [
+        "NCER",
+        "NCGR",
+        "NSCR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F169f87a74889bbd1d264f623ae220f4678255b7fe0c730250cc2fe91f49990fd.json.gz?alt=media",
+      "count": 6,
+      "kind": "font",
+      "category": "Menus and interfaces",
+      "label": "Menus and interfaces",
+      "status": "preview",
+      "preview_count": 6,
+      "source_first": "global.lzs",
+      "source_last": "global.lzs",
+      "formats": [
+        "NFTR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F14b43badbdcdcada42d17c1a0d94b0dddf6caa8261fe5ec595b5abc125357927.json.gz?alt=media",
+      "count": 1,
+      "kind": "font",
+      "category": "Menus and interfaces",
+      "label": "Menus and interfaces",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "global.lzs",
+      "source_last": "global.lzs",
+      "formats": [
+        "NFTR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Ff0ebab29bd68bd116daf364dde6b2513fed4d505036f01b8c76989d0fcb2a3aa.json.gz?alt=media",
+      "count": 38,
+      "kind": "icon",
+      "category": "Design and crafts",
+      "label": "Design and crafts",
+      "status": "preview",
+      "preview_count": 38,
+      "source_first": "2d/designlogo.lzs",
+      "source_last": "mydesign/brandlogo.ofs",
+      "formats": [
+        "NCGR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Fa1e56f92e5392f33abe5a1ed020e1d75f05d2948e411b3ec266d8809bcf0f018.json.gz?alt=media",
+      "count": 500,
+      "kind": "icon",
+      "category": "Items and outfits",
+      "label": "Items and outfits",
+      "status": "preview",
+      "preview_count": 500,
+      "source_first": "item/itemicon.ofs",
+      "source_last": "item/itemicon.ofs",
+      "formats": [
+        "NCGR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F86a22116066300a72d6feefa5323ca013e175443a635c0c6c273f8e6b26142e1.json.gz?alt=media",
+      "count": 156,
+      "kind": "icon",
+      "category": "Items and outfits",
+      "label": "Items and outfits",
+      "status": "preview",
+      "preview_count": 156,
+      "source_first": "item/itemicon.ofs",
+      "source_last": "item/itemicon.ofs",
+      "formats": [
+        "NCGR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F74aea50f05338a632fc54222b85c178da64fbad34d0a478f3c76b89a7978d025.json.gz?alt=media",
+      "count": 12,
+      "kind": "icon",
+      "category": "Menus and interfaces",
+      "label": "Menus and interfaces",
+      "status": "preview",
+      "preview_count": 12,
+      "source_first": "2d/pcshp_base.lzs",
+      "source_last": "2d/pcshp_base.lzs",
+      "formats": [
+        "NCGR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F6f5f556f2884e216ca87d91e7248d159d18ab7648d064a125baf07981a7d2c06.json.gz?alt=media",
+      "count": 1,
+      "kind": "icon",
+      "category": "Title and credits",
+      "label": "Title and credits",
+      "status": "preview",
+      "preview_count": 1,
+      "source_first": "header/banner",
+      "source_last": "header/banner",
+      "formats": [
+        "DS banner icon"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F0ed4e48d8bfc2249d143d14b06344a7df01a5081422df1ed68aab9ada34e618d.json.gz?alt=media",
+      "count": 451,
+      "kind": "palette",
+      "category": "Classroom boards and cards",
+      "label": "Classroom boards and cards",
+      "status": "preview",
+      "preview_count": 451,
+      "source_first": "2d/pic2d.ofs",
+      "source_last": "2d/pic2d.ofs",
+      "formats": [
+        "NCLR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F7e2d7ebf736607b46931ee8df6e1a809edb14deca6c72713d85fcc2c213dc743.json.gz?alt=media",
+      "count": 332,
+      "kind": "palette",
+      "category": "Design and crafts",
+      "label": "Design and crafts",
+      "status": "preview",
+      "preview_count": 332,
+      "source_first": "2d/designcloth.lzs",
+      "source_last": "mydesign/designpalset.ofs",
+      "formats": [
+        "NCLR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F672e3196b6d282e76dddc9317225187bd315edb82a0a39dd355e724bac692506.json.gz?alt=media",
+      "count": 115,
+      "kind": "palette",
+      "category": "Games and activities",
+      "label": "Games and activities",
+      "status": "preview",
+      "preview_count": 115,
+      "source_first": "minigame/npcrunway.lzs",
+      "source_last": "ucc/uccact_txt.ofs",
+      "formats": [
+        "NCLR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Fa628ff71fc4a2f032ecaa3a541ca1f9d87986b9a865dcd84152abd7472e6c136.json.gz?alt=media",
+      "count": 61,
+      "kind": "palette",
+      "category": "Items and outfits",
+      "label": "Items and outfits",
+      "status": "preview",
+      "preview_count": 61,
+      "source_first": "coordinate/coordinate.lzs",
+      "source_last": "item/itemsubpanel.lzs",
+      "formats": [
+        "NCLR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F67b2810dcd15747955ba805db8b6ba767e1dea2c2fec24bdc83c581409c6ab4b.json.gz?alt=media",
+      "count": 37,
+      "kind": "palette",
+      "category": "Keyboards and magic",
+      "label": "Keyboards and magic",
+      "status": "preview",
+      "preview_count": 37,
+      "source_first": "2d/inputmagic/bg_m0.lzs",
+      "source_last": "inputstr/inp_objcell.lzs",
+      "formats": [
+        "NCLR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Faecf8dcc946af4f5c9814f5e30456778132bac95d73ecdf91c5d9ec7a0636e9d.json.gz?alt=media",
+      "count": 500,
+      "kind": "palette",
+      "category": "Magazines",
+      "label": "Magazines",
+      "status": "preview",
+      "preview_count": 500,
+      "source_first": "magazine/MG01.ofs",
+      "source_last": "magazine/MG53.ofs",
+      "formats": [
+        "NCLR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F1e631088257cee6e0dcc0847656b83ab47821647eb600410789c2c772a32e0b8.json.gz?alt=media",
+      "count": 397,
+      "kind": "palette",
+      "category": "Magazines",
+      "label": "Magazines",
+      "status": "preview",
+      "preview_count": 397,
+      "source_first": "magazine/MG53.ofs",
+      "source_last": "magazine/magpage.ofs",
+      "formats": [
+        "NCLR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F9c59e5a9725335fa4c9ac872ed82b7c16fdf3376781a19bbcf3f39de9c46ed57.json.gz?alt=media",
+      "count": 500,
+      "kind": "palette",
+      "category": "Menus and interfaces",
+      "label": "Menus and interfaces",
+      "status": "preview",
+      "preview_count": 500,
+      "source_first": "2d/audition.lzs",
+      "source_last": "2d/safe.lzs",
+      "formats": [
+        "NCLR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Fa94e99e04b7b2169a92334bf0cb85f20ba0d64cdc8311aebc11a64ebcd6fb399.json.gz?alt=media",
+      "count": 260,
+      "kind": "palette",
+      "category": "Menus and interfaces",
+      "label": "Menus and interfaces",
+      "status": "preview",
+      "preview_count": 260,
+      "source_first": "2d/safe.lzs",
+      "source_last": "selectmusic.lzs",
+      "formats": [
+        "NCLR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F3d4f6ba21c3bb6cde45f8659cf158a149ceac5bb27c93f415d67b6fabe63cfbf.json.gz?alt=media",
+      "count": 14,
+      "kind": "palette",
+      "category": "Residents and rankings",
+      "label": "Residents and rankings",
+      "status": "preview",
+      "preview_count": 14,
+      "source_first": "npcstamp/npcstpcmn.lzs",
+      "source_last": "trendranking/trendranking.lzs",
+      "formats": [
+        "NCLR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F6c84d0569379e8c3d1f9cd4590f6e9dce61167f1e27e7404dc6b26b572e9c7ca.json.gz?alt=media",
+      "count": 111,
+      "kind": "palette",
+      "category": "Shops and food",
+      "label": "Shops and food",
+      "status": "preview",
+      "preview_count": 111,
+      "source_first": "2d/buyitem.lzs",
+      "source_last": "shopprofile.lzs",
+      "formats": [
+        "NCLR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F015f8230f912713601df1d491a2bd17b5c5b878f5028681c185d241e83da4928.json.gz?alt=media",
+      "count": 42,
+      "kind": "palette",
+      "category": "Title and credits",
+      "label": "Title and credits",
+      "status": "preview",
+      "preview_count": 42,
+      "source_first": "2d/logo.lzs",
+      "source_last": "title/titledata.lzs",
+      "formats": [
+        "NCLR",
+        "RGB555"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Fd5642cc70bbb4121c98b1641999386b1f349aa55ee29e06d8c9eab1730007f52.json.gz?alt=media",
+      "count": 431,
+      "kind": "sprite",
+      "category": "Design and crafts",
+      "label": "Design and crafts",
+      "status": "preview",
+      "preview_count": 431,
+      "source_first": "2d/designcloth.lzs",
+      "source_last": "2d/signboard.lzs",
+      "formats": [
+        "NCER"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F44debf1ac56b9db2b8e10aa721d67032e9bc34ffd3f1cfe86831d310db9c5d6c.json.gz?alt=media",
+      "count": 273,
+      "kind": "sprite",
+      "category": "Games and activities",
+      "label": "Games and activities",
+      "status": "preview",
+      "preview_count": 273,
+      "source_first": "minigame/npcrunway.lzs",
+      "source_last": "ucc/uccact_txt.ofs",
+      "formats": [
+        "NCER"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F5d3cc5b02a87cd2648ddcbeaf7fdbe7586a57a0e2f19c321869bd0890f739b0d.json.gz?alt=media",
+      "count": 202,
+      "kind": "sprite",
+      "category": "Items and outfits",
+      "label": "Items and outfits",
+      "status": "preview",
+      "preview_count": 202,
+      "source_first": "coordinate/coordinate.lzs",
+      "source_last": "item/itemsubpanel.lzs",
+      "formats": [
+        "NCER"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F86497d735cc8dad41f6ba0bee5b32f413cdbcfd961d8e465f80dc1e05e56c5d6.json.gz?alt=media",
+      "count": 500,
+      "kind": "sprite",
+      "category": "Keyboards and magic",
+      "label": "Keyboards and magic",
+      "status": "preview",
+      "preview_count": 500,
+      "source_first": "2d/inputmagic/bg_m0.lzs",
+      "source_last": "2d/inputmagic/mgc05.lzs",
+      "formats": [
+        "NCER"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Fb1f629dd4655f05a36261aeba2e7eaaeb973fd56c8ae97c18aa8d93454bd6467.json.gz?alt=media",
+      "count": 500,
+      "kind": "sprite",
+      "category": "Keyboards and magic",
+      "label": "Keyboards and magic",
+      "status": "preview",
+      "preview_count": 500,
+      "source_first": "2d/inputmagic/mgc05.lzs",
+      "source_last": "2d/inputmagic/mgcall.ofs",
+      "formats": [
+        "NCER"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F2e4deabef0120cc9699a4baea32f7ed364efeb1f910bfdb2a28d057061f66f79.json.gz?alt=media",
+      "count": 500,
+      "kind": "sprite",
+      "category": "Keyboards and magic",
+      "label": "Keyboards and magic",
+      "status": "preview",
+      "preview_count": 500,
+      "source_first": "2d/inputmagic/mgcall.ofs",
+      "source_last": "2d/inputmagic/mgcall.ofs",
+      "formats": [
+        "NCER"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F703a94d0106a0cb9e451e12986b0222673b6e96ebeebc868b1dd884f50f0cf03.json.gz?alt=media",
+      "count": 275,
+      "kind": "sprite",
+      "category": "Keyboards and magic",
+      "label": "Keyboards and magic",
+      "status": "preview",
+      "preview_count": 275,
+      "source_first": "2d/inputmagic/mgcall.ofs",
+      "source_last": "inputstr/inp_objchara.lzs",
+      "formats": [
+        "NCER"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Fe249f510720c754f31a0f8b70602d25dede6fbf7b64ad5a34f618840a72caca8.json.gz?alt=media",
+      "count": 443,
+      "kind": "sprite",
+      "category": "Magazines",
+      "label": "Magazines",
+      "status": "preview",
+      "preview_count": 443,
+      "source_first": "magazine/MG01.ofs",
+      "source_last": "magazine/magpage.ofs",
+      "formats": [
+        "NCER"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F9308b985312e88d8319b6c5ebcff623f463b8a5a2a674eb6357b4b2303f641eb.json.gz?alt=media",
+      "count": 500,
+      "kind": "sprite",
+      "category": "Menus and interfaces",
+      "label": "Menus and interfaces",
+      "status": "preview",
+      "preview_count": 500,
+      "source_first": "2d/audition.lzs",
+      "source_last": "2d/chest.lzs",
+      "formats": [
+        "NCER"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F132daf37e8d076f18551a3aa9b0b062894624e75c751b106ca533e853b9e47a9.json.gz?alt=media",
+      "count": 189,
+      "kind": "sprite",
+      "category": "Menus and interfaces",
+      "label": "Menus and interfaces",
+      "status": "preview",
+      "preview_count": 189,
+      "source_first": "2d/chest.lzs",
+      "source_last": "2d/expect.ofs",
+      "formats": [
+        "NCER"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F3be499b62926cfb6b12bbb7d111cd01a1df113abd2c411db0999b814e49488ab.json.gz?alt=media",
+      "count": 50,
+      "kind": "sprite",
+      "category": "Menus and interfaces",
+      "label": "Menus and interfaces",
+      "status": "preview",
+      "preview_count": 50,
+      "source_first": "2d/expect.ofs",
+      "source_last": "2d/expect.ofs",
+      "formats": [
+        "NCER"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F35d44f4b9da039658955a96d1cd2b9545a17b2a4b271e009245fca54dd4dfc09.json.gz?alt=media",
+      "count": 500,
+      "kind": "sprite",
+      "category": "Menus and interfaces",
+      "label": "Menus and interfaces",
+      "status": "preview",
+      "preview_count": 500,
+      "source_first": "2d/expect.ofs",
+      "source_last": "2d/makechime.lzs",
+      "formats": [
+        "NCER"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F9c768d72413b14bcfaddf6bc38a164e7e9cc2bb8ba88d33a94d027ca1a3b599c.json.gz?alt=media",
+      "count": 500,
+      "kind": "sprite",
+      "category": "Menus and interfaces",
+      "label": "Menus and interfaces",
+      "status": "preview",
+      "preview_count": 500,
+      "source_first": "2d/makechime.lzs",
+      "source_last": "2d/selwindow/selwd1.lzs",
+      "formats": [
+        "NCER"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Fbc87de08ad0862f35505738efdf9611353322a4cd9012e9f390cba5116173547.json.gz?alt=media",
+      "count": 500,
+      "kind": "sprite",
+      "category": "Menus and interfaces",
+      "label": "Menus and interfaces",
+      "status": "preview",
+      "preview_count": 500,
+      "source_first": "2d/selwindow/selwd1.lzs",
+      "source_last": "global.lzs",
+      "formats": [
+        "NCER"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Fa60303da3090152918ed1daff8c21371fd14b157e6a69f774cceb09a00a51b41.json.gz?alt=media",
+      "count": 149,
+      "kind": "sprite",
+      "category": "Menus and interfaces",
+      "label": "Menus and interfaces",
+      "status": "preview",
+      "preview_count": 149,
+      "source_first": "global.lzs",
+      "source_last": "selectmusic.lzs",
+      "formats": [
+        "NCER"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2F59890b91e6db7f5adfd1868d0cd547a7601c358ede27075a5b5190b93873e163.json.gz?alt=media",
+      "count": 467,
+      "kind": "sprite",
+      "category": "Residents and rankings",
+      "label": "Residents and rankings",
+      "status": "preview",
+      "preview_count": 467,
+      "source_first": "npcstamp/npcstamp.ofs",
+      "source_last": "trendranking/trendranking.lzs",
+      "formats": [
+        "NCER"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Ffd056801860f723bd3089dbf4fafa9c363d4fca17156b0d8636708c36c9705a7.json.gz?alt=media",
+      "count": 464,
+      "kind": "sprite",
+      "category": "Shops and food",
+      "label": "Shops and food",
+      "status": "preview",
+      "preview_count": 464,
+      "source_first": "2d/buyitem.lzs",
+      "source_last": "shopprofile.lzs",
+      "formats": [
+        "NCER"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-2d%2Findex%2Ff74e788f6799198d8668eed3861cde0dcae93eda4ecc50a05ffb33869304f317.json.gz?alt=media",
+      "count": 42,
+      "kind": "sprite",
+      "category": "Title and credits",
+      "label": "Title and credits",
+      "status": "preview",
+      "preview_count": 42,
+      "source_first": "2d/mainmenu/mainmenu.lzs",
+      "source_last": "title/titledata.lzs",
+      "formats": [
+        "NCER"
+      ]
+    }
+  ],
+  "preview_count": 11893,
+  "animation_banks_previewed": 316,
+  "header_components": 2,
+  "source_bytes_all_verified": true,
+  "coverage_href": "/tongari-boushi-to-oshare-na-mahou-tsukai-archive/data/original-2d-coverage.json"
+}

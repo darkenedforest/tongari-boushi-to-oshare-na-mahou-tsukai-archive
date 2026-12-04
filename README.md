@@ -19,22 +19,15 @@ Site builds to `dist/` via `npm run build`.
 
 ## Data layer
 
-The 2D Assets gallery reads `public/data/manifest.json`, a list of records of the shape:
+The extracted-assets gallery reads the original asset catalogs under `public/data/`. The 2D catalog is `original-2d.json`; its coverage and verification results are in `original-2d-coverage.json`. Every cartridge graphics member has its own source path, member index and original download. Selectable palette variants and rendered screens, sprite cells, font pages and animations have separate previews. The legacy manifest is retained for existing consumers.
 
-```json
-{
-  "png_path": "/assets/.../foo.png",
-  "source_container": "2d/inputmagic/msg.ofs",
-  "category": "magic_glyphs",
-  "ncgr_inner_index": 17,
-  "width": 256,
-  "height": 192,
-  "bpp": 8,
-  "palette_strategy": "sibling"
-}
+The catalog is paged by category and asset kind. A preview or source download points to its byte range in an immutable, SHA-256-addressed public media pack. The browser fetches only the range it needs. The original graphics are read from a clean Japanese revision 1 ROM using the sibling DS translation tools' decoders.
+
+To regenerate the 2D catalog, supply the original ROM and a dedicated scratch directory. The optional reference review folder enables additional comparisons against previously verified cartridge images.
+
+```bash
+python scripts/build_original_2d.py original.nds scratch/original-2d --reference-review "/path/to/Visual QA improvements" --publish
 ```
-
-PNGs live under `public/assets/` alongside the manifest. The extraction pipeline that produces both lives in the translation project's `src/translator/_sprite_*.py` scripts.
 
 ## License
 
