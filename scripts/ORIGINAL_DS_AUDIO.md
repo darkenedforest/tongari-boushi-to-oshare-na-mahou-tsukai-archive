@@ -13,3 +13,11 @@ Every populated INFO slot has its own catalog ID. Sequence entries link to their
 Sequence auditions are stereo Vorbis previews synthesized with the original SSEQ, SBNK and SWAR data and native sequence volume. Music and general sequences play up to 24 seconds. Sound effects and voice sequences play up to 12 seconds. Muted sequences retain their original downloads. This cartridge contains no streamed STRM or SSAR entries.
 
 The generator pins its playback engine to a source revision and applies the DS signed-predictor and ADPCM-length corrections at build time. [SSEQPlayer source](https://github.com/kode54/SSEQPlayer/tree/77222d3657adff358fb4e610d3e56bb7ada8ec24)
+
+## Nintendo Wi-Fi setup utility
+
+```text
+python scripts/build_original_wifi_audio.py original.nds scratch/wifi-audio --publish --index public/data/original-wifi-audio.json
+```
+
+The utility keeps its sound archive in compressed member 393, `dwc/utility.bin!/sound/sound_data.sdat.l`. Its 23 cue selectors share one original SSAR event stream. Previews begin at each cue's native offset with its recorded volume and bank. The native download for each cue is the complete shared SSAR, which preserves branch and call targets. Per-cue metadata also identifies the original 12-byte descriptor. The utility has no symbol table, so labels use the native cue and sample numbers.

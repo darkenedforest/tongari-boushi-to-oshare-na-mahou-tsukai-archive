@@ -12,6 +12,7 @@ const collections = [
   {id: 'media', label: 'Models, textures and animations', file: 'original-media.json'},
   {id: 'audio', label: 'Audio', file: 'original-audio.json'},
   {id: 'wifi', label: 'Nintendo Wi-Fi setup', file: 'original-wifi.json'},
+  {id: 'wifi-audio', label: 'Nintendo Wi-Fi setup audio', file: 'original-wifi-audio.json'},
 ];
 interface Item { row: OriginalAsset; shard: CatalogShard }
 interface Result { shard: CatalogShard; matches?: number[]; start?: number; count: number }

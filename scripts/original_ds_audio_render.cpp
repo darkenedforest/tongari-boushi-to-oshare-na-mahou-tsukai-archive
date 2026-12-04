@@ -14,7 +14,7 @@
 #endif
 
 int main(int argc, char **argv) {
-    if (argc != 4) return 2;
+    if (argc != 4 && argc != 5) return 2;
     try {
         std::ifstream input(argv[1], std::ios::binary | std::ios::ate);
         const auto length = input.tellg();
@@ -44,6 +44,14 @@ int main(int argc, char **argv) {
         player.prio = bytes.at(entry + 7);
         player.sseqVol = Cnv_Sust(std::min<int>(bytes.at(entry + 6), 127));
         if (!player.Setup(archive.sseq.get())) return 4;
+        // A sequence archive stores multiple entry points in one native event stream.
+        // Keep the stream origin for absolute call/jump targets when starting a cue.
+        if (argc == 5) {
+            const auto entryOffset = std::stoul(argv[4]);
+            if (entryOffset >= archive.sseq->data.size()) return 3;
+            auto &track = player.tracks[player.trackIds[0]];
+            track.pos = track.startPos + entryOffset;
+        }
         const unsigned seconds = std::stoul(argv[3]);
         if (!seconds || seconds > 120) return 2;
 #ifdef _WIN32

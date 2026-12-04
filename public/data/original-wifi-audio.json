@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "previews_first": true,
+  "source": {
+    "romSha256": "f23309b01a333c97fd6da0af64ddc1190f9c61e0d6b4ac2ec5460d59103c9386",
+    "revision": "Japanese Rev 1",
+    "path": "dwc/utility.bin",
+    "sha256": "db8ee36170897f60791f713b7669c50a125e62c6ad775fda98466c85fe48e81e",
+    "member": 393,
+    "internal_path": "sound/sound_data.sdat.l",
+    "storedSha256": "5cac9adcbbd9c5645820a2a3a37fc28b481631289bc7375815a890882dc9ecb4",
+    "decodedSha256": "7523ea4f11ac7a332d1c29bd12641e21afe4a365a449565de3b132ae9ff02b45",
+    "renderer": "kode54/SSEQPlayer@77222d3657adff358fb4e610d3e56bb7ada8ec24"
+  },
+  "count": 37,
+  "playable": 33,
+  "categories": {
+    "Nintendo Wi-Fi setup components": 4,
+    "Nintendo Wi-Fi setup sounds": 23,
+    "Nintendo Wi-Fi setup samples": 10
+  },
+  "shards": [
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-wifi-audio%2Findex%2F810cca0be6203cc8349b8fe1270f0a68090b0272801dec234d9075446c1be51c.json.gz?alt=media",
+      "count": 4,
+      "kind": "audio",
+      "category": "Nintendo Wi-Fi setup components",
+      "label": "Nintendo Wi-Fi setup components",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "dwc/utility.bin",
+      "source_last": "dwc/utility.bin",
+      "formats": [
+        "LZ10 SDAT",
+        "SBNK",
+        "SSAR",
+        "SWAR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-wifi-audio%2Findex%2F12fd1bbdc684dd6d311bd11e938d032dbfd35bff5f12d0b5ae447a72a24ac726.json.gz?alt=media",
+      "count": 10,
+      "kind": "audio",
+      "category": "Nintendo Wi-Fi setup samples",
+      "label": "Nintendo Wi-Fi setup samples",
+      "status": "preview",
+      "preview_count": 10,
+      "source_first": "dwc/utility.bin",
+      "source_last": "dwc/utility.bin",
+      "formats": [
+        "Embedded SWAV"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-wifi-audio%2Findex%2F366765cea16a3a691d23a595e85fb6451a8de922f39d332b2bd30ed755353bfa.json.gz?alt=media",
+      "count": 23,
+      "kind": "audio",
+      "category": "Nintendo Wi-Fi setup sounds",
+      "label": "Nintendo Wi-Fi setup sounds",
+      "status": "preview",
+      "preview_count": 23,
+      "source_first": "dwc/utility.bin",
+      "source_last": "dwc/utility.bin",
+      "formats": [
+        "SSAR cue"
+      ]
+    }
+  ]
+}
