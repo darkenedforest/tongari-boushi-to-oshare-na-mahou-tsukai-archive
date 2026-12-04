@@ -23,6 +23,44 @@
   },
   "releases": [
     {
+      "version": "2.8.2",
+      "date": "2026-12-05",
+      "headline": "Shop performance and quest fixes",
+      "summary": "The first player’s shop draws stocked shelves faster, and stirring causes fewer audio stutters.",
+      "changes": [
+        "Stocked shelves draw faster in the first player’s shop.",
+        "Reduced audio stutters while stirring.",
+        "Reduced the pause when a shopper chooses a route.",
+        "The plaza exercise now continues if a planted bush blocks the Minotaur’s charge.",
+        "Restored the missing Yes/No choice for two groups of classmates who ask about studying abroad.",
+        "The real classmate now uses their own dialogue among the lookalikes, restoring the clue to their identity.",
+        "Restored the original Tongari Boushi title artwork.",
+        "Aligned the English ellipsis with the period in dialogue."
+      ],
+      "changelogUrl": "/changelog/v2.8.2/",
+      "revGuidance": "Apply this patch to a clean Japanese DS ROM. Choose the download that matches its MD5.",
+      "patchedRomSha256": "638f57b2e8160795f845411ddacc6ccc3b71bfdc24e8fe1b92b2a6b5ab7e95e4",
+      "patchedRomMd5": "458e5b7aa04a8b100973aad56e8b2097",
+      "downloads": [
+        {
+          "label": "Japanese Rev 0",
+          "romMd5": "a37fc3e00813fd05d47cd770e4f9e958",
+          "isLocal": true,
+          "url": "https://storage.googleapis.com/media-library-119506-public/patches/ds/tongari-boushi-en-v2.8.2-rev0.xdelta",
+          "patchSizeBytes": 21583578,
+          "patchSha256": "b9ff74bf17297994a1658da52593227b209340f53ffa72262203c2f96e288799"
+        },
+        {
+          "label": "Japanese Rev 1",
+          "romMd5": "bef1d8ad5f80ceb8886331ecf33bc467",
+          "isLocal": true,
+          "url": "https://storage.googleapis.com/media-library-119506-public/patches/ds/tongari-boushi-en-v2.8.2-rev1.xdelta",
+          "patchSizeBytes": 10420481,
+          "patchSha256": "8271bc513216dc6164833a8f75508cb6cfdb5dc4bafd079cd7903e430305739e"
+        }
+      ]
+    },
+    {
       "version": "2.81",
       "date": "2026-12-04",
       "headline": "Gameplay improvements and bug fixes",

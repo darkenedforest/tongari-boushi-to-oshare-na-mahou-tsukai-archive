@@ -1,0 +1,10 @@
+{
+  "version": "2.8.2",
+  "date": "2026-12-05",
+  "headline": "Shop performance and quest fixes",
+  "summary": "The first player’s shop draws stocked shelves faster, and stirring causes fewer audio stutters.",
+  "previousVersionLabel": "v2.81",
+  "counts": {
+    "playerChanges": 8
+  }
+}
