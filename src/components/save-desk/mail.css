@@ -1,0 +1,142 @@
+.desk-post-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+.save-desk .desk-post-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.7rem;
+  min-width: 0;
+  text-align: left;
+  background: #f4ecf8;
+  border: 2px solid #af98be;
+  padding: 0.55rem 0.7rem;
+}
+.save-desk .desk-post-tabs button[aria-pressed='true'] {
+  background: #fff0c6;
+  border-color: #916f46;
+  box-shadow: 2px 2px #d5b995;
+}
+.desk-post-tabs img {
+  width: 42px;
+  height: 32px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.desk-post-tabs small,
+.desk-mail-list small {
+  display: block;
+  color: #68556c;
+  font-size: 0.76rem;
+  font-weight: normal;
+}
+.desk-mail-list {
+  padding: 0.5rem;
+  align-self: start;
+}
+.desk-notice-wall .desk-mail-list {
+  background: #457268 center/cover no-repeat;
+  border: 3px solid #785b50;
+}
+.desk-letter-box .desk-mail-list {
+  background: #e9deec;
+  border: 2px solid #ac96b7;
+}
+.save-desk .desk-mail-list button {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 45px;
+  text-align: left;
+  min-width: 0;
+  background: #fff8e5;
+  border: 1px solid #9f8866;
+  box-shadow: 0 1px #9f8866;
+  overflow-wrap: anywhere;
+}
+.save-desk .desk-mail-list button[aria-pressed='true'] {
+  background: #ffe3a1;
+  border-left: 4px solid #815732;
+}
+.desk-letter-stamp {
+  width: 23px;
+  height: 23px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.desk-letter-paper {
+  padding: clamp(16px, 9%, 35px);
+  min-height: 165px;
+  display: grid;
+  align-content: center;
+  background: #fff3d2 center/100% 100% no-repeat;
+  image-rendering: pixelated;
+  margin: 0.6rem 0;
+  color: #49384a;
+}
+.desk-letter-paper p {
+  margin: 0;
+  white-space: pre-line;
+  line-height: 1.6;
+}
+.desk-character-tabs {
+  display: grid;
+  gap: 3px;
+}
+.desk-character-tabs > span {
+  font-size: 0.8rem;
+  color: #f5e6fb;
+}
+.desk-character-tabs > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.save-desk .desk-character-tabs button {
+  padding: 0.35rem 0.55rem;
+  border: 1px solid #ac93ba;
+  background: #5f4a74;
+  color: white;
+  max-width: 10em;
+  overflow-wrap: anywhere;
+}
+.save-desk .desk-character-tabs button[aria-pressed='true'] {
+  background: #ffe6ad;
+  color: #39264e;
+  border-color: #e5c68f;
+}
+@media (max-width: 540px) {
+  .desk-post-tabs {
+    gap: 0.35rem;
+  }
+  .save-desk .desk-post-tabs button {
+    gap: 0.35rem;
+    padding: 0.4rem;
+    font-size: 0.94rem;
+  }
+  .desk-post-tabs img {
+    width: 30px;
+    height: 26px;
+  }
+  .desk-town-head .desk-character-tabs {
+    order: 5;
+    flex-basis: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+}
+
+.desk-letter-paper {
+  width: 100%;
+  max-width: 26rem;
+  aspect-ratio: 4/3;
+  min-height: 0;
+  padding: clamp(20px, 12%, 52px);
+}
+.desk-letter-paper p {
+  overflow-wrap: anywhere;
+}

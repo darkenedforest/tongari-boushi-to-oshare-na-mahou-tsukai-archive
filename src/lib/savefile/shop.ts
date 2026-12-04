@@ -55,7 +55,7 @@ function listingAt(bytes: Uint8Array, player: number, set: number, index: number
     if (!counter || ref !== index - GOODS) return null;
     tokenOffset = CHAR_RECORD_BASE + player * CHAR_RECORD_SIZE + 0x60 + set * 35 + ref * 5;
   } else {
-    // Retail shop maps 88â€“91 and 283â€“286 resolve to these two groups of
+    // Retail shop maps 88–91 and 283–286 resolve to these two groups of
     // four object lists. The listing points to one of 32 placed objects.
     if (counter || ref >= 32) return null;
     const objectList = (set === 0 ? 28 : 39) + player;
@@ -88,7 +88,7 @@ export function applyShopEdit(bytes: Uint8Array, edit: ShopEdit): void {
   const { playerIndex, setIndex, slotIndex } = edit;
   if (!enrolled(bytes, playerIndex) || (setIndex !== 0 && setIndex !== 1) ||
       !Number.isInteger(slotIndex) || slotIndex < 0 || slotIndex >= LISTING_COUNT) {
-    throw new Error('Choose a listing in an existing playerâ€™s shop.');
+    throw new Error('Choose a listing in an existing player’s shop.');
   }
   const listing = listingAt(bytes, playerIndex, setIndex, slotIndex);
   if (!listing || edit.itemStored !== listing.itemStored) {

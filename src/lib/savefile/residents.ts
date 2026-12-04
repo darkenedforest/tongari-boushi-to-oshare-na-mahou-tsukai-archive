@@ -23,6 +23,8 @@ export interface ResidentSlot {
 
 export type ResidentEdit =
   | { kind: 'resident_replace'; slotIndex: number; expectedId: number; npcId: number }
+  | { kind: 'resident_swap'; slotIndex: number; expectedId: number; expectedHouseMap: number;
+      otherSlotIndex: number; otherExpectedId: number; otherExpectedHouseMap: number }
   | { kind: 'resident_friendship'; slotIndex: number; expectedId: number; playerIndex: number; value: number };
 
 function u16(bytes: Uint8Array, pos: number): number {
@@ -112,6 +114,31 @@ export function applyResidentEdit(slot: Uint8Array, edit: ResidentEdit): void {
     throw new Error('This resident is no longer in the selected house.');
   }
   const rec = BASE + STRIDE * edit.slotIndex;
+  if (edit.kind === 'resident_swap') {
+    const other = residents[edit.otherSlotIndex];
+    if (!Number.isInteger(edit.otherSlotIndex) || !other?.editable ||
+        other.npcId !== edit.otherExpectedId || edit.expectedHouseMap !== resident.houseMap ||
+        edit.otherExpectedHouseMap !== other.houseMap) {
+      throw new Error('The occupants of these houses have changed. Choose both houses again.');
+    }
+    if (other.slotIndex === resident.slotIndex) return;
+    for (const occupant of [resident, other]) {
+      if (residents.filter(r => r.editable && (r.houseMap === occupant.houseMap ||
+          r.npcId === occupant.npcId)).length !== 1) {
+        throw new Error('The save has conflicting permanent-house assignments.');
+      }
+    }
+    const dest = BASE + STRIDE * other.slotIndex;
+    // Native placement (ov138, 0x0219ad5e) pairs the home with a group in
+    // the low nibble. Standard homes 26..29 have group 15, homes 30..36
+    // receive a unique group 0..7. Keep these paired as the occupants move.
+    const group = slot[rec + 0xfc] & 15;
+    write16(slot, rec + 0xfa, other.houseMap);
+    write16(slot, dest + 0xfa, resident.houseMap);
+    slot[rec + 0xfc] = (slot[rec + 0xfc] & 0xf0) | (slot[dest + 0xfc] & 15);
+    slot[dest + 0xfc] = (slot[dest + 0xfc] & 0xf0) | group;
+    return;
+  }
   if (edit.kind === 'resident_friendship') {
     if (!Number.isInteger(edit.playerIndex) || edit.playerIndex < 0 || edit.playerIndex >= 4 ||
         !(slot[HEADER_PLAYER_MASK] & (1 << edit.playerIndex))) {

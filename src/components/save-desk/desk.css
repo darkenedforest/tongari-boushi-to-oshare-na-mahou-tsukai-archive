@@ -694,7 +694,7 @@
   border: 4px solid #897052;
   box-shadow: inset 0 0 0 2px #f6ddbd;
 }
-.save-desk .desk-floor button {
+.save-desk .desk-floor > button {
   min-width: 0;
   min-height: 0;
   aspect-ratio: 1;
@@ -706,19 +706,19 @@
   background: #f5dfbd;
   box-shadow: inset 1px 1px #ffefda;
 }
-.save-desk .desk-floor button:nth-child(4n + 2),
-.save-desk .desk-floor button:nth-child(4n + 3) {
+.save-desk .desk-floor > button:nth-child(4n + 2),
+.save-desk .desk-floor > button:nth-child(4n + 3) {
   background: #edd4b0;
 }
-.save-desk .desk-floor button.occupied {
+.save-desk .desk-floor > button.occupied {
   background: #d2c3df;
   border-color: #a494b2;
 }
-.save-desk .desk-floor button.selected {
+.save-desk .desk-floor > button.selected {
   background: #e1cee9;
   box-shadow: inset 0 0 0 2px #8958ae;
 }
-.save-desk .desk-floor button.preview {
+.save-desk .desk-floor > button.preview {
   background: #c4e3d4;
   box-shadow: inset 0 0 0 2px #47856c;
 }
@@ -879,22 +879,22 @@
   background-size: 100% 100%;
   background-repeat: no-repeat;
 }
-.save-desk .desk-floor.textured button {
+.save-desk .desk-floor.textured > button {
   background: rgba(255, 248, 230, 0.56);
   border-color: rgba(76, 58, 59, 0.38);
   box-shadow: inset 1px 1px rgba(255, 255, 245, 0.32);
 }
-.save-desk .desk-floor.textured button.occupied {
+.save-desk .desk-floor.textured > button.occupied {
   background: rgba(230, 216, 239, 0.72);
   border-color: #8e789e;
 }
-.save-desk .desk-floor.textured button.selected {
+.save-desk .desk-floor.textured > button.selected {
   background: rgba(242, 226, 252, 0.67);
   box-shadow: inset 0 0 0 2px #754a94;
   border-color: #754a94;
 }
-.save-desk .desk-floor.textured button.preview,
-.save-desk .desk-floor button:hover {
+.save-desk .desk-floor.textured > button.preview,
+.save-desk .desk-floor > button:hover {
   background: rgba(228, 246, 222, 0.78);
   box-shadow: inset 0 0 0 2px #42765d;
 }
@@ -922,7 +922,7 @@
 .desk-floor-texture span:nth-child(4) {
   transform: scale(-1, -1);
 }
-.save-desk .desk-floor button {
+.save-desk .desk-floor > button {
   position: relative;
 }
 .save-desk .desk-star-picker button {

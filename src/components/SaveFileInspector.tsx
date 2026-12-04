@@ -313,20 +313,15 @@ export default function SaveFileInspector() {
               </span>
             </div>
             {canEdit && characters.length > 1 && bytes && (
-              <label className="desk-character-switch">
-                Player
-                <select
-                  value={currentPlayer}
-                  disabled={busy}
-                  onChange={(e) => setPlayer(Number(e.target.value))}
-                >
-                  {characters.map((p) => (
-                    <option key={p.index} value={p.index}>
-                      {readPlayerCard(bytes, p.index).name || p.name || 'Player ' + (p.index + 1)}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <div className="desk-character-tabs" role="group" aria-label="Choose player">
+                <span>Player</span>
+                <div>{characters.map((p) => (
+                  <button type="button" key={p.index} aria-pressed={currentPlayer===p.index}
+                    disabled={busy} onClick={()=>setPlayer(p.index)}>
+                    {readPlayerCard(bytes, p.index).name || p.name || 'Player ' + (p.index + 1)}
+                  </button>
+                ))}</div>
+              </div>
             )}
             <button
               type="button"

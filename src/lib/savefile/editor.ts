@@ -1,5 +1,6 @@
+import { applyShopTransfer, type ShopTransferEdit } from './shopTransfers';
 // Cartridge editing runs entirely on local byte arrays.
-import { applyInventoryEdit, finalizeInventoryEdits, type InventoryEdit } from './inventory';
+import { applyInventoryEdit, finalizeInventoryEdits, inventoryPlayer, type InventoryEdit } from './inventory';
 import { applyShopEdit, type ShopEdit } from './shop';
 import { applyProgressEdit, type ProgressEdit } from './progression';
 import { applyRoomEdit, type RoomEdit } from './rooms';
@@ -28,6 +29,7 @@ export const INVENTORY_QUANTITY_MAX = 9;
 export type PendingEdit =
   | InventoryEdit
   | ProgressEdit
+  | ShopTransferEdit
   | ShopEdit
   | RoomEdit
   | ResidentEdit
@@ -100,12 +102,16 @@ function applyOne(slot: Uint8Array, edit: PendingEdit): void {
     case 'meister_level':
       applyProgressEdit(slot, edit);
       break;
+    case 'shop_transfer':
+      applyShopTransfer(slot, edit);
+      break;
     case 'shop_listing':
       applyShopEdit(slot, edit);
       break;
     case 'room_layout':
       applyRoomEdit(slot, edit);
       break;
+    case 'resident_swap':
     case 'resident_replace':
     case 'resident_friendship':
       applyResidentEdit(slot, edit);
@@ -128,6 +134,7 @@ function applyOne(slot: Uint8Array, edit: PendingEdit): void {
     case 'inventory_slot':
     case 'storage_slot':
     case 'dustbox_slot':
+    case 'inventory_transfer':
       applyInventoryEdit(slot, edit);
       break;
     default:
@@ -141,7 +148,8 @@ export function applyEdits(originalPayload: Uint8Array, edits: PendingEdit[]): A
   const slot = original.slice();
   const inventoryEdits: InventoryEdit[] = [];
   for (const edit of edits) {
-    if (edit.kind === 'inventory_slot' || edit.kind === 'storage_slot' || edit.kind === 'dustbox_slot') inventoryEdits.push(edit);
+    if (edit.kind === 'inventory_slot' || edit.kind === 'storage_slot' || edit.kind === 'dustbox_slot' || edit.kind === 'inventory_transfer') inventoryEdits.push(edit);
+    if (edit.kind === 'inventory_transfer' && !('playerIndex' in edit) && inventoryPlayer(edit) !== null) requirePlayer(original, 0);
     if ('playerIndex' in edit || ['ritch', 'bank', 'wizard_level', 'wizard_rank', 'player_name', 'shop_name', 'inventory_slot', 'storage_slot'].includes(edit.kind)) {
       requirePlayer(original, ('playerIndex' in edit ? edit.playerIndex : undefined) ?? 0);
     }

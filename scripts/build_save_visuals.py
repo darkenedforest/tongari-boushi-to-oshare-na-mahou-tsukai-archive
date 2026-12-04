@@ -18,7 +18,7 @@ SITE = Path(__file__).resolve().parents[1]
 SOURCE = SITE.parent / 'Tongari boushi translation app claude'
 sys.path.insert(0, str(SOURCE))
 from src.archive import lzs, reso
-from src.translator._sprite_decode import compose_ncer_cell, parse_ncer, parse_ncgr, parse_nclr
+from src.translator._sprite_decode import compose_ncer_cell, compose_nscr_screen, parse_ncer, parse_ncgr, parse_nclr, parse_nscr
 
 RETAIL = 'f23309b01a333c97fd6da0af64ddc1190f9c61e0d6b4ac2ec5460d59103c9386'
 CELL = 32
@@ -265,6 +265,20 @@ def surface_swatches(rom, ids):
     return result
 
 
+def write_mail_art(rom):
+    output = SITE/'public/images/save-editor'
+    for bank, filename in [('letter.lzs', 'letter-paper.png'), ('bbs.lzs', 'bulletin-board.png')]:
+        tiles, colors, screen, *_ = members(lzs.decompress(rom.get(bank)))
+        image = compose_nscr_screen(parse_nscr(screen), parse_ncgr(tiles), parse_nclr(colors))
+        if image.size != (256, 192):
+            raise ValueError(f'Unexpected native stationery bounds for {bank}')
+        image.save(output/filename, optimize=True)
+    rows = members(lzs.decompress(rom.get('2d/status/letter.lzs')))
+    cells = parse_ncer(rows[1])
+    image = compose_ncer_cell(cells.cells[0], parse_ncgr(rows[2]), parse_nclr(rows[3]), cells.mapping_type)
+    image.crop(image.getchannel('A').getbbox()).save(output/'mail-scroll.png', optimize=True)
+
+
 def build(path):
     with path.open('rb') as handle, mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) as game:
         rom = Retail(game)
@@ -273,6 +287,7 @@ def build(path):
         item_atlas = write_atlas('items', bag_images(members(rom.get('item/itemicon.ofs')),
                                                      parse_nclr(global_rows[5]).colors))
         resident_atlas = write_atlas('residents', resident_images(members(rom.get('trendranking/npcicon.ofs'))))
+        write_mail_art(rom)
         # The profile license draws cell zero of this star row for one star.
         profile = members(lzs.decompress(rom.get('makeprofile.lzs')))
         cells = parse_ncer(profile[15])

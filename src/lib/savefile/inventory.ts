@@ -26,9 +26,34 @@ interface InventoryWrite {
   playerIndex?: number;
 }
 
-export type InventoryEdit = InventoryWrite & (
+export interface InventoryLocation {
+  container: InventoryContainer;
+  slotIndex: number;
+}
+
+export interface InventoryStack {
+  storedValue: number;
+  metadata: [number, number, number];
+  quantity: number;
+}
+
+export type InventoryDragSource =
+  | { kind: 'catalog'; storedValue: number }
+  | { kind: 'slot'; playerIndex: number; location: InventoryLocation; stack: InventoryStack };
+
+interface InventoryTransfer {
+  kind: 'inventory_transfer';
+  playerIndex?: number;
+  source: InventoryDragSource;
+  to: InventoryLocation;
+  expectedTarget: InventoryStack | null;
+}
+
+type SlotEdit = InventoryWrite & (
   { kind: 'inventory_slot' } | { kind: 'storage_slot'; container: StorageContainer } | { kind: 'dustbox_slot'; playerIndex?: never }
 );
+
+export type InventoryEdit = SlotEdit | InventoryTransfer;
 
 /** Native wand grades are encoded in the stored ID. Keep that ID when
  * saving and use the base item number for its label and icon. */
@@ -129,11 +154,153 @@ function recordAcquisition(slot: Uint8Array, player: number, value: number): voi
   }
 }
 
+function addressOf(slot: Uint8Array, player: number, location: InventoryLocation): number {
+  const start = containerStart(slot, player, location.container);
+  if (!Number.isInteger(location.slotIndex) || location.slotIndex < 0 || location.slotIndex >= INVENTORY_CAPACITIES[location.container]) {
+    throw new Error('Item slot is out of range.');
+  }
+  return start + location.slotIndex * RECORD_SIZE;
+}
+
+function stackAt(slot: Uint8Array, address: number): InventoryStack | null {
+  if (emptyToken(slot, address)) return null;
+  return {
+    storedValue: slot[address] | (slot[address + 1] << 8),
+    metadata: [slot[address + 2], slot[address + 3], slot[address + 4]],
+    quantity: slot[address + 5],
+  };
+}
+
+function sameToken(a: InventoryStack, b: InventoryStack): boolean {
+  return a.storedValue === b.storedValue && a.metadata.every((v, i) => v === b.metadata[i]);
+}
+
+function sameStack(a: InventoryStack | null, b: InventoryStack | null): boolean {
+  if (a === null || b === null) return a === b;
+  return sameToken(a, b) && a.quantity === b.quantity;
+}
+
+// A transferred stack must pass the destination's admission rules even when
+// it carries custom attributes. Same-slot repairs on old saves are more lenient.
+function receiveLimit(stack: InventoryStack, container: InventoryContainer): number {
+  if (!inventoryItemLimit(stack.storedValue, container)) return 0;
+  return inventoryItemLimit(stack.storedValue, container, stack.metadata);
+}
+
+function storeStack(slot: Uint8Array, address: number, stack: InventoryStack | null): void {
+  if (!stack) { clearRecord(slot, address); return; }
+  slot.set([stack.storedValue & 255, stack.storedValue >>> 8, ...stack.metadata, stack.quantity], address);
+}
+
+interface DropResult {
+  action: 'Add' | 'Move' | 'Merge' | 'Swap';
+  targetAfter: InventoryStack;
+  sourceAfter: InventoryStack | null;
+}
+
+function resolveDrop(
+  slot: Uint8Array, player: number, source: InventoryDragSource, to: InventoryLocation, target: InventoryStack | null,
+): DropResult | null {
+  let item: InventoryStack;
+  if (source.kind === 'catalog') {
+    item = { storedValue: source.storedValue, metadata: [0, 0, 0], quantity: 1 };
+  } else {
+    const sameContainer = source.location.container === to.container;
+    if (source.playerIndex !== player && !(sameContainer && to.container === 'dustbox')) return null;
+    if (sameContainer && source.location.slotIndex === to.slotIndex) return null;
+    const current = stackAt(slot, addressOf(slot, player, source.location));
+    if (!current || !sameStack(current, source.stack) || current.quantity < 1 ||
+        current.quantity > inventoryItemLimit(current.storedValue, source.location.container, current.metadata)) return null;
+    item = current;
+  }
+  const limit = receiveLimit(item, to.container);
+  if (!limit) return null;
+  if (!target) {
+    if (item.quantity > limit) return null;
+    return { action: source.kind === 'catalog' ? 'Add' : 'Move', targetAfter: item, sourceAfter: null };
+  }
+  if (target.quantity < 1 || target.quantity > inventoryItemLimit(target.storedValue, to.container, target.metadata)) return null;
+  if (sameToken(item, target)) {
+    const moved = Math.min(item.quantity, limit - target.quantity);
+    if (moved <= 0) return null;
+    const left = item.quantity - moved;
+    return {
+      action: source.kind === 'catalog' ? 'Add' : 'Merge',
+      targetAfter: { ...target, quantity: target.quantity + moved },
+      sourceAfter: left ? { ...item, quantity: left } : null,
+    };
+  }
+  if (source.kind !== 'slot' || item.quantity > limit || target.quantity > receiveLimit(target, source.location.container)) return null;
+  return { action: 'Swap', targetAfter: item, sourceAfter: target };
+}
+
+export function planInventoryDrop(slot: Uint8Array, player: number, source: InventoryDragSource, to: InventoryLocation) {
+  const target = stackAt(slot, addressOf(slot, player, to));
+  const result = resolveDrop(slot, player, source, to, target);
+  if (!result) return null;
+  const sharedOnly = to.container === 'dustbox' && (source.kind === 'catalog' || source.location.container === 'dustbox');
+  const edit: InventoryTransfer = {
+    kind: 'inventory_transfer', ...(sharedOnly ? {} : { playerIndex: player }),
+    source, to, expectedTarget: target,
+  };
+  let selectedAfter = to.slotIndex;
+  if (to.container === 'raw' || to.container === 'materials' || to.container === 'goods') {
+    const start = containerStart(slot, player, to.container);
+    for (let i = 0; i < to.slotIndex; i++) {
+      const wasSource = source.kind === 'slot' && source.location.container === to.container && source.location.slotIndex === i;
+      if (wasSource ? !result.sourceAfter : emptyToken(slot, start + i * RECORD_SIZE)) selectedAfter--;
+    }
+  }
+  return { action: result.action, edit, selectedAfter };
+}
+
+/** A container tab accepts the entire stack into a matching stack or a free
+ * slot. If both are unavailable it may accept a partial merge. It never swaps
+ * out an unseen item. */
+export function firstInventoryTarget(slot: Uint8Array, player: number, source: InventoryDragSource, container: InventoryContainer): InventoryLocation | null {
+  if (source.kind === 'slot' && source.location.container === container) return null;
+  let empty: InventoryLocation | null = null;
+  let partial: InventoryLocation | null = null;
+  for (let i = 0; i < INVENTORY_CAPACITIES[container]; i++) {
+    const location = { container, slotIndex: i };
+    const target = stackAt(slot, addressOf(slot, player, location));
+    const effect = resolveDrop(slot, player, source, location, target);
+    if (!effect || effect.action === 'Swap') continue;
+    if (!target) { empty ??= location; continue; }
+    if (!effect.sourceAfter) return location;
+    partial ??= location;
+  }
+  return empty ?? partial;
+}
+
+function applyInventoryTransfer(slot: Uint8Array, edit: InventoryTransfer): void {
+  const player = inventoryPlayer(edit) ?? 0;
+  const destination = addressOf(slot, player, edit.to);
+  const current = stackAt(slot, destination);
+  if (!sameStack(current, edit.expectedTarget)) throw new Error('The destination has changed. Choose it again.');
+  const { source, to } = edit;
+  const result = resolveDrop(slot, player, source, to, current);
+  if (!result) throw new Error('This stack cannot be placed in that slot.');
+  if (source.kind === 'slot') {
+    storeStack(slot, addressOf(slot, player, source.location), result.sourceAfter);
+    if (to.container === 'dustbox' && source.location.container !== 'dustbox' && result.action === 'Swap' && current) {
+      recordAcquisition(slot, playerBase(slot, player), current.storedValue);
+    }
+  }
+  storeStack(slot, destination, result.targetAfter);
+  if (to.container !== 'dustbox' && (source.kind === 'catalog' || source.location.container === 'dustbox')) {
+    recordAcquisition(slot, playerBase(slot, player), result.targetAfter.storedValue);
+  }
+}
+
 export function inventoryPlayer(edit: InventoryEdit): number | null {
-  return edit.kind === 'dustbox_slot' ? null : edit.playerIndex ?? 0;
+  if (edit.kind === 'dustbox_slot' || (edit.kind === 'inventory_transfer' && edit.to.container === 'dustbox' &&
+      (edit.source.kind === 'catalog' || edit.source.location.container === 'dustbox'))) return null;
+  return edit.playerIndex ?? 0;
 }
 
 export function applyInventoryEdit(slot: Uint8Array, edit: InventoryEdit): void {
+  if (edit.kind === 'inventory_transfer') { applyInventoryTransfer(slot, edit); return; }
   if (edit.kind === 'storage_slot' && !['chest', 'raw', 'materials', 'goods'].includes(edit.container)) {
     throw new Error('Unknown personal storage container.');
   }
@@ -169,11 +336,10 @@ export function applyInventoryEdit(slot: Uint8Array, edit: InventoryEdit): void 
  * intact, including unknown item variants taken from a real save. */
 export function finalizeInventoryEdits(slot: Uint8Array, edits: readonly InventoryEdit[]): void {
   const compacted = new Set<number>();
-  for (const edit of edits) {
-    if (edit.kind !== 'storage_slot' || edit.container === 'chest') continue;
-    const container = edit.container;
-    const start = containerStart(slot, inventoryPlayer(edit) ?? 0, container);
-    if (compacted.has(start)) continue;
+  function compact(player: number, container: InventoryContainer) {
+    if (container !== 'raw' && container !== 'materials' && container !== 'goods') return;
+    const start = containerStart(slot, player, container);
+    if (compacted.has(start)) return;
     compacted.add(start);
     const count = INVENTORY_CAPACITIES[container];
     let out = 0;
@@ -186,6 +352,14 @@ export function finalizeInventoryEdits(slot: Uint8Array, edits: readonly Invento
     for (; out < count; out++) {
       const at = start + RECORD_SIZE * out;
       if (!emptyToken(slot, at)) clearRecord(slot, at);
+    }
+  }
+  for (const edit of edits) {
+    const player = inventoryPlayer(edit) ?? 0;
+    if (edit.kind === 'storage_slot') compact(player, edit.container);
+    if (edit.kind === 'inventory_transfer') {
+      compact(player, edit.to.container);
+      if (edit.source.kind === 'slot') compact(player, edit.source.location.container);
     }
   }
 }

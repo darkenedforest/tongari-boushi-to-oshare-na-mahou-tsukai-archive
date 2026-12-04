@@ -1,0 +1,434 @@
+.desk-player {
+  --player-plum: #4e346a;
+  --player-ink: #382548;
+  --player-ribbon: #5c4380;
+  --player-gilt: #e4b854;
+  --player-paper: #fff9e8;
+  --player-line: #ba9e77;
+}
+.desk-player [hidden] {
+  display: none !important;
+}
+.player-sections {
+  margin-top: 0.9rem;
+}
+.player-register,
+.player-license,
+.player-purse,
+.player-career,
+.player-equipment {
+  margin: 0.8rem 0;
+  min-width: 0;
+}
+.player-register,
+.player-license {
+  border: 2px solid var(--player-plum);
+  border-radius: 0.65rem;
+  overflow: hidden;
+  background: var(--player-paper);
+  box-shadow: inset 0 0 0 3px #f7dda4;
+}
+.player-register-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1rem;
+  border-left: 0.45rem solid var(--player-gilt);
+}
+.player-register-heading {
+  background-image: var(--player-stationery);
+}
+.player-reg-seal {
+  width: 61px;
+  height: 73px;
+  display: grid;
+  place-items: center;
+  border: 3px double #8d663e;
+  border-radius: 48% 48% 44% 44%;
+  background: #fff8e4;
+  color: var(--player-plum);
+}
+.player-reg-seal .desk-art {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.player-reg-rank {
+  font-size: 0.93rem;
+  color: #513344;
+  font-weight: 600;
+}
+
+.save-desk .player-register h3,
+.save-desk .player-license-head h3 {
+  font-size: clamp(1.45rem, 3.5vw, 2.2rem);
+  overflow-wrap: anywhere;
+}
+.player-signature {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.06rem 0.45rem;
+  margin: 0.3rem 0 0;
+}
+.player-signature dt,
+.player-signature dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.player-signature dt,
+.desk-player small {
+  font-size: 0.83rem;
+  color: #634b60;
+}
+.player-edit-name {
+  align-self: start;
+}
+.player-registration-form,
+.player-exact-form {
+  padding: 1rem;
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: end;
+  border-top: 1px solid var(--player-line);
+}
+.player-registration-form label,
+.player-exact-form label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.86rem;
+  min-width: 0;
+}
+.player-registration-form label {
+  flex: 1 1 145px;
+}
+.player-registration-form input,
+.player-exact-form input {
+  width: 100%;
+  min-width: 0;
+}
+.player-purse,
+.player-equipment,
+.player-career {
+  border: 1px solid var(--desk-line);
+  padding: clamp(0.65rem, 2vw, 1rem);
+  background: var(--desk-paper);
+  border-radius: 0.6rem;
+}
+.player-accounts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin: 0.7rem 0 0.5rem;
+}
+.save-desk .player-accounts button {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-align: left;
+  padding: 0.65rem;
+  border-radius: 0.4rem 0.4rem 0 0;
+  border-bottom-width: 3px;
+}
+.save-desk .player-accounts button[aria-pressed='true'] {
+  background: #fff1c2;
+  border-color: #977640;
+  color: #3d2b31;
+}
+.player-accounts small,
+.player-rank-line small,
+.player-career-head small,
+.player-slots small,
+.player-stepper small {
+  display: block;
+}
+.player-accounts b,
+.player-stepper strong {
+  font-variant-numeric: tabular-nums;
+}
+.player-accounts b {
+  font-size: clamp(1.05rem, 2.6vw, 1.55rem);
+}
+.player-unit {
+  font-size: 0.83rem;
+}
+.player-coin-counter {
+  background: #f7f0e2;
+  border: 1px solid #d7c7a8;
+  border-radius: 0.4rem;
+  padding: 0.5rem;
+}
+.player-purse-mode {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin-bottom: 0.4rem;
+}
+.save-desk .player-purse-mode button,
+.save-desk .player-link {
+  font-size: 0.85rem;
+}
+.player-coins {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+.save-desk .player-coins button {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.15rem;
+  font-size: 0.87rem;
+}
+.player-ledger-foot,
+.player-level,
+.player-career-head,
+.player-rank-line,
+.player-license-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+.player-ledger-foot {
+  margin-top: 0.65rem;
+  min-height: 2rem;
+}
+.save-desk .player-link {
+  border: 0;
+  background: transparent;
+  padding: 0.25rem 0.05rem;
+  text-decoration: underline;
+}
+.player-exact-form {
+  margin-top: 0.45rem;
+  padding: 0.55rem 0 0;
+}
+.player-exact-form small {
+  width: 100%;
+}
+.player-license-head {
+  background: var(--player-ribbon);
+  color: white;
+  border-bottom: 3px solid var(--player-gilt);
+  padding: 0.7rem 1rem;
+}
+.player-license-head > div > span {
+  font-size: 0.85rem;
+  color: #f9e6ad;
+}
+.save-desk .player-license-head h3 {
+  color: white;
+}
+.player-native-badge {
+  display: block;
+  max-width: 100%;
+  height: 32px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.player-license-head > .player-native-badge {
+  max-width: min(42%, 160px);
+  height: 47px;
+}
+.player-badge-empty {
+  display: grid;
+  height: 32px;
+  place-items: center;
+  font-weight: bold;
+}
+.player-license-head > .player-badge-empty {
+  display: none;
+}
+.player-license-controls {
+  padding: 0.8rem;
+}
+.player-rank-line b,
+.player-career-head strong {
+  display: block;
+  font-size: 1.16rem;
+  color: var(--player-ink);
+}
+.player-ranks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+  gap: 0.3rem;
+  margin: 0.6rem 0;
+}
+.save-desk .player-ranks button {
+  font-size: 0.87rem;
+  border-radius: 0.3rem;
+}
+.player-level {
+  border-block: 1px dotted var(--player-line);
+  padding: 0.65rem 0;
+  margin: 0.65rem 0;
+}
+.player-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.player-stepper > span {
+  text-align: center;
+  min-width: 3.5rem;
+}
+.player-stepper > span > strong {
+  display: block;
+  font-size: 1.4rem;
+  line-height: 1.3;
+}
+.save-desk .player-stepper button {
+  width: 34px;
+  min-height: 34px;
+  padding: 0;
+  font-size: 1.22rem;
+  border-radius: 50%;
+}
+.player-star-block {
+  min-width: 0;
+}
+.player-star-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+}
+.save-desk .player-star-caption .player-link {
+  padding: 0.1rem 0.2rem;
+}
+.player-stars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.11rem;
+}
+.save-desk .player-stars button {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  min-height: 32px;
+  padding: 1px;
+  border: 1px solid transparent;
+  background: transparent;
+}
+.player-stars button:not(.filled) .desk-sprite {
+  filter: grayscale(1);
+  opacity: 0.37;
+}
+.save-desk .player-stars button[aria-pressed='true'] {
+  border-color: #916d30;
+  border-radius: 0.3rem;
+  background: #ffe8a1;
+}
+.player-badges,
+.player-milestones {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+.save-desk .player-badges button,
+.save-desk .player-milestones button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.2rem;
+  min-height: 62px;
+  padding: 0.3rem 0.15rem;
+  border-radius: 0.4rem;
+  font-size: 0.82rem;
+}
+.player-badges button small {
+  font-weight: 600;
+  color: inherit;
+}
+.player-badges .player-native-badge {
+  max-width: 90%;
+}
+.player-license .desk-apply,
+.player-career .desk-apply {
+  margin-top: 0.65rem;
+}
+.save-desk .player-slots > button {
+  padding: 0.6rem;
+  border-style: dashed;
+  border-radius: 0.45rem;
+  background: #faf6fd;
+  min-width: 0;
+}
+.save-desk .player-slots > button[aria-expanded='true'] {
+  border-style: solid;
+  background: #f1e8f8;
+}
+.player-slots b {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.player-career-block {
+  border-top: 1px dotted var(--player-line);
+  margin-top: 0.8rem;
+  padding-top: 0.7rem;
+}
+.player-career-head {
+  margin-bottom: 0.6rem;
+}
+.player-milestones button > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  height: 22px;
+}
+.player-milestones .desk-art {
+  width: 21px;
+  height: 21px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+@media (max-width: 680px) {
+  .player-register-heading {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 0.65rem;
+  }
+  .player-reg-seal {
+    width: 45px;
+    height: 57px;
+  }
+  .player-reg-seal .desk-art {
+    width: 51px;
+    height: 51px;
+  }
+  .player-edit-name {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .player-badges,
+  .player-milestones,
+  .player-coins {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .player-accounts b {
+    font-size: 1.08rem;
+  }
+  .player-accounts button {
+    flex-wrap: wrap;
+  }
+  .save-desk .player-stars button {
+    min-height: 32px;
+    min-width: 26px;
+  }
+}
+@media (max-width: 390px) {
+  .save-desk .player-accounts button {
+    gap: 0.2rem;
+    padding: 0.35rem;
+  }
+  .player-accounts button > .desk-sprite {
+    flex-shrink: 0;
+  }
+}

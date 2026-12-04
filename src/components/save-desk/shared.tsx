@@ -113,6 +113,8 @@ export function CatalogPicker({
   onPick,
   selected,
   disabled = false,
+  choiceProps,
+  renderIcon,
 }: {
   label: string;
   kind: VisualKind;
@@ -120,6 +122,10 @@ export function CatalogPicker({
   onPick: (id: number) => void;
   selected?: number | null;
   disabled?: boolean;
+  choiceProps?: (
+    id: number,
+  ) => React.ButtonHTMLAttributes<HTMLButtonElement> & React.RefAttributes<HTMLButtonElement>;
+  renderIcon?: (id: number) => React.ReactNode;
 }) {
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
@@ -154,6 +160,7 @@ export function CatalogPicker({
       <div className="desk-catalog-choices">
         {matches.slice(shownPage * 24, (shownPage + 1) * 24).map((o) => (
           <button
+            {...choiceProps?.(o.id)}
             key={o.id}
             type="button"
             className="desk-choice"
@@ -161,7 +168,11 @@ export function CatalogPicker({
             aria-pressed={o.id === selected}
             onClick={() => onPick(o.id)}
           >
-            <Sprite kind={kind} id={o.id} size={kind === 'furniture' ? 42 : 32} />
+            {renderIcon ? (
+              renderIcon(o.id)
+            ) : (
+              <Sprite kind={kind} id={o.id} size={kind === 'furniture' ? 42 : 32} />
+            )}
             <span>{o.name}</span>
           </button>
         ))}
@@ -171,7 +182,7 @@ export function CatalogPicker({
       ) : (
         <div className="desk-catalog-pages">
           <span>
-            {matches.length.toLocaleString()} {kind === 'npc' ? 'residents' : 'items'}
+            {matches.length.toLocaleString()} {kind === 'npc' ? 'resident' : 'item'}{matches.length === 1 ? '' : 's'}
           </span>
           {pages > 1 && (
             <>

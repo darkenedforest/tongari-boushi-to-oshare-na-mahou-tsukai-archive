@@ -1,0 +1,267 @@
+.desk-room-studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(190px, 1fr);
+  gap: clamp(12px, 2vw, 24px);
+  align-items: start;
+}
+.desk-room-scene,
+.desk-room-palette {
+  min-width: 0;
+}
+.desk-room-studio .desk-room-preview {
+  max-width: 600px;
+}
+.desk-room-studio .desk-floor {
+  --room-handle-height: 34px;
+  --room-handles-width: 72px;
+  max-width: none;
+  isolation: isolate;
+  position: relative;
+  overflow: visible;
+}
+.save-desk .desk-room-studio button.desk-back-wall {
+  width: 100%;
+  display: block;
+  padding: 0;
+  border: 4px solid #897052;
+  border-bottom: 0;
+  background-color: #bea18e;
+  background-position: left 58%;
+  background-repeat: repeat-x;
+  background-size: auto 165%;
+}
+.save-desk .desk-room-studio button.desk-back-wall:hover {
+  background-color: #e3caaa;
+}
+.desk-room-art {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+.desk-room-figure,
+.desk-piece-outline {
+  position: absolute;
+  pointer-events: none;
+}
+.desk-room-figure {
+  display: grid;
+  place-items: center;
+  padding: 1px;
+}
+.desk-room-figure.stacked {
+  z-index: 1;
+  padding: 0;
+  transform: translateY(-7%) scale(0.72);
+}
+.desk-room-figure.moving {
+  opacity: 0.3;
+}
+.desk-room-figure.pending {
+  z-index: 3;
+  opacity: 0.78;
+}
+.desk-room-figure.pending.blocked {
+  filter: grayscale(0.85);
+}
+.desk-furniture-picture,
+.desk-picture-fallback {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.desk-picture-fallback {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.desk-piece-outline {
+  z-index: 3;
+  box-shadow:
+    inset 0 0 0 3px #4f3f85,
+    inset 0 0 0 4px #fffbf2;
+}
+.desk-piece-outline.blocked {
+  box-shadow: inset 0 0 0 3px #9a3449;
+}
+.save-desk .desk-floor .desk-room-cell {
+  padding: 0;
+  z-index: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.save-desk .desk-floor .desk-room-cell[aria-pressed='true'] {
+  color: inherit;
+  background-color: rgba(238, 226, 250, 0.65);
+}
+.save-desk .desk-floor .desk-room-cell.preview {
+  background: rgba(167, 224, 185, 0.76);
+  box-shadow: inset 0 0 0 1px #497357;
+}
+.save-desk .desk-floor .desk-room-cell.blocked {
+  background: repeating-linear-gradient(
+    135deg,
+    rgba(249, 202, 193, 0.75) 0 6px,
+    rgba(214, 140, 144, 0.82) 6px 9px
+  );
+  box-shadow: inset 0 0 0 1px #9a3449;
+}
+.save-desk .desk-floor .desk-room-cell:focus-visible {
+  z-index: 3;
+  outline-offset: -3px;
+}
+.desk-rotate-handles {
+  position: absolute;
+  display: flex;
+  gap: 2px;
+  width: var(--room-handles-width);
+  height: var(--room-handle-height);
+  z-index: 4;
+}
+.save-desk .desk-floor .desk-rotate-handles button {
+  flex: 1;
+  position: static;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: auto;
+  font: bold 1.25rem/1 system-ui;
+  background: #fff4ca;
+  color: #49325e;
+  border: 2px solid #6e527c;
+  padding: 0;
+  box-shadow: 1px 2px #b39277;
+}
+.save-desk .desk-floor .desk-rotate-handles button:hover,
+.save-desk .desk-floor .desk-rotate-handles button:focus-visible {
+  background: #fffbee;
+  outline-offset: -3px;
+}
+.desk-room-actionbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.55rem 0;
+  min-height: 38px;
+}
+.desk-room-actionbar span {
+  margin-right: auto;
+  font-size: 0.9rem;
+}
+.desk-room-actionbar button {
+  font-size: 0.83rem;
+}
+.desk-room-problem {
+  border-left: 3px solid #995069;
+  padding: 0.3rem 0.55rem;
+  margin: 0.35rem 0;
+  color: #6d3044;
+  background: #fcf1f2;
+}
+.desk-room-list summary {
+  cursor: pointer;
+  color: var(--desk-accent);
+  padding: 0.4rem 0;
+}
+.desk-room-list .desk-room-objects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  margin-top: 0.3rem;
+}
+.desk-room-palette {
+  background: #f3edf8;
+  border: 1px solid #beafcb;
+  box-shadow: 2px 2px 0 #d9cbe2;
+  padding: 0.65rem;
+}
+.desk-room-palette .desk-switchers {
+  margin: 0 0 0.5rem;
+  gap: 2px;
+}
+.save-desk .desk-room-palette .desk-switchers button {
+  padding: 0.31rem 0.4rem;
+  font-size: 0.82rem;
+}
+.desk-room-palette .desk-catalog {
+  margin: 0;
+}
+.desk-room-palette .desk-catalog-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(69px, 1fr));
+  max-height: clamp(240px, 45vh, 420px);
+  align-content: start;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.save-desk .desk-room-palette .desk-choice {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  text-align: center;
+  min-height: 78px;
+  gap: 3px;
+  padding: 0.3rem 0.12rem;
+  font-size: 0.77rem;
+  line-height: 1.15;
+}
+.desk-palette-art {
+  display: block;
+  width: 100%;
+  height: 44px;
+  min-width: 0;
+}
+.desk-ghost-picture {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+}
+@media (max-width: 840px) {
+  .desk-room-studio {
+    grid-template-columns: minmax(0, 1.6fr) minmax(160px, 1fr);
+    gap: 12px;
+  }
+}
+@media (max-width: 580px) {
+  .desk-room-studio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desk-room-palette .desk-catalog-choices {
+    max-height: 220px;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  }
+  .desk-room-studio .desk-floor {
+    --room-handle-height: 40px;
+    --room-handles-width: 82px;
+  }
+  .desk-room-palette {
+    margin-top: 0.25rem;
+  }
+}
+
+.desk-rotate-handles[data-dragging] {
+  pointer-events: none;
+}
+.save-desk .desk-floor .desk-rotate-handles button {
+  height: 100%;
+  width: calc((100% - 2px) / 2);
+  border: 2px solid #583b72;
+  background: #614182;
+  color: white;
+  box-shadow: 0 2px 0 #c6a68c;
+}
+.save-desk .desk-floor .desk-rotate-handles button:hover,
+.save-desk .desk-floor .desk-rotate-handles button:focus-visible {
+  background: #ffe6a3;
+  color: #442f5e;
+}
+.desk-rotate-handles svg {
+  display: block;
+}

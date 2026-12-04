@@ -1,0 +1,55 @@
+.desk-drag-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(100%);
+  white-space: nowrap;
+}
+.save-desk [data-desk-source]:not(:disabled) {
+  cursor: grab;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.save-desk [data-desk-source]:active {
+  cursor: grabbing;
+}
+.save-desk [data-desk-over='valid'] {
+  outline: 3px solid #306f59;
+  outline-offset: -3px;
+}
+.save-desk [data-desk-over='invalid'] {
+  outline: 3px dashed #a33f4b;
+  outline-offset: -3px;
+}
+.desk-drag-ghost {
+  position: fixed;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 123px;
+  padding: 4px 7px;
+  border: 2px solid #62497d;
+  background: #fff6db;
+  color: #39264e;
+  box-shadow: 2px 3px 0 #b19abf;
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.desk-drag-ghost > span:last-child {
+  min-width: 0;
+}
+
+.desk-drop-rejected {
+  border-left: 3px solid #9a3449;
+  background: #fff0f0;
+  color: #733445;
+  padding: 0.4rem 0.55rem;
+}
+[data-desk-target] {
+  scroll-margin-block: 5rem 3rem;
+}

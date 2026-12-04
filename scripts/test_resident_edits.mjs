@@ -61,6 +61,38 @@ for (const bad of [{value:256}, {value:-1}, {value:1.25}, {value:NaN}, {playerIn
 }
 console.log('Resident identity, references, player friendship and validation passed.');
 
+// Drag a resident between an ordinary home and a market home. The low
+// assignment nibble travels with the house; all personal flags and records stay
+// with their respective people.
+slot[base + 0xfc] = 0xaf;
+slot[npc + 0xfc] = 0xc4;
+const beforeSwap = slot.slice();
+const swap = {kind:'resident_swap', slotIndex:0, expectedId:1000, expectedHouseMap:29,
+  otherSlotIndex:1, otherExpectedId:1093, otherExpectedHouseMap:36};
+for (const bad of [{otherSlotIndex:1.5}, {otherExpectedId:1006}, {expectedHouseMap:28},
+                   {otherSlotIndex:2,otherExpectedId:1032,otherExpectedHouseMap:19},
+                   {otherSlotIndex:12,otherExpectedId:1066,otherExpectedHouseMap:33}]) {
+  assert.throws(() => applyResidentEdit(slot,{...swap,...bad}));
+  assert.deepEqual(slot,beforeSwap);
+}
+const ambiguous = slot.slice();
+const badView = new DataView(ambiguous.buffer);
+badView.setUint16(base + 3 * size + 0xf2, 1080, true);
+badView.setUint16(base + 3 * size + 0xfa, 29, true);
+const unchanged = ambiguous.slice();
+assert.throws(() => applyResidentEdit(ambiguous,swap));
+assert.deepEqual(ambiguous,unchanged);
+applyResidentEdit(slot,swap);
+const expectedSwap = beforeSwap.slice();
+expectedSwap[base+0xfa] = 36; expectedSwap[npc+0xfa] = 29;
+expectedSwap[base+0xfc] = 0xa4; expectedSwap[npc+0xfc] = 0xcf;
+assert.deepEqual(slot,expectedSwap);
+assert.throws(() => applyResidentEdit(slot,swap));
+assert.deepEqual(slot,expectedSwap);
+applyResidentEdit(slot,{...swap,expectedHouseMap:36,otherExpectedHouseMap:29});
+assert.deepEqual(slot,beforeSwap);
+console.log('Resident house swap, reciprocal movement, stale drag guards and complete-byte preservation passed.');
+
 // An optional local retail .sav exercises the same bank selection and
 // checksum writer as the browser. No save data is written to disk.
 for (const filename of process.argv.slice(2)) {
@@ -88,4 +120,28 @@ for (const filename of process.argv.slice(2)) {
                      original.slice(0x9ab0, 0xcbbc));
   }
   console.log(`Verified ${available.length} available residents through export and reparse.`);
+  const houses = roster.filter(record => record.editable);
+  let swaps = 0;
+  for (const [index, a] of houses.entries()) for (const b of houses.slice(index + 1)) {
+    const edit = {
+      kind: 'resident_swap', slotIndex: a.slotIndex, expectedId: a.npcId, expectedHouseMap: a.houseMap,
+      otherSlotIndex: b.slotIndex, otherExpectedId: b.npcId, otherExpectedHouseMap: b.houseMap,
+    };
+    const { payload } = applyEdits(bytes, [edit]);
+    const after = currentSlotBytes(payload);
+    assert.deepEqual(resolveBanks(payload), selected);
+    const expected = original.slice();
+    const aPos = base + a.slotIndex * size;
+    const bPos = base + b.slotIndex * size;
+    expected[aPos + 0xfa] = b.houseMap;
+    expected[bPos + 0xfa] = a.houseMap;
+    expected[aPos + 0xfc] = (original[aPos+0xfc] & 0xf0) | (original[bPos+0xfc] & 15);
+    expected[bPos + 0xfc] = (original[bPos+0xfc] & 0xf0) | (original[aPos+0xfc] & 15);
+    expected.set(after.subarray(0x14,0x16),0x14); // Recomputed world checksum.
+    assert.deepEqual(after,expected);
+    const restored = applyEdits(payload,[{...edit, expectedHouseMap:b.houseMap, otherExpectedHouseMap:a.houseMap}]);
+    assert.deepEqual(restored.payload,bytes);
+    swaps++;
+  }
+  console.log(`Verified ${swaps} household pairs through export, reparse and reverse swap.`);
 }
