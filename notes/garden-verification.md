@@ -4,6 +4,25 @@ The DS stores the outdoor field as 80 columns and 96 rows. The edit moves an exi
 
 ## Saved coordinates
 
+### Planted artwork
+
+The grid, plant list and drag preview select artwork by the stored plant ID and
+its three attribute bytes. In the verified native field, the mature picked
+blackberry bush used `berry_af_bla`; its sapling used `berry_nae`. White Tulip
+used `hana0_tulip_a`. The atlas contains 68 distinct planted looks for 160
+observed combinations across 99 IDs. This includes all 18 species and stages
+the editor can move. For a combination without a verified field binding, the
+editor uses its original inventory icon where available.
+
+To rebuild the atlas, run `python scripts/build_garden_art.py original.nds`
+with the clean Japanese Rev 1 cartridge. The generator resolves the native model,
+submodel, texture and palette listed in `src/data/outdoor_art_bindings.json`.
+It omits geometry the terrain hides underground and frames the remaining plant
+on a transparent tile. Use `--evidence output.json` to record the source paths
+and materials for each model.
+
+### Grid layout
+
 The grid begins at 0x04ac in the independently selected world bank. At runtime it starts at [0x020a3d1c] + 0x498. Slot offset 0x9aac holds the layout ID. The supported field uses layout 0. The normal outdoor world has map ID 65535. Interior rooms use separate records.
 
 Original field routine 0x0218bb00 accepts integer world X from 4 through 83 and Z from 4 through 99. It returns grid + 5 × ((world Z − 4) × 80 + world X − 4). Tile (0,0) is the upper left. Its center is world (4.5,4.5). X increases to the right and Z downward. Row 95 contains genuine saved flowers.
