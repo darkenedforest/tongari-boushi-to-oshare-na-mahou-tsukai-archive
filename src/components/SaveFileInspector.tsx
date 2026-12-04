@@ -18,6 +18,7 @@ import PlayerPanel from './save-desk/PlayerPanel';
 import InventoryPanel from './save-desk/InventoryPanel';
 import ResidentsPanel from './save-desk/ResidentsPanel';
 import RoomsPanel from './save-desk/RoomsPanel';
+import GardenPanel from './save-desk/GardenPanel';
 import MailPanel from './save-desk/MailPanel';
 import ShopPanel from './save-desk/ShopPanel';
 import FileDetails from './SaveResearch';
@@ -31,6 +32,7 @@ const pages = [
   { id: 'residents', label: 'Residents', art: 'butterfly-yellow' },
   { id: 'inventory', label: 'Inventory', art: 'apple-red' },
   { id: 'rooms', label: 'Rooms', art: 'magic-lamp-tall' },
+  { id: 'garden', label: 'Garden', art: 'peach' },
   { id: 'shop', label: 'Shop', art: 'parfait' },
   { id: 'mail', label: 'Mail & notices', art: 'quill-pen' },
   { id: 'details', label: 'File details', art: 'key' },
@@ -357,6 +359,7 @@ export default function SaveFileInspector() {
               {shared && activePage === 'player' && <PlayerPanel {...shared} />}
               {shared && activePage === 'inventory' && <InventoryPanel {...shared} />}
               {shared && activePage === 'rooms' && <RoomsPanel key={currentPlayer} {...shared} />}
+              {shared && activePage === 'garden' && <GardenPanel {...shared} />}
               {shared && activePage === 'residents' && <ResidentsPanel {...shared} />}
               {shared && activePage === 'shop' && <ShopPanel {...shared} />}
               {shared && activePage === 'mail' && <MailPanel {...shared} boardIndex={boardIndex} />}

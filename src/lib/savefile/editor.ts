@@ -4,6 +4,7 @@ import { applyInventoryEdit, finalizeInventoryEdits, inventoryPlayer, type Inven
 import { applyShopEdit, type ShopEdit } from './shop';
 import { applyProgressEdit, type ProgressEdit } from './progression';
 import { applyRoomEdit, type RoomEdit } from './rooms';
+import { moveOutdoorPlant, type OutdoorMove } from './outdoor';
 import { applyResidentEdit, type ResidentEdit } from './residents';
 import { DSV_FOOTER_LEN, detectWrapper } from './parser';
 import { RAW_SIZE, HEADER_LEN, PLAYER_BASE, PLAYER_SIZE, PLAYER_COUNT, currentSlotBytes, resolveBanks, commitSlot, physicalBank, readWord, requirePlayer } from './banks';
@@ -32,6 +33,7 @@ export type PendingEdit =
   | ShopTransferEdit
   | ShopEdit
   | RoomEdit
+  | OutdoorMove
   | ResidentEdit
   | { kind: 'ritch' | 'bank' | 'wizard_level' | 'wizard_rank'; value: number; playerIndex?: number }
   | { kind: 'player_name' | 'shop_name'; value: string; playerIndex?: number }
@@ -115,6 +117,9 @@ function applyOne(slot: Uint8Array, edit: PendingEdit): void {
       break;
     case 'room_layout':
       applyRoomEdit(slot, edit);
+      break;
+    case 'outdoor_move':
+      moveOutdoorPlant(slot, edit);
       break;
     case 'resident_swap':
     case 'resident_replace':
