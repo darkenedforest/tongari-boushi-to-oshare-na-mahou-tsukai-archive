@@ -16,12 +16,13 @@ import {
   parseCustomItems,
   parseNpcRecords,
   parsePlayerRecords,
+  readPlayerCard,
   parsePlayerShop,
   parseShopLedger,
   parseWorldObjects,
-  PLAYER_RECORD_BASE,
+  PLAYER_RECORD_BASE, PLAYER_RECORD_COUNT,
   PLAYER_RECORD_SIZE,
-  PR_BAG,
+  PR_BAG, PR_CREATION_DATE,
   PR_BANK,
   PR_WALLET,
 } from './regions';
@@ -49,21 +50,19 @@ import type {
 // Constants
 // ---------------------------------------------------------------------------
 
-export const RAW_SIZE = 0x80000; // 524288 bytes
+import {
+  RAW_SIZE, HEADER_LEN, WORLD_LEN as BODY_CSUM_LEN, FORMAT as FORMAT_MAGIC, TITLE as EXPECTED_TITLE,
+  inetCsum16, currentSlotBytes, resolveBanks, physicalBank, readWord,
+} from './banks';
+export { RAW_SIZE, inetCsum16, currentSlotBytes } from './banks';
 export const DSV_FOOTER_LEN = 122;
 const DSV_FOOTER_MAGIC_STR = '|-DESMUME SAVE-|';
 
-const SLOT_A_BASE = 0x100;
-const SLOT_B_BASE = 0x40000;
-const SLOT_BODY_LEN = 0x40000 - 0x100; // slot A body length (slot B is 0x40000 bytes)
 
-const HEADER_LEN = 0x14;
 /** Length of the body region covered by the body-level RFC1071 checksum:
  *  body[0x14 .. 0x14 + 0x1CDDC]. Confirmed via _savefile_validate_all.py:
  *  matches the stored body csum at body[0x14:0x16] across 53/55 saves in
  *  the corpus. */
-const BODY_CSUM_LEN = 0x1cddc;
-const FORMAT_MAGIC = 0x0161;
 
 // Offsets are all relative to the slot body start.
 export const OFFSETS = {
@@ -175,8 +174,8 @@ export const OFFSETS = {
   // stored_value bridge lives in public/data/inventory_encoding.json
   // (3346 entries, full bijection). Per-record layout:
   //   +0..1  u16 LE stored_value
-  //   +2..4  three 0x00 padding bytes
-  //   +5     u8  quantity (1..255 when occupied)
+  //   +2..4  three item-instance attribute bytes
+  //   +5     u8  quantity (1..9 for ordinary stacks, 1 for single-instance items)
   // Empty sentinel: ff ff ff ff ff 00. Verified against tongari_en.dsv
   // slot-B inventory (7 occupied slots 1..7 + slot 15 King Oyster
   // Mushroom; slots 8..14 sentinel).
@@ -197,7 +196,7 @@ export const BODY_CSUM_RANGE_LEN = BODY_CSUM_LEN;
  *  File offset = SLOT_A_BASE + EXTRA0_OFFSET = 0x01CEF0 for slot A and
  *  SLOT_B_BASE + EXTRA0_OFFSET = 0x05CDF0 for slot B. Confirmed step-234
  *  via empirical csum verification on 36/36 initialised slots. */
-export const EXTRA0_OFFSET = 0x1cdf0;
+export const EXTRA0_OFFSET = PLAYER_RECORD_BASE;
 
 // ---------------------------------------------------------------------------
 // Collection-bitmap family (translation-repo notes/savefile_format.md §57)
@@ -307,7 +306,7 @@ export const COLLECTION_BITMAP_SPECS: readonly CollectionBitmapSpec[] = [
 /** Length of the extra[0] record AND the RFC1071 csum range over it.
  *  Stored u16 LE at extra[0][0:2] over extra[0][0..0x22F8] with the first
  *  2 bytes zeroed. */
-export const EXTRA0_LEN = 0x22f8;
+export const EXTRA0_LEN = PLAYER_RECORD_SIZE;
 
 // ---------------------------------------------------------------------------
 // Low-level helpers
@@ -344,25 +343,6 @@ function decodeUtf16Le(data: Uint8Array, maxChars: number): string {
   }
   if (end === 0) return '';
   return decoder.decode(data.subarray(0, end));
-}
-
-/** RFC1071 Internet Checksum — 16-bit one's-complement folded sum, then
- *  bitwise NOT. Reproduces ARM9 0x02078A0C exactly. */
-export function inetCsum16(data: Uint8Array): number {
-  const n = data.length;
-  let r = 0;
-  let i = 0;
-  const pairs = n >> 1;
-  for (let p = 0; p < pairs; p++) {
-    r += data[i] | (data[i + 1] << 8);
-    i += 2;
-  }
-  if (n & 1) {
-    r += data[i];
-  }
-  r = (r & 0xffff) + (r >>> 16);
-  r = (r & 0xffff) + (r >>> 16);
-  return ~r & 0xffff;
 }
 
 /** True if every byte in `view` equals `b`. */
@@ -507,7 +487,6 @@ export async function sha256Hex(buf: Uint8Array): Promise<string> {
 // The savefile_format.md doc shows it bracketed as 「とんがり ２．５」, but the
 // raw EEPROM bytes contain no 「 」 corners — the brackets are a doc
 // convention only. Match the actual on-disk title.
-const EXPECTED_TITLE = 'とんがり　２．５';
 
 export function parsePreamble(payload: Uint8Array): PreambleInfo {
   const titleBytes = payload.subarray(0, 16);
@@ -527,92 +506,24 @@ export function parsePreamble(payload: Uint8Array): PreambleInfo {
 // Header / checksum
 // ---------------------------------------------------------------------------
 
-function verifyHeaderChecksum(body: Uint8Array): ChecksumInfo {
-  const header = body.slice(0, HEADER_LEN);
-  const stored = header[0] | (header[1] << 8);
-  header[0] = 0;
-  header[1] = 0;
-  const computed = inetCsum16(header);
+function verifyRange(body: Uint8Array, offset: number, length: number): ChecksumInfo {
+  const stored = readWord(body, offset);
+  const computed = inetCsum16(body.subarray(offset + 2, offset + length));
   return {
     storedHex: '0x' + stored.toString(16).padStart(4, '0'),
     computedHex: '0x' + computed.toString(16).padStart(4, '0'),
-    ok: stored === computed,
+    ok: offset + length <= body.length && stored === computed,
   };
 }
 
-/** Verify the body-level RFC1071 checksum at body[0x14:0x16] over
- *  body[0x14 .. 0x14 + 0x1CDDC] with body[0x14:0x16] zeroed.
- *
- *  Phase-7 step-219 discovered this checksum; predecessor's section-34
- *  claim of "single header-only integrity check, no body-wide CRC" was
- *  wrong. step-223 confirms this is required for any editor that writes
- *  beyond body[0x14] — the slot-header csum alone is NOT enough. */
-function verifyBodyChecksum(body: Uint8Array): ChecksumInfo {
-  if (body.length < OFFSETS.bodyChecksum + BODY_CSUM_LEN) {
-    return { storedHex: '0xffff', computedHex: '0xffff', ok: false };
-  }
-  // Copy out the covered region (we have to zero the first two bytes
-  // before computing).
-  const region = body.slice(OFFSETS.bodyChecksum, OFFSETS.bodyChecksum + BODY_CSUM_LEN);
-  const stored = region[0] | (region[1] << 8);
-  region[0] = 0;
-  region[1] = 0;
-  const computed = inetCsum16(region);
-  return {
-    storedHex: '0x' + stored.toString(16).padStart(4, '0'),
-    computedHex: '0x' + computed.toString(16).padStart(4, '0'),
-    ok: stored === computed,
-  };
-}
-
-/** Verify the extra[0] RFC1071 checksum at extra[0][0:2] over
- *  extra[0][0..0x22F8] with the first 2 bytes zeroed.
- *
- *  extra[0] starts at slot-relative 0x1CDF0 (file 0x01CEF0 for slot A,
- *  0x05CDF0 for slot B) and is exactly 0x22F8 bytes long. Ritch
- *  (slot+0x1CFD0 = extra[0]+0x1E0) lives inside this region. step-234
- *  discovered the previous editor.ts did NOT recompute this csum after
- *  Ritch edits, producing saves the game refuses to load; this verify
- *  surfaces it in the UI so the same regression is caught visually. */
-function verifyExtra0Checksum(body: Uint8Array): ChecksumInfo {
-  if (body.length < EXTRA0_OFFSET + EXTRA0_LEN) {
-    return { storedHex: '0xffff', computedHex: '0xffff', ok: false };
-  }
-  const region = body.slice(EXTRA0_OFFSET, EXTRA0_OFFSET + EXTRA0_LEN);
-  const stored = region[0] | (region[1] << 8);
-  region[0] = 0;
-  region[1] = 0;
-  const computed = inetCsum16(region);
-  return {
-    storedHex: '0x' + stored.toString(16).padStart(4, '0'),
-    computedHex: '0x' + computed.toString(16).padStart(4, '0'),
-    ok: stored === computed,
-  };
-}
-
-// ---------------------------------------------------------------------------
-// Datetime
-// ---------------------------------------------------------------------------
-
-function decodeDatetime(bytes: Uint8Array): DateTimeInfo {
+function decodeRtcSnapshot(bytes: Uint8Array): DateTimeInfo {
   const rawHex = bytesToHex(bytes);
-  if (bytes.length < 6) return { rawHex, decoded: '?' };
-  // Unset checks: all-FF, all-zero, or leading FF.
-  const y = bytes[0];
-  const m = bytes[1];
-  const d = bytes[2];
-  const h = bytes[3];
-  const mn = bytes[4];
-  const s = bytes[5];
-  if (y === 0xff || (y === 0 && m === 0 && d === 0)) {
+  const [year, month, day, weekday, hour, minute, second] = bytes;
+  if (year === 0xff || month > 11 || day > 30 || weekday > 6 || hour > 23 || minute > 59 || second > 59) {
     return { rawHex, decoded: '(unset)' };
   }
-  const yyyy = 2000 + y;
-  const pad = (n: number) => n.toString(10).padStart(2, '0');
-  return {
-    rawHex,
-    decoded: `${yyyy}-${pad(m)}-${pad(d)} ${pad(h)}:${pad(mn)}:${pad(s)}`,
-  };
+  const pad = (n: number) => n.toString().padStart(2, '0');
+  return { rawHex, decoded: `${2000 + year}-${pad(month + 1)}-${pad(day + 1)} ${pad(hour)}:${pad(minute)}:${pad(second)}` };
 }
 
 // ---------------------------------------------------------------------------
@@ -688,10 +599,10 @@ function parseCollectionBitmaps(body: Uint8Array): CollectionBitmap[] {
 // ---------------------------------------------------------------------------
 
 function parseSlot(body: Uint8Array, label: SlotLabel): SlotParse {
-  const uninit = allBytesEqual(body.subarray(0, 0x100), 0xff);
-  const checksum = verifyHeaderChecksum(body);
-  const bodyChecksum = verifyBodyChecksum(body);
-  const extra0Checksum = verifyExtra0Checksum(body);
+  const uninit = allBytesEqual(body.subarray(0, PLAYER_RECORD_BASE + PLAYER_RECORD_COUNT * PLAYER_RECORD_SIZE), 0xff);
+  const checksum = verifyRange(body, 0, HEADER_LEN);
+  const bodyChecksum = verifyRange(body, OFFSETS.bodyChecksum, BODY_CSUM_LEN);
+  const extra0Checksum = verifyRange(body, EXTRA0_OFFSET, EXTRA0_LEN);
   const view = new DataView(body.buffer, body.byteOffset, body.byteLength);
 
   if (uninit) {
@@ -734,33 +645,26 @@ function parseSlot(body: Uint8Array, label: SlotLabel): SlotParse {
   // step-258 re-resolution: three independent fields, not three
   // mirrors. See the OFFSETS comment block above for the submission
   // #16 evidence trail.
-  const playerName = decodeUtf16Le(
-    body.subarray(OFFSETS.playerName, OFFSETS.playerName + OFFSETS.playerNameLen),
-    11,
-  );
-
-  const shopName = decodeUtf16Le(
-    body.subarray(OFFSETS.shopName, OFFSETS.shopName + OFFSETS.shopNameLen),
-    16,
-  );
-
   const townName = decodeUtf16Le(
     body.subarray(OFFSETS.townName, OFFSETS.townName + OFFSETS.townNameLen),
     11,
   );
 
-  const lastSaveTimestamp = decodeDatetime(
+  const lastSaveTimestamp = decodeRtcSnapshot(
     body.subarray(OFFSETS.lastSaveTs, OFFSETS.lastSaveTs + 8),
   );
-  const characterCreateTimestamp = decodeDatetime(
-    body.subarray(OFFSETS.charCreateTs, OFFSETS.charCreateTs + 8),
-  );
-
   // Wallet, bank and bag are read from the player record the header
   // says was saved last (§58.3); single-character saves have record 0.
   const playerRecords = parsePlayerRecords(body);
   const activePlayer = chooseActivePlayer(body, playerRecords);
+  const hasPlayer = playerRecords[activePlayer]?.exists && !playerRecords[activePlayer].blank;
+  const { name: playerName, shopName } = hasPlayer
+    ? readPlayerCard(body, activePlayer) : { name: '', shopName: '' };
   const playerBase = PLAYER_RECORD_BASE + activePlayer * PLAYER_RECORD_SIZE;
+  const characterCreateTimestamp = hasPlayer
+    ? { rawHex: bytesToHex(body.subarray(playerBase + PR_CREATION_DATE, playerBase + PR_CREATION_DATE + 4)),
+        decoded: playerRecords[activePlayer].creationDate.text }
+    : { rawHex: '', decoded: '(unset)' };
   const ritchVal = u32le(view, playerBase + PR_WALLET);
   const ritch = ritchVal === 0xffffffff ? null : ritchVal;
   const bankVal = u32le(view, playerBase + PR_BANK);
@@ -775,8 +679,8 @@ function parseSlot(body: Uint8Array, label: SlotLabel): SlotParse {
     formatVersionMagic: u16le(view, OFFSETS.formatMagic),
     activeFlag: body[OFFSETS.activeFlag],
     otherSlotByte: body[OFFSETS.otherSlotByte],
-    saveCounter: body[OFFSETS.checksum], // body[0] = per-slot save counter low byte
-    saveCounterCompanion: body[OFFSETS.checksum + 1], // body[1] = body[0] + cartridge salt
+    saveCounter: body[OFFSETS.checksum], // Stored header checksum, low byte.
+    saveCounterCompanion: body[OFFSETS.checksum + 1], // Stored header checksum, high byte.
     lastSaveTimestampRawHex: bytesToHex(
       body.subarray(OFFSETS.lastSaveTs, OFFSETS.lastSaveTs + 6),
     ),
@@ -787,9 +691,9 @@ function parseSlot(body: Uint8Array, label: SlotLabel): SlotParse {
     townName,
     lastSaveTimestamp,
     characterCreateTimestamp,
-    ritch,
-    bank,
-    inventoryBag: parseInventoryBag(body, playerBase + PR_BAG),
+    ritch: hasPlayer ? ritch : null,
+    bank: hasPlayer ? bank : null,
+    inventoryBag: hasPlayer ? parseInventoryBag(body, playerBase + PR_BAG) : [],
     boardRecords: parseBoardRecords(body),
     letterRecords: parseLetterRecords(body),
     eventFlags: parseEventFlags(body),
@@ -1159,108 +1063,6 @@ export const GAME_MAGIC_HEX = {
 // Top-level parse
 // ---------------------------------------------------------------------------
 
-/** Lexical comparison of two 6-byte timestamp hex strings (YY MM DD HH MM
- *  SS, each field encoded as 2 hex chars). Returns -1 / 0 / +1. Treats
- *  the empty string and an all-zero timestamp as "unset" — returns 0 so
- *  the caller falls back to the next signal. */
-function compareLastSaveTimestampHex(aHex: string, bHex: string): number {
-  // Unset checks per decodeDatetime(): all-FF or first byte == 0 (with
-  // the rest of YY/MM/DD also 0) means the timestamp was never written.
-  const aUnset = !aHex || aHex === 'ffffffffffff' || aHex.startsWith('000000');
-  const bUnset = !bHex || bHex === 'ffffffffffff' || bHex.startsWith('000000');
-  if (aUnset && bUnset) return 0;
-  if (aUnset) return -1; // B has a timestamp, A doesn't → B is newer
-  if (bUnset) return 1;
-  if (aHex < bHex) return -1;
-  if (aHex > bHex) return 1;
-  return 0;
-}
-
-/** Pick the active slot (= the most-recently-written valid slot). The
- *  NDS ping-pong save scheme keeps both slot A and slot B independently
- *  valid; either may be the "current" one depending on which the last
- *  in-game save landed in. Discovered in step-254 after the inventory
- *  editor (step-253) hardcoded reads from slot A and showed the wrong
- *  contents whenever the most recent save was in slot B.
- *
- *  Discriminators, in priority order:
- *    1. Last-save timestamp at body[0x494..0x49A] (YY MM DD HH MM SS) —
- *       the most semantically meaningful "which slot was written last"
- *       signal. Compared lexicographically since the field encoding is
- *       already big-endian-ordered for chronological comparison.
- *    2. Counter companion at body[0x01] (per-slot counter+salt). Differs
- *       even when body[0x00] is identical, as in Tyler's tongari_en.dsv
- *       where both slots store 0x9D at body[0x00] but slot A stores
- *       0xFD vs slot B 0xFE at body[0x01].
- *    3. The per-slot save counter at body[0x00] — kept as a tertiary
- *       fallback for legacy callers.
- *    4. If every numerical signal ties, default to slot A (documented
- *       primary per §13). */
-function chooseActiveSlot(
-  a: SlotParse | null,
-  b: SlotParse | null,
-): { label: SlotLabel | null; reason: string } {
-  if (a && !a.uninitialised && (!b || b.uninitialised)) {
-    return { label: 'A', reason: 'Slot B is uninitialised — A is the only valid save.' };
-  }
-  if (b && !b.uninitialised && (!a || a.uninitialised)) {
-    return { label: 'B', reason: 'Slot A is uninitialised — B is the only valid save.' };
-  }
-  if (a && b && !a.uninitialised && !b.uninitialised) {
-    // 1. Last-save timestamp comparison (preferred — semantically clear).
-    const tsCmp = compareLastSaveTimestampHex(
-      a.lastSaveTimestampRawHex,
-      b.lastSaveTimestampRawHex,
-    );
-    if (tsCmp !== 0) {
-      const label: SlotLabel = tsCmp > 0 ? 'A' : 'B';
-      const other: SlotLabel = label === 'A' ? 'B' : 'A';
-      return {
-        label,
-        reason:
-          `Slot ${label} last-save timestamp (body[0x494]=${label === 'A' ? a.lastSaveTimestampRawHex : b.lastSaveTimestampRawHex}) ` +
-          `> ${other} (${other === 'A' ? a.lastSaveTimestampRawHex : b.lastSaveTimestampRawHex}).`,
-      };
-    }
-    // 2. Counter-companion at body[0x01] — survives the body[0x00]-tie
-    //    case present in some saves.
-    if (a.saveCounterCompanion !== b.saveCounterCompanion) {
-      if (a.saveCounterCompanion > b.saveCounterCompanion) {
-        return {
-          label: 'A',
-          reason:
-            `Slot A counter-companion (body[0x01]=0x${a.saveCounterCompanion.toString(16)}) ` +
-            `> B (0x${b.saveCounterCompanion.toString(16)}); timestamps tied.`,
-        };
-      }
-      return {
-        label: 'B',
-        reason:
-          `Slot B counter-companion (body[0x01]=0x${b.saveCounterCompanion.toString(16)}) ` +
-          `> A (0x${a.saveCounterCompanion.toString(16)}); timestamps tied.`,
-      };
-    }
-    // 3. body[0x00] counter — final tie-breaker before defaulting.
-    if (a.saveCounter !== b.saveCounter) {
-      if (a.saveCounter > b.saveCounter) {
-        return {
-          label: 'A',
-          reason: `Slot A counter (body[0x00]=0x${a.saveCounter.toString(16)}) > B (0x${b.saveCounter.toString(16)}); timestamps + companion tied.`,
-        };
-      }
-      return {
-        label: 'B',
-        reason: `Slot B counter (body[0x00]=0x${b.saveCounter.toString(16)}) > A (0x${a.saveCounter.toString(16)}); timestamps + companion tied.`,
-      };
-    }
-    return {
-      label: 'A',
-      reason: 'Every active-slot signal tied; defaulting to A (documented primary).',
-    };
-  }
-  return { label: null, reason: 'Neither slot looks initialised.' };
-}
-
 export async function parseSaveFile(file: Uint8Array): Promise<SaveParse> {
   const fileSha256 = await sha256Hex(file);
   const wrapper = detectWrapper(file);
@@ -1268,6 +1070,9 @@ export async function parseSaveFile(file: Uint8Array): Promise<SaveParse> {
   if (wrapper.payload === null) {
     return {
       wrapper,
+      banks: null,
+      currentSlot: null,
+      editingIssue: wrapper.error,
       preamble: null,
       slotA: null,
       slotB: null,
@@ -1280,7 +1085,7 @@ export async function parseSaveFile(file: Uint8Array): Promise<SaveParse> {
   }
 
   const payload = wrapper.payload;
-  const payloadSha256 = await sha256Hex(payload);
+  const payloadSha256 = payload === file ? fileSha256 : await sha256Hex(payload);
   const preamble = parsePreamble(payload);
 
   // Game 1 (Magician's Quest / Enchanted Folk) decode — fires ONLY when
@@ -1288,16 +1093,21 @@ export async function parseSaveFile(file: Uint8Array): Promise<SaveParse> {
   // Boushi (Game 3) save in our corpus.
   const game1 = decodeGame1(payload);
 
-  // Slot A: body starts at file offset 0x100, ends at 0x40000.
-  const slotABody = payload.subarray(SLOT_A_BASE, SLOT_A_BASE + SLOT_BODY_LEN);
-  // Slot B: body starts at file offset 0x40000, ends at 0x80000. Slot B has
-  // NO preamble — the body starts immediately. We use 0x40000 bytes for it.
-  const slotBBody = payload.subarray(SLOT_B_BASE, SLOT_B_BASE + 0x40000);
-
-  const slotA = parseSlot(slotABody, 'A');
-  const slotB = parseSlot(slotBBody, 'B');
-
-  const { label: activeSlot, reason: activeSlotReason } = chooseActiveSlot(slotA, slotB);
+  const slotA = preamble.titleMagicOk ? parseSlot(physicalBank(payload, 'A'), 'A') : null;
+  const slotB = preamble.titleMagicOk ? parseSlot(physicalBank(payload, 'B'), 'B') : null;
+  let banks = null;
+  let currentSlot = null;
+  let editingIssue: string | null = null;
+  try {
+    banks = resolveBanks(payload);
+    currentSlot = parseSlot(currentSlotBytes(payload, banks), banks.world);
+  } catch (error) {
+    editingIssue = error instanceof Error ? error.message : 'Unable to read the active save records.';
+  }
+  const activeSlot = banks?.world ?? null;
+  const activeSlotReason = banks
+    ? `${banks.recovered ? 'Recovered' : 'Selected'} header ${banks.header}, world ${banks.world}, players ${banks.players.join('/')}, from the cartridge selector.`
+    : editingIssue ?? 'Unrecognised save.';
 
   return {
     wrapper,
@@ -1307,6 +1117,9 @@ export async function parseSaveFile(file: Uint8Array): Promise<SaveParse> {
     game1,
     payloadSha256,
     fileSha256,
+    banks,
+    currentSlot,
+    editingIssue,
     activeSlot,
     activeSlotReason,
   };
@@ -1325,7 +1138,7 @@ export const REGION_DESCRIPTORS = {
   versionMagic: { id: 'versionMagic', title: 'Format version magic + sub-code', range: 'body[0x02:0x04] + body[0x16:0x18]', confidence: 'confirmed' as const },
   eventFlags: { id: 'eventFlags', title: 'Event flag region', range: 'body[0x18:0x460], ~1 KiB bit-flags', confidence: 'candidate' as const },
   profile: { id: 'profile', title: 'Player + Shop + Town names (3 independent fields, editable)', range: 'player body[0x1149C]; shop body[0x114B2]; town body[0x47E]', confidence: 'candidate' as const },
-  inventoryBag: { id: 'inventoryBag', title: 'Inventory bag — 15 slots (editable)', range: 'body[0x1D9B6:0x1DA14], 6-byte stride; per-slot u16 LE stored_value + 3B pad + u8 quantity', confidence: 'confirmed' as const },
+  inventoryBag: { id: 'inventoryBag', title: 'Inventory bag — 15 slots (editable)', range: 'body[0x1D9B6:0x1DA14], 6-byte stride; per-slot u16 LE stored_value + 3B instance attributes + u8 quantity', confidence: 'confirmed' as const },
   board: { id: 'board', title: 'Bulletin board — 14 posts (view, update to the current translation, remove, edit)', range: 'body[0x162BC:0x16BEC], 168-byte records: 136-byte text, 22-byte author, message no., author id, addressee id, flag, date', confidence: 'confirmed' as const },
   letters: { id: 'letters', title: 'Letter queues — 10 + 12 records (same layout as board posts)', range: 'body[0x16BEC:0x1765C], 168-byte records', confidence: 'candidate' as const },
   ritch: { id: 'ritch', title: 'Ritch (wallet) + bank balance (editable)', range: 'player record +0x1E0 / +0x1E4 (0x1CFD0 / 0x1CFD4 for record 0), u32 LE', confidence: 'confirmed' as const },

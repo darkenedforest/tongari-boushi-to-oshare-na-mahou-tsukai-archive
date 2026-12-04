@@ -15,13 +15,14 @@
 //   * the world object storage: outdoor grid 0x4AC (7680 × 5) and the 43
 //     placed-object lists at 0x9AB0
 
-import { inetCsum16 } from './parser';
+import {
+  inetCsum16, PLAYER_BASE as PLAYER_RECORD_BASE, PLAYER_SIZE as PLAYER_RECORD_SIZE,
+  PLAYER_COUNT as PLAYER_RECORD_COUNT,
+} from './banks';
+export { PLAYER_RECORD_BASE, PLAYER_RECORD_SIZE, PLAYER_RECORD_COUNT };
 
 // --- Player records (extra records) ----------------------------------------
 
-export const PLAYER_RECORD_BASE = 0x1cdf0;
-export const PLAYER_RECORD_SIZE = 0x22f8;
-export const PLAYER_RECORD_COUNT = 4;
 /** Header byte: bit n set ⇒ player record n exists. */
 export const HEADER_PLAYER_MASK = 0x06;
 /** Header byte: index of the player last saved (the one the title resumes). */
@@ -39,17 +40,17 @@ export const PR_CHAR_RECORD = 0x12f0; // 0x20: name[16], +0x17 body type, +0x1A.
 export const PR_DWC_USER = 0x1c18; // 64 B, CRC32 at +0x3C
 export const PR_VARS = 0x1fd8; // script-variable region 1, 0x320
 /** Script variable 0x1002: wizard level 1..50. The license card draws
- *  badge tier = level ÷ 10 (capped 5) and stars = level mod 10 − 1 (9 at 50).
+ *  a level badge and its stars; see progression.ts for the native display mapping.
  *  Overlay ov091 0x0215D0E8. */
 export const PR_WIZARD_LEVEL = 0x1fda;
-/** Script variable 0x1003: rank text index 0..5 (message container 1812
+/** Script variable 0x1003: rank text index 0..19 (message container 1812
  *  entry 30 + rank). ov091 0x0215D2CE. */
 export const PR_WIZARD_RANK = 0x1fdb;
 /** Equipped-slot table: nine 5-byte item tokens at bag+0x54C; slot 7 is the
  *  title item (3284..3289 = Apprentice Magus .. Grand Magus), slot 8 the wand. */
 export const PR_EQUIPPED = 0xbc6 + 0x54c;
 export const WIZARD_LEVEL_MAX = 50;
-export const WIZARD_RANK_MAX = 5;
+export const WIZARD_RANK_MAX = 19;
 export const WIZARD_RANK_NAMES = [
   'Apprentice',
   '1-Star Wizard',
@@ -57,6 +58,9 @@ export const WIZARD_RANK_NAMES = [
   '3-Star Wizard',
   '4-Star Wizard',
   'Great Wizard',
+  'Wise Wizard', 'Skilled Wizard', 'Righteous Wizard', 'Evil Wizard', 'Love Wizard',
+  'A LaMode Wizard', 'Flower Wizard', 'Stylish Wizard', 'Gallant Wizard', 'Skull Wizard',
+  'Bug Wizard', 'Fish Wizard', 'Forgetful Wizard', 'Splendid Wizard',
 ];
 
 export const WALLET_MAX = 999_999;
@@ -144,7 +148,7 @@ export function parsePlayerRecords(slot: Uint8Array): PlayerRecord[] {
     const base = PLAYER_RECORD_BASE + n * PLAYER_RECORD_SIZE;
     if (base + PLAYER_RECORD_SIZE > slot.length) break;
     let blank = true;
-    for (let i = 0; i < 0x40; i++) {
+    for (let i = 0; i < PLAYER_RECORD_SIZE; i++) {
       if (slot[base + i] !== 0xff) {
         blank = false;
         break;
@@ -258,6 +262,14 @@ const LEDGER_SET_STRIDE = 0x108;
 const LEDGER_ENTRY = 0xc;
 const LEDGER_COUNT = 22;
 
+export function readPlayerCard(slot: Uint8Array, playerIndex: number): { name: string; shopName: string } {
+  if (!Number.isInteger(playerIndex) || playerIndex < 0 || playerIndex >= PLAYER_RECORD_COUNT) {
+    throw new Error('Unknown player slot.');
+  }
+  const card = CHAR_RECORD_BASE + playerIndex * CHAR_RECORD_SIZE;
+  return { name: utf16(slot, card, 11), shopName: utf16(slot, card + 0x16, 16) };
+}
+
 export interface ShopLedgerEntry {
   set: number;
   slot: number;
@@ -288,11 +300,11 @@ export function parseShopLedger(slot: Uint8Array): ShopLedger {
       const o = rec + LEDGER_OFF + set * LEDGER_SET_STRIDE + k * LEDGER_ENTRY;
       if (o + LEDGER_ENTRY > slot.length) break;
       const itemRef = slot[o + 9];
-      const fixed = (slot[o + 0xa] & 1) === 1;
+      const fixed = (slot[o + 0xa] & 2) !== 0;
       let itemStored: number | null = null;
       if (fixed && itemRef < 7) {
         const v = u16(slot, packedSet + itemRef * 5);
-        itemStored = v === 0xffff ? null : v;
+        itemStored = v === 0 || v === 0xffff ? null : v;
       }
       entries.push({
         set,

@@ -59,8 +59,8 @@ export interface DateTimeInfo {
  *    +0..1  u16 LE stored_value (game's internal item-ID — distinct from the
  *           itemname.ofs positional iid; see public/data/inventory_encoding.json
  *           for the iid↔stored mapping).
- *    +2..4  three padding bytes (always 0x00 0x00 0x00 in known saves).
- *    +5     u8  quantity (1..255 when occupied).
+ *    +2..4  three item-instance attribute bytes, including crafted appearance.
+ *    +5     u8  quantity (1..9 for ordinary stacks, 1 for single-instance items).
  *    empty: ff ff ff ff ff 00 (sentinel — slot is unused).
  *  Encoding cracked in the translation repo's step-260 research (ARM9 lookup
  *  function 0x0200BB2C + per-category base/count tables). */
@@ -163,24 +163,16 @@ export interface SlotParse {
   extra0Checksum: ChecksumInfo;
   /** body[0x02:0x04] LE — expected 0x0161. */
   formatVersionMagic: number;
-  /** body[0x06] active-flag. */
+  /** body[0x06] bitmask of enrolled players. */
   activeFlag: number;
   /** body[0x07] other-slot indicator. */
   otherSlotByte: number;
-  /** body[0x00] — per-slot save-write counter. */
+  /** Low and high bytes of the stored header checksum (legacy property names). */
   saveCounter: number;
-  /** body[0x01] — counter companion (body[0x00] + per-cartridge salt per
-   *  §20). Differs between slots by ±1 when the slots have written at
-   *  different cadences, even when body[0x00] is identical, so it's a
-   *  reliable secondary signal for active-slot detection. */
   saveCounterCompanion: number;
-  /** Raw 6-byte last-save timestamp at body[0x494..0x49A] (YY MM DD HH MM
-   *  SS encoding per §22). Byte-wise lexical comparison orders the slots
-   *  chronologically — used by chooseActiveSlot to pick the
-   *  most-recently-written slot. Empty string if the slot is
-   *  uninitialised. */
+  /** Six bytes of calendar data retained for the physical-bank diagnostics. */
   lastSaveTimestampRawHex: string;
-  /** body[0x14:0x16] LE — per-save fingerprint random. */
+  /** body[0x14:0x16] LE — stored world checksum (legacy property name). */
   perSaveFingerprint: number;
   /** body[0x16:0x18] LE — format version sub-code (0x0900=v2.31, 0x102C=3DS). */
   formatVersionSubcode: number;
@@ -215,7 +207,7 @@ export interface SlotParse {
 
   /** Player inventory bag — 15 fixed slots at body 0x1D9B6, stride 6 bytes.
    *  Each slot is either the empty sentinel `ff ff ff ff ff 00` or a
-   *  populated record with u16 LE stored_value + 3 padding bytes + u8
+   *  populated record with u16 LE stored_value + 3 item-instance attribute bytes + u8
    *  quantity. Encoding cracked in translation-repo step-260. */
   inventoryBag: InventoryBagSlot[];
 
@@ -374,6 +366,12 @@ export interface Game1Decode {
 }
 
 export interface SaveParse {
+  /** The active header, world and each player's physical bank. */
+  banks: import('./banks').SaveBanks | null;
+  /** Cartridge-selected logical view for editor reads. */
+  currentSlot: SlotParse | null;
+  /** Import/selection error. Physical banks remain available for diagnostics. */
+  editingIssue: string | null;
   wrapper: WrapperInfo;
   preamble: PreambleInfo | null;
   slotA: SlotParse | null;
@@ -385,7 +383,7 @@ export interface SaveParse {
   payloadSha256: string;
   /** SHA-256 hex of the original file bytes as supplied (including any wrapper). */
   fileSha256: string;
-  /** Best-effort guess at which slot is currently the "active" save. */
+  /** Physical bank containing the selected world block. The header and players can differ. */
   activeSlot: SlotLabel | null;
   /** Human-readable explanation of how activeSlot was chosen. */
   activeSlotReason: string;

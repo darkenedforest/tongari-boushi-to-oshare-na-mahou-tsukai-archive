@@ -67,7 +67,7 @@ for (const label of ['A', 'B']) {
 }
 
 // Stage every recommended fix on the active slot and apply.
-const activeSlot = active === 'A' ? before.slotA : before.slotB;
+const activeSlot = before.currentSlot;
 const assessments = board.assessBoard(activeSlot.boardRecords, index, activeSlot.playerName);
 const actions = {};
 assessments.forEach((a, i) => {
@@ -84,7 +84,7 @@ const wrapperKind = before.wrapper.kind === 'dsv' ? 'dsv' : 'raw';
 const out = editor.rewrapForDownload(result.payload, wrapperKind, file);
 const after = await parser.parseSaveFile(out);
 
-for (const label of ['A', 'B']) {
+for (const label of [active]) {
   const s = label === 'A' ? after.slotA : after.slotB;
   if (s.uninitialised) continue;
   check(`slot ${label} header csum ok after repair`, s.checksum.ok, `${s.checksum.storedHex}`);
@@ -105,9 +105,8 @@ for (let i = 0; i < before.wrapper.payload.length; i++) {
   let inside = false;
   for (const [label, base] of Object.entries(SLOT_BASES)) {
     const blk = base + board.BOARD_BASE;
-    if (i >= blk && i < blk + 14 * 0xa8) inside = true;
-    if (i >= base && i < base + 2) inside = true; // header csum
-    if (i >= base + 0x14 && i < base + 0x16) inside = true; // body csum
+    if (label === active && i >= blk && i < blk + 14 * 0xa8) inside = true;
+    if (label === active && i >= base + 0x14 && i < base + 0x16) inside = true; // body csum
     void label;
   }
   if (!inside) diffOutside++;
@@ -115,9 +114,7 @@ for (let i = 0; i < before.wrapper.payload.length; i++) {
 check('no bytes changed outside the board block and checksum words', diffOutside === 0, `${diffOutside} stray byte(s)`);
 
 if (referencePath) {
-  // The reference tool repairs each slot's own records; the editor mirrors
-  // the active slot's rebuilt board to both slots (as every other edit kind
-  // does), so only the active slot is comparable byte for byte.
+  // Compare the selected world copy to the independently repaired reference.
   const ref = new Uint8Array(fs.readFileSync(referencePath));
   for (const [label, base] of Object.entries(SLOT_BASES)) {
     if (label !== active) continue;

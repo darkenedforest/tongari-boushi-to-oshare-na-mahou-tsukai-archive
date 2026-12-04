@@ -1,0 +1,126 @@
+.desk-records {
+  min-width: 0;
+}
+.desk-records h2 {
+  font: 700 2rem/1.2 var(--font-display);
+  margin: 0 0 0.75rem;
+}
+.desk-records .region {
+  min-width: 0;
+  padding: 0.9rem 0;
+  border-top: 1px solid #cebedb;
+}
+.desk-records .region.has-flag {
+  border-top-color: #8d5e2c;
+}
+.desk-records .region-head,
+.desk-records .flag-area {
+  display: grid;
+  gap: 0.35rem;
+}
+.desk-records .region-title-row,
+.desk-records .flag-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.desk-records .region-title {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.desk-records .region-range,
+.desk-records .small,
+.desk-records .note-text,
+.desk-records .muted {
+  font-size: 0.84rem;
+  color: #65566c;
+}
+.desk-records .flag-btn {
+  margin-left: auto;
+  font-size: 0.83rem;
+}
+.desk-records .flag-area {
+  padding: 0.6rem 0.7rem;
+  background: #fff3d9;
+  border: 1px solid #d6be89;
+}
+.desk-records .flag-label {
+  font-size: 0.8rem;
+}
+.desk-records .conf-badge {
+  font-size: 0.74rem;
+  padding: 1px 5px;
+  background: #eae4f2;
+}
+.desk-records .conf-confirmed {
+  background: #dcebdd;
+  color: #365b3e;
+}
+.desk-records .conf-candidate,
+.desk-records .conf-disputed {
+  background: #f9e8d0;
+  color: #724520;
+}
+.desk-records .region-body,
+.desk-records .game1-panel {
+  min-width: 0;
+  overflow: auto;
+}
+.desk-records .kv {
+  display: grid;
+  grid-template-columns: minmax(5em, max-content) minmax(0, 1fr);
+  gap: 0.3rem 0.7rem;
+  align-items: baseline;
+  margin: 0.75rem 0;
+}
+.desk-records .kv dt {
+  font-weight: 600;
+}
+.desk-records .kv dd {
+  min-width: 0;
+  margin: 0;
+}
+.desk-records :is(table, pre) {
+  font-size: 0.84rem;
+}
+.desk-records table {
+  border-collapse: collapse;
+  max-width: 100%;
+}
+.desk-records :is(th, td) {
+  padding: 0.3rem 0.45rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #e0d7e6;
+}
+.desk-records th {
+  background: #eee8f7;
+}
+.desk-records .col-right {
+  text-align: right;
+}
+.desk-records .csum-status,
+.desk-records .ok {
+  color: #356543;
+}
+.desk-records .fail .csum-status,
+.desk-records .bad {
+  color: #923727;
+}
+.desk-records details > summary {
+  cursor: pointer;
+  color: #5b3e86;
+}
+.desk-records .game1-flag-list {
+  max-height: 22rem;
+  overflow: auto;
+}
+@media (max-width: 480px) {
+  .desk-records .kv {
+    display: block;
+  }
+  .desk-records .kv dd {
+    margin: 0 0 0.5rem;
+  }
+}
