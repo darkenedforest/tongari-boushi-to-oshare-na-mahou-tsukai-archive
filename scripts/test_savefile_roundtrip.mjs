@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { applyEdits, rewrapForDownload, suffixFilenameForEdit } from '../src/lib/savefile/editor';
 import { parseSaveFile, detectWrapper } from '../src/lib/savefile/parser';
-import { RAW_SIZE, HEADER_LEN, WORLD_LEN, PLAYER_BASE, PLAYER_SIZE, TITLE, physicalBank, playerBytes, currentSlotBytes } from '../src/lib/savefile/banks';
+import { RAW_SIZE, HEADER_LEN, WORLD_LEN, PLAYER_BASE, PLAYER_SIZE, TITLE, physicalBank, playerBytes, currentSlotBytes, resolveBanks } from '../src/lib/savefile/banks';
 import { PR_BAG, PR_BANK, PR_WALLET, PR_CREATION_DATE, PR_PLAYER_INDEX, CHAR_RECORD_BASE, CHAR_RECORD_SIZE, readPlayerCard } from '../src/lib/savefile/regions';
 import { BOARD_BASE, BOARD_COUNT, BOARD_RECORD_SIZE, LETTERS_BASE, emptyRecord } from '../src/lib/savefile/board';
 
@@ -105,7 +105,7 @@ assert.deepEqual(source,untouched);
 assert.throws(()=>applyEdits(source,[edits[0],{kind:'ritch',playerIndex:1,value:100}]),/empty/);
 assert.throws(()=>applyEdits(source,[{kind:'letter',recordOffset:0,text:'oops'}]),/Letter/);
 assert.throws(()=>applyEdits(source,[{kind:'npc_affinity',npcIndex:0.5,value:1}]));
-assert.throws(()=>applyEdits(source,[{kind:'town_name',value:'oversized'}])); assert.deepEqual(source,untouched);
+assert.throws(()=>applyEdits(source,[{kind:'town_name',value:'x'.repeat(11)}])); assert.deepEqual(source,untouched);
 
 const dsv=new Uint8Array(RAW_SIZE+122);dsv.set(source);dsv.fill(0x5a,RAW_SIZE);
 dsv.set(new TextEncoder().encode('|-DESMUME SAVE-|'),dsv.length-16);
@@ -135,7 +135,49 @@ playerBytes(physicalBank(orphan,'B'),0)[PR_WALLET]^=1;
 assert.equal((await parseSaveFile(orphan)).currentSlot.playerRecords[0].checksumOk,false);
 assert.throws(()=>applyEdits(orphan,[{kind:'ritch',value:1,playerIndex:0}]),/checksum/);
 assert.equal((await parseSaveFile(applyEdits(orphan,[{kind:'ritch',value:3,playerIndex:2}]).payload)).currentSlot.ritch,3);
+const registration = {
+  player_name: { offset: CHAR_RECORD_BASE + CHAR_RECORD_SIZE * 2, max: 10, width: 22 },
+  town_name: { offset: 0x47e, max: 10, width: 22 },
+  shop_name: { offset: CHAR_RECORD_BASE + CHAR_RECORD_SIZE * 2 + 0x16, max: 24, width: 50 },
+};
+for (const [kind, {offset,max,width}] of Object.entries(registration)) {
+  const fixture = Buffer.from(source);
+  const selected = resolveBanks(fixture).world;
+  const physical = physicalBank(fixture,selected);
+  physical[offset-1] = 0x5a;
+  physical[offset+width] = 0xa5;
+  fix(physical.subarray(HEADER_LEN,PLAYER_BASE));
+  const edit = value => applyEdits(fixture,[{kind,value,playerIndex:2}]).payload;
+  const wideCount = kind==='shop_name' ? 12 : 6;
+  const mixed = kind==='shop_name' ? 'あ'.repeat(10)+'WWIIII' : 'あ'.repeat(5)+'WII';
+  for (const name of ['I'.repeat(max),'A'.repeat(max),'あ'.repeat(wideCount),mixed]) {
+    const result = edit(name), actual = currentSlotBytes(result);
+    const expected = Buffer.alloc(width);
+    Buffer.from(name,'utf16le').copy(expected);
+    assert.deepEqual(Buffer.from(actual.subarray(offset,offset+width)),expected);
+    assert.equal(actual[offset-1],0x5a);
+    assert.equal(actual[offset+width],0xa5);
+    assert.deepEqual(resolveBanks(result),resolveBanks(fixture));
+    const parsed = await parseSaveFile(result);
+    assert.equal(parsed.editingIssue,null);
+    assert.equal(kind==='town_name'?parsed.currentSlot.townName:
+      readPlayerCard(actual,2)[kind==='player_name'?'name':'shopName'],name);
+    const domain = selected==='A' ? 0x100 : 0x40000;
+    agreeExcept(fixture,result,[[domain+HEADER_LEN,domain+HEADER_LEN+2],[domain+offset,domain+offset+width]]);
+  }
+  for (const invalid of ['I'.repeat(max+1),'あ'.repeat(wideCount+1),mixed+'I','A\0B','▼','😀']) {
+    assert.throws(()=>edit(invalid),Error);
+  }
+}
+const oldImport = Buffer.from(source);
+const loadedWorld = physicalBank(oldImport,resolveBanks(oldImport).world);
+text(loadedWorld,0x47e,'界'.repeat(9)); // A storage-valid legacy string wider than the input area.
+fix(loadedWorld.subarray(HEADER_LEN,PLAYER_BASE));
+const onlyMoney=applyEdits(oldImport,[{kind:'ritch',playerIndex:2,value:42}]).payload;
+assert.deepEqual(Buffer.from(currentSlotBytes(onlyMoney).subarray(0x47e,0x494)),Buffer.from(loadedWorld.subarray(0x47e,0x494)));
+
 const erased=Buffer.from(source);erased[16]=erased[17]=0;physicalBank(erased,'B').fill(0xff);
+
 const erasedOut=applyEdits(erased,[{kind:'town_name',value:'A'}]).payload;
 assert(physicalBank(erasedOut,'B').every(v=>v===255));
 console.log('Core checks passed for mixed generations, blank banks, integrity recovery, individual players, input immutability, transactional edits, and wrapper preservation.');

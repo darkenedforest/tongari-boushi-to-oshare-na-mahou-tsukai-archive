@@ -6,12 +6,8 @@ import {
   WIZARD_RANK_NAMES,
   readPlayerCard,
 } from '../../lib/savefile/regions';
-import {
-  PLAYER_NAME_MAX_CHARS,
-  SHOP_NAME_MAX_CHARS,
-  TOWN_NAME_MAX_CHARS,
-  type PendingEdit,
-} from '../../lib/savefile/editor';
+import type { PendingEdit } from '../../lib/savefile/editor';
+import { nameIssue } from '../../lib/savefile/names';
 import {
   wizardLicense,
   readPlayerProgress,
@@ -60,6 +56,10 @@ function Registration({
     setShopName(shop);
     setSchoolName(school);
   }, [name, shop, school]);
+  const messageId = useId();
+  const playerIssue = playerName !== name ? nameIssue('player', playerName) : null;
+  const schoolIssue = schoolName !== school ? nameIssue('school', schoolName) : null;
+  const shopIssue = shopName !== shop ? nameIssue('shop', shopName) : null;
   function cancel() {
     setPlayerName(name);
     setShopName(shop);
@@ -100,6 +100,7 @@ function Registration({
           className="player-registration-form"
           onSubmit={async (e) => {
             e.preventDefault();
+            if (playerIssue || schoolIssue || shopIssue) return;
             const edits: PendingEdit[] = [];
             if (playerName !== name)
               edits.push({ kind: 'player_name', playerIndex: player, value: playerName });
@@ -113,34 +114,44 @@ function Registration({
             Player name
             <input
               required
-              maxLength={PLAYER_NAME_MAX_CHARS}
+              aria-label="Player name"
+              aria-invalid={Boolean(playerIssue)}
+              aria-describedby={playerIssue ? messageId + '-player' : undefined}
               value={playerName}
               disabled={disabled}
               onChange={(e) => setPlayerName(e.target.value)}
             />
+            {playerIssue && <small role="status" id={messageId + '-player'}>{playerIssue}</small>}
           </label>
           <label>
             School name
             <input
-              maxLength={TOWN_NAME_MAX_CHARS}
+              aria-label="School name"
+              aria-invalid={Boolean(schoolIssue)}
+              aria-describedby={schoolIssue ? messageId + '-school' : undefined}
               value={schoolName}
               disabled={disabled}
               onChange={(e) => setSchoolName(e.target.value)}
             />
+            {schoolIssue && <small role="status" id={messageId + '-school'}>{schoolIssue}</small>}
           </label>
           <label>
             Shop name
             <input
-              maxLength={SHOP_NAME_MAX_CHARS}
+              aria-label="Shop name"
+              aria-invalid={Boolean(shopIssue)}
+              aria-describedby={shopIssue ? messageId + '-shop' : undefined}
               value={shopName}
               disabled={disabled}
               onChange={(e) => setShopName(e.target.value)}
             />
+            {shopIssue && <small role="status" id={messageId + '-shop'}>{shopIssue}</small>}
           </label>
           <button
             className="desk-apply"
             disabled={
-              disabled || (playerName === name && schoolName === school && shopName === shop)
+              disabled || Boolean(playerIssue || schoolIssue || shopIssue) ||
+                (playerName === name && schoolName === school && shopName === shop)
             }
           >
             Apply names

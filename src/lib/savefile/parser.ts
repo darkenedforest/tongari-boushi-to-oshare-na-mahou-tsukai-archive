@@ -10,6 +10,7 @@
 // in the translation repo. See `notes/savefile_format.md` for the field
 // map this code is based on (step-173 / 176 / 177 reverse-engineering).
 
+import { PLAYER_NAME_WIDTH, SHOP_NAME_WIDTH, SCHOOL_NAME_WIDTH } from './names';
 import { parseBoardRecords, parseLetterRecords, BOARD_BASE, LETTERS_BASE } from './board';
 import {
   chooseActivePlayer,
@@ -119,33 +120,19 @@ export const OFFSETS = {
   // on every player rename and corrupted the middle of the shop
   // name. step-258 separates the three fields and exposes them as
   // independent edit kinds.
-  // Shop and school field WIDTHS used for reading. The in-game name-entry
-  // surface lets the player type at most ~6 chars for shop, ~5 for town,
-  // but submitted saves (e.g. submission #16) show the underlying byte
-  // fields can hold significantly longer strings — likely set by the
-  // game's "Shop "-prefix template or by older non-EN entry surfaces.
-  // We read up to the next known structural boundary so the inspector
-  // surfaces whatever the bytes contain. The EDITOR caps writes at the
-  // in-game-entry character limits via SHOP_NAME_MAX_CHARS /
-  // TOWN_NAME_MAX_CHARS in editor.ts and zero-fills the field through
-  // its full readable width so older long-string content is wiped on
-  // edit.
+  // Name spans include a two-byte terminator. The native keyboard separately
+  // limits the on-screen pixel width, which depends on the characters entered.
   shopName: 0x114b2,
-  shopNameLen: 32, // up to 16 chars read; editor writes up to 6 chars + zero pads
-  /** School name. Body 0x47E. Field runs up to the timestamp marker at
-   *  body 0x494, so read up to 22 bytes (11 chars). Editor caps writes
-   *  at 5 chars. */
+  shopNameLen: SHOP_NAME_WIDTH,
+  /** School name, ending immediately before the timestamp. */
   townName: 0x47e,
-  townNameLen: 22,
+  townNameLen: SCHOOL_NAME_WIDTH,
   lastSaveTs: 0x494,
   charCreateTs: 0x4a4,
 
-  /** Body offset of the player's display name. 22 bytes UTF-16 LE,
-   *  up to 11 chars (we cap the editor at 5 to match the in-game
-   *  name-entry surface). Phase-7 ARM9 trace identifies this as the
-   *  primary character-record copy at body 0x11488 + 0x14. */
+  /** First field of the selected 0x438-byte player card, followed by the shop name. */
   playerName: 0x1149c,
-  playerNameLen: 22, // up to 11 UTF-16 LE chars (editor caps at 5)
+  playerNameLen: PLAYER_NAME_WIDTH,
 
   // 4 × 0x438 character records at body 0x11488 (slot_rel 0x1149C): record 0
   // is the player (name, shop name, portrait selectors, shop ledgers — §58.2);
@@ -647,7 +634,7 @@ function parseSlot(body: Uint8Array, label: SlotLabel): SlotParse {
   // #16 evidence trail.
   const townName = decodeUtf16Le(
     body.subarray(OFFSETS.townName, OFFSETS.townName + OFFSETS.townNameLen),
-    11,
+    SCHOOL_NAME_WIDTH / 2,
   );
 
   const lastSaveTimestamp = decodeRtcSnapshot(

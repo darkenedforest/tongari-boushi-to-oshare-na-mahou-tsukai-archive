@@ -189,13 +189,9 @@ export interface SlotParse {
   // offsets and corrupted school + shop on every player rename.
   /** Player display name from the character record at body 0x1149C. */
   playerName: string;
-  /** Shop name from body 0x114B2 (UTF-16 LE; 12 bytes / 6 chars
-   *  editor-exposed). Submitted saves have shown the field can hold
-   *  more than 12 bytes (e.g. "Shop Weasleys" = 26 bytes), but the
-   *  editor caps writes at 6 chars to match the in-game name-entry
-   *  surface. */
+  /** Selected player's shop name, up to 24 UTF-16 code units in the world card. */
   shopName: string;
-  /** School name (legacy property name) from body 0x47E (10 bytes UTF-16 LE / 5 chars). */
+  /** School name (legacy property name), up to 10 UTF-16 code units. */
   townName: string;
   lastSaveTimestamp: DateTimeInfo;
   characterCreateTimestamp: DateTimeInfo;

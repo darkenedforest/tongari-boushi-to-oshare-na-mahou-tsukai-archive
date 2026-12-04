@@ -10,15 +10,15 @@ import { RAW_SIZE, HEADER_LEN, PLAYER_BASE, PLAYER_SIZE, PLAYER_COUNT, currentSl
 import { BOARD_BASE, BOARD_COUNT, BOARD_RECORD_SIZE, LETTERS_BASE, LETTERS_COUNT, TEXT_FIELD, TEXT_PLAIN_MAX } from './board';
 import { BANK_MAX, WALLET_MAX, NPC_AFFINITY_MAX, NPC_AFFINITY_OFF, NPC_RECORD_BASE, NPC_RECORD_COUNT, NPC_RECORD_SIZE, CHAR_RECORD_BASE, CHAR_RECORD_SIZE, PR_BAG, PR_BANK, PR_WALLET, PR_WIZARD_LEVEL, PR_WIZARD_RANK, WIZARD_LEVEL_MAX, WIZARD_RANK_MAX } from './regions';
 
-export const PLAYER_NAME_MAX_CHARS = 5;
+import {
+  PLAYER_NAME_WIDTH, PLAYER_NAME_MAX_CHARS, SHOP_NAME_WIDTH, SHOP_NAME_MAX_CHARS,
+  SCHOOL_NAME_WIDTH as TOWN_NAME_WIDTH, SCHOOL_NAME_MAX_CHARS as TOWN_NAME_MAX_CHARS, nameIssue,
+} from './names';
+export { PLAYER_NAME_WIDTH, PLAYER_NAME_MAX_CHARS, SHOP_NAME_WIDTH, SHOP_NAME_MAX_CHARS,
+  TOWN_NAME_WIDTH, TOWN_NAME_MAX_CHARS };
 export const PLAYER_NAME_OFFSET = CHAR_RECORD_BASE;
-export const PLAYER_NAME_WIDTH = 22;
-export const SHOP_NAME_MAX_CHARS = 6;
-export const SHOP_NAME_OFFSET = CHAR_RECORD_BASE + 0x16;
-export const SHOP_NAME_WIDTH = 32;
-export const TOWN_NAME_MAX_CHARS = 5;
+export const SHOP_NAME_OFFSET = CHAR_RECORD_BASE + PLAYER_NAME_WIDTH;
 export const TOWN_NAME_OFFSET = 0x47e;
-export const TOWN_NAME_WIDTH = 22;
 export const LETTER_TEXT_MAX_CHARS = TEXT_PLAIN_MAX;
 export const INVENTORY_BAG_BASE = PLAYER_BASE + PR_BAG;
 export const INVENTORY_BAG_COUNT = 15;
@@ -87,15 +87,20 @@ function applyOne(slot: Uint8Array, edit: PendingEdit): void {
     case 'player_name':
     case 'shop_name': {
       const player = edit.playerIndex ?? 0;
+      const err = nameIssue(edit.kind === 'player_name' ? 'player' : 'shop', edit.value);
+      if (err) throw new Error(err);
       // The names are separate fields in the same player's world character card.
       const off = CHAR_RECORD_SIZE * player;
       if (edit.kind === 'player_name') writeText(slot, PLAYER_NAME_OFFSET + off, PLAYER_NAME_WIDTH, edit.value, PLAYER_NAME_MAX_CHARS);
       else writeText(slot, SHOP_NAME_OFFSET + off, SHOP_NAME_WIDTH, edit.value, SHOP_NAME_MAX_CHARS);
       break;
     }
-    case 'town_name':
+    case 'town_name': {
+      const err = nameIssue('school', edit.value);
+      if (err) throw new Error(err);
       writeText(slot, TOWN_NAME_OFFSET, TOWN_NAME_WIDTH, edit.value, TOWN_NAME_MAX_CHARS);
       break;
+    }
     case 'license_title':
     case 'license_wand':
     case 'designer_rank':

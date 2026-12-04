@@ -15,6 +15,7 @@
 //   * the world object storage: outdoor grid 0x4AC (7680 × 5) and the 43
 //     placed-object lists at 0x9AB0
 
+import { PLAYER_NAME_WIDTH, SHOP_NAME_WIDTH } from './names';
 import {
   inetCsum16, PLAYER_BASE as PLAYER_RECORD_BASE, PLAYER_SIZE as PLAYER_RECORD_SIZE,
   PLAYER_COUNT as PLAYER_RECORD_COUNT,
@@ -267,7 +268,7 @@ export function readPlayerCard(slot: Uint8Array, playerIndex: number): { name: s
     throw new Error('Unknown player slot.');
   }
   const card = CHAR_RECORD_BASE + playerIndex * CHAR_RECORD_SIZE;
-  return { name: utf16(slot, card, 11), shopName: utf16(slot, card + 0x16, 16) };
+  return { name: utf16(slot, card, PLAYER_NAME_WIDTH / 2), shopName: utf16(slot, card + PLAYER_NAME_WIDTH, SHOP_NAME_WIDTH / 2) };
 }
 
 export interface ShopLedgerEntry {

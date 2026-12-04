@@ -45,6 +45,11 @@ def verify(browser, url, data, filename, *, editable=False, corrupt_note=False):
             school.fill(marker)
             page.get_by_role("button", name="Apply names", exact=True).click()
             page.get_by_text("1 change", exact=True).wait_for()
+            page.locator("input[type=file]").set_input_files({
+                "name": "incomplete.sav", "mimeType": "application/octet-stream", "buffer": data[:256],
+            })
+            page.get_by_text("Unrecognised save size", exact=False).wait_for()
+            page.get_by_text("1 change", exact=True).wait_for()
         armed = True
         page.get_by_role("button", name="File details", exact=True).click()
         heading = page.get_by_role("heading", name="File details", exact=True)
@@ -88,12 +93,15 @@ if __name__ == "__main__":
     assert len(footer) == 122 and footer.endswith(b"|-DESMUME SAVE-|")
     partial = bytearray(raw)
     partial[0x11] ^= 1
+    erased = raw[:0x40000] + bytes([255]) * 0x40000
+    game1 = bytes.fromhex("0dceab8906593da2") + bytes(0x80000 - 8)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=args.chromium, headless=True)
         try:
             for label, data, editable in [
                 ("生徒.sav", raw, True), ("saved.dsv", raw + footer, True),
-                ("partial.sav", bytes(partial), False), ("unrecognised.sav", bytes(0x80000), False),
+                ("partial.sav", bytes(partial), False), ("erased-backup.sav", erased, False),
+                ("older-game.sav", game1, False), ("unrecognised.sav", bytes(0x80000), False),
             ]:
                 count = verify(browser, args.url, data, label, editable=editable, corrupt_note=True)
                 print(f"{label}: {count} diagnostic region/copy combinations passed.")

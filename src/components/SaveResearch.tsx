@@ -12,11 +12,11 @@ import type { InventoryEncoding, SavefileLookups } from '../lib/savefile/lookups
 const NOTES_STORAGE_KEY_PREFIX = 'tongari-saveinspect-notes-';
 
 interface SectionNote {
-  regionId: string;
-  regionTitle: string;
+  regionId?: string;
+  regionTitle?: string;
   body: string;
-  parsedSnapshot: string;
-  createdAt: string;
+  parsedSnapshot?: string;
+  createdAt?: string;
 }
 
 export type NotesByRegion = Record<string, SectionNote>;
@@ -36,7 +36,10 @@ export function loadNotes(sha: string): NotesByRegion {
       return Object.fromEntries(
         Object.entries(parsed).filter((pair): pair is [string, SectionNote] => {
           const note = pair[1];
-          return !!note && typeof note === 'object' && 'body' in note && typeof note.body === 'string';
+          if (!note || typeof note !== 'object' || !('body' in note) || typeof note.body !== 'string') return false;
+          return ['regionId', 'regionTitle', 'parsedSnapshot', 'createdAt'].every(
+            key => !(key in note) || typeof Reflect.get(note, key) === 'string',
+          );
         }),
       );
     }
