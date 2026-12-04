@@ -661,7 +661,7 @@ def build_catalog(archive, previews, out_dir):
                 id=native_id("WAVE", idx, child),
                 member=[3, idx, child],
                 file_id=fid,
-                label_en=f"{sym.replace('_', ' ')} Ã‚Â· sample {child}",
+                label_en=f"{sym.replace('_', ' ')} \u00b7 sample {child}",
                 container_offset=native_offset + start,
                 wave_archive_id=native_id("WAVEARC", idx),
             )
