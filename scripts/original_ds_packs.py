@@ -26,6 +26,44 @@ class PackWriter:
         self.seen = {}
         self.packs = []
 
+    def reuse(self, previous):
+        """Reuse verified byte ranges from an earlier clean build of this media set."""
+        import gzip
+        from urllib.parse import unquote, urlsplit
+        previous = Path(previous)
+        audit = json.loads((previous/'audit.json').read_text(encoding='utf8'))
+        by_pack = {}
+        for pack in audit['packs']:
+            if media_url(self.prefix+'/'+pack['sha256']+'.pack') != pack['url']:
+                raise ValueError('Previous media belongs to a different archive prefix')
+            by_pack[pack['url']] = (pack,set())
+        def collect(obj):
+            if isinstance(obj,list):
+                for v in obj:collect(v)
+            elif isinstance(obj,dict):
+                if {'url','mime','offset','length'} <= obj.keys():
+                    by_pack[obj['url']][1].add((obj['offset'],obj['length'],obj['mime']))
+                else:
+                    for v in obj.values():collect(v)
+        for page in audit['summary']['shards']:
+            filename=unquote(urlsplit(page['url']).path).split('/')[-1]
+            content=(previous/'shards'/filename).read_bytes()
+            if hashlib.sha256(content).hexdigest()+'.json.gz' != filename:
+                raise ValueError('Previous index was modified')
+            collect(json.loads(gzip.decompress(content))['records'])
+        for url,(pack,references) in by_pack.items():
+            source=previous/'packs'/(pack['sha256']+'.pack')
+            data=source.read_bytes()
+            if hashlib.sha256(data).hexdigest()!=pack['sha256']:
+                raise ValueError('Previous pack was modified')
+            for pos,n,mime in references:
+                if pos<0 or n<=0 or pos+n>len(data):raise ValueError('Invalid previous range')
+                digest=hashlib.sha256(memoryview(data)[pos:pos+n]).digest()
+                self.seen[digest,mime]=dict(offset=pos,length=n,mime=mime,url=url)
+            output=self.directory/source.name
+            if not output.exists():output.hardlink_to(source)
+            self.packs.append(pack)
+
     def add(self, payload, mime):
         if not payload:
             raise ValueError('Cannot pack empty data')
