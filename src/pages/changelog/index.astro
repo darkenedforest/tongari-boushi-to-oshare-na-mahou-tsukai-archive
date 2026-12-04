@@ -3,8 +3,8 @@ import GameBadge from '../../components/GameBadge.astro';
 import Layout from '../../layouts/Layout.astro';
 import SubscribeSeal from '../../components/SubscribeSeal.astro';
 import v281meta from '../../data/changelog_v2.81_meta.json';
-import v271meta from '../../data/changelog_v2.71_meta.json';
 import v28meta from '../../data/changelog_v2.8_meta.json';
+import v271meta from '../../data/changelog_v2.71_meta.json';
 import v27meta from '../../data/changelog_v2.7_meta.json';
 import v264meta from '../../data/changelog_v2.6.4_meta.json';
 import v263meta from '../../data/changelog_v2.6.3_meta.json';
@@ -42,8 +42,8 @@ type ReleaseCard = {
 
 const releases: ReleaseCard[] = [
   { version: v281meta.version, date: v281meta.date, headline: v281meta.headline, href: `${base}/changelog/v2.81/`, totalChanges: v281meta.counts.playerChanges, isLatest: true },
-  { version: v271meta.version, date: v271meta.date, headline: v271meta.headline, href: `${base}/changelog/v2.71/`, totalChanges: v271meta.counts.playerChanges },
   { version: v28meta.version, date: v28meta.date, headline: v28meta.headline, href: `${base}/changelog/v2.8/`, totalChanges: v28meta.counts.playerChanges },
+  { version: v271meta.version, date: v271meta.date, headline: v271meta.headline, href: `${base}/changelog/v2.71/`, totalChanges: v271meta.counts.playerChanges },
   { version: v27meta.version, date: v27meta.date, headline: v27meta.headline, href: `${base}/changelog/v2.7/`, totalChanges: v27meta.counts.playerChanges },
   {
     version: v264meta.version,
