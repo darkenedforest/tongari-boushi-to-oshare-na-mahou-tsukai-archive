@@ -21,14 +21,7 @@ const base = import.meta.env.BASE_URL;
     sprite rendering, input polling, sound, dialog parsing, save data
     access.
   </p>
-  <p>
-    The binary is BLZ-compressed on the ROM cartridge: 564,500 bytes
-    compressed, 723,044 bytes decompressed. The BLZ footer sits just
-    before the trailing NDS module signature bytes
-    (<code>21 06 C0 DE</code> / <code>21 06 AE D5</code>), not at the
-    very end of the file. This detail matters — generic BLZ decompression
-    tools that look for the footer at EOF will fail.
-  </p>
+  <p>The Rev 1 header specifies 564,488 stored ARM9 bytes and a load address of <code>0x02000000</code>. Expansion yields 723,032 bytes. The next 12 cartridge bytes belong to the separate NitroSDK footer. <a href={`${base}/field-guide/file-formats/blz-arm9/`}>ARM9 compression</a></p>
 
   <h2>Memory layout</h2>
   <p>

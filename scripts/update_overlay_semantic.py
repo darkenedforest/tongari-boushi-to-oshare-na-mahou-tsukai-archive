@@ -16,23 +16,28 @@ OVERLAYS_JSON = Path(__file__).resolve().parent.parent / "public" / "data" / "ov
 
 OV000_UPDATES = {
     "purpose_summary": (
-        "Audition minigame — spell-naming/dictation game where the player "
-        "selects correct kana sequences for spells NPCs know. Touch-screen "
-        "candidate grid with scroll, cursor, OK/Cancel. Loads data/2d/audition.lzs. "
-        "All visible text from RESO type 99 string registry — zero in-overlay "
-        "translation surface."
+        "Fashion-show model audition. The host picks one model from each of two candidate groups. "
+        "The scene loads 2d/audition.lzs, displays model previews and accepts or cancels each choice."
     ),
     "decode_status": "full",
     "decode_function_count": 37,
     "decode_note": (
-        "37/37 functions decoded (35 Ghidra + 2 vtable-only). "
-        "All 5 UTF-16 hits were Thumb instruction false positives."
+        "The function map covers 35 Ghidra entries and two additional vtable entries. "
+        "Native audition tests confirmed both groups accept rosters of 0–10. "
+        "The five apparent UTF-16 strings in the original scan are Thumb instructions."
     ),
     "translation_surface_summary": (
-        "Zero translatable strings inside overlay. All 5 UTF-16 hits are "
-        "Thumb instruction false positives. Visible text from RESO type 99 "
-        "string registry + data/2d/audition.lzs OFS records (untranslated in v2.4.2)."
+        "The audition banner and the result stamp are graphics in 2d/audition.lzs. "
+        "English v2.7 translated that artwork. The short-roster code fix ships in v2.81."
     ),
+    "open_questions": [
+        "Friendship below 60 excludes a resident from one candidate group. The full meanings of the other eligibility tests remain unverified."
+    ],
+    "conflicts": [],
+    "containers_referenced": [
+        {"name": "2d/audition.lzs", "path": "data/2d/audition.lzs", "is_patched": True,
+         "note": "Banner, controls and audition result stamp."},
+    ],
 }
 
 OV000_FUNC_HINTS = {
@@ -40,7 +45,7 @@ OV000_FUNC_HINTS = {
     "0x02155cf4": "renderer_request_release_1() — sets bit 0 on renderer status byte",
     "0x02155d04": "scene_tick() [vtable 3] — 9-state main game loop. States: load_palettes → wait_assets → wait_render → fade_in → interactive_loop → fade_out → swap_pages → release",
     "0x02156204": "is_fade_done() — returns 1 when fade animation complete",
-    "0x02156214": "scene_render_vsync() [vtable 4] — per-VBlank sprite push. Iterates 4 top-screen + 8 bottom-screen sprite headers, pushes cursor + alt-card overlay",
+    "0x02156214": "scene_render_vsync() [vtable 4] — per-VBlank sprite push. Iterates 4 top-screen + 8 bottom-screen sprite headers, draws cursor and candidate-preview elements",
     "0x0215635c": "top_screen_bg_init() — allocates 4-sprite top-screen background from audition.lzs",
     "0x02156454": "top_screen_bg_destroy() — frees top-screen BG draw list",
     "0x02156484": "bottom_screen_bg_init() — allocates 8-sprite bottom-screen BG with OK/Cancel buttons",
@@ -49,25 +54,25 @@ OV000_FUNC_HINTS = {
     "0x02156af8": "cursor_refresh() — detects cursor position change, triggers label relayout",
     "0x02156b6c": "hitbox_test(idx) — tests touch position against 8-entry hitbox table at 0x02157ed4",
     "0x02156bd0": "set_cursor_zone(zone, sfx_flag) — maps input zone 0..7 to cursor position, plays SFX 400",
-    "0x02156c40": "card_select_at_cursor() — plays SFX 0x192, sets selected_card_idx from cursor position",
+    "0x02156c40": "select_candidate_at_cursor() — records the candidate under the cursor and plays SFX 0x192",
     "0x02156c78": "commit_cancel() — cancel commit. Guard: no slot busy. SFX 0x192, page-A swap anim, rewind direction",
-    "0x02156d00": "commit_ok() — OK commit. SFX 0x191, forward swap anim, refresh page-0 glyphs if on page 1",
+    "0x02156d00": "commit_ok() — OK commit. SFX 0x191, forward swap anim, refresh the first page when leaving the second",
     "0x02156d6c": "commit_scroll_up() — SFX 0x2bb, scroll-up animation, timer_swap=6",
     "0x02156de0": "commit_scroll_down() — SFX 0x191, scroll-down animation, timer_swap=6",
-    "0x02156e1c": "lay_out_labels(mode) — 956 bytes. Builds per-card text labels. Fetches strings from RESO type 99 (IDs 0x2a1c–0x2a26). Mode 0=relayout, Mode 1=full rebuild",
+    "0x02156e1c": "lay_out_labels(mode) — 956 bytes. Builds labels for candidate selection. Fetches strings from RESO type 99 (IDs 0x2a1c–0x2a26). Mode 0=relayout, Mode 1=full rebuild",
     "0x021571f8": "page_meta_sync() — refreshes swap_anim_state from NSC metadata (stage indicator + mode)",
     "0x021572f8": "disable_scroll_chevrons() — controls scroll-chevron animator direction",
     "0x02157318": "register_scene_graph_nodes() — attaches 2 scheduler nodes via arm9 0x0200e510",
     "0x02157384": "unregister_scene_graph_nodes() — detaches from scene scheduler",
-    "0x02157398": "preload_card_glyphs(page) — 3-pass glyph preloader: base/highlighted/shadow variants per card",
-    "0x021574b8": "request_card_renderers() — requests up to 4+1 card renders from renderer pool",
+    "0x02157398": "prepare_candidate_page(page) — prepares the graphics used on the selected audition page",
+    "0x021574b8": "request_model_previews() — displays up to four candidate previews. Retail Rev 1 can loop here for a roster of zero to three. English v2.81 bounds the loop by roster length.",
     "0x02157554": "request_render() — trampoline to func_0x021599d8 (renderer pool)",
-    "0x02157568": "is_no_slot_busy() — returns 1 if no card in lifecycle state 1 (precondition for OK/Cancel)",
-    "0x0215759c": "card_animation_step() — 1044 bytes. Per-frame scroll latch, scroll step, state-3 collection, state-1/2 positioning, state-4 retry",
-    "0x021579c4": "release_all_card_slots() — frees all 4 renderer pool slots, resets card lifecycles",
-    "0x02157a38": "is_spell_opcode(npc_iter, opcode) — filters message opcodes 0x14–0x26 for spell content",
-    "0x02157b1c": "card_passes_double_filter() — calls is_spell_opcode for both sides, returns 1 only if both pass",
-    "0x02157b70": "seed_cards_from_npc_spells() — 780 bytes. Init-time card seeder: builds 140-entry table, shuffles, sorts by weight, filters by NPC friendship tier",
+    "0x02157568": "preview_slots_ready() — checks the preview slots before the player can confirm or cancel",
+    "0x0215759c": "candidate_preview_animation() — 1044 bytes. Per-frame scroll latch, scroll step, state-3 collection, state-1/2 positioning, state-4 retry",
+    "0x021579c4": "release_preview_slots() — releases the four model preview slots",
+    "0x02157a38": "check_candidate_property() — evaluates a property used when filtering audition candidates",
+    "0x02157b1c": "candidate_passes_filters() — checks two candidate properties and requires both to pass",
+    "0x02157b70": "build_audition_rosters() — checks up to 140 residents and stores up to ten candidates per group. At 0x02157C3E one group requires the current player’s friendship to be at least 60.",
     "0x02157e7c": "swap_u32(a, b) — swaps a pair of u16s",
     "0x02157e88": "scene_attach_to_scheduler() [vtable 0] — initializes embedded scheduler list node",
     "0x02157e9c": "scene_detach_from_scheduler() [vtable 1] — re-inits list node, notifies arm9",

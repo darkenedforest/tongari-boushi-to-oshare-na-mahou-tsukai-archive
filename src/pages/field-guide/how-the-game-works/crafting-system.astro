@@ -14,13 +14,7 @@ const base = import.meta.env.BASE_URL;
 >
   <h2>Item icons</h2>
   <p>
-    The game's 656 item icons live in a single file:
-    <code>data/item/itemicon.ofs</code>. Each icon is a 32x32 pixel sprite.
-    The runtime mapping from item ID to icon index was found in the ARM9
-    binary at function <code>FUN_02052c54</code>. The formula is
-    <code>entry[+2] &amp; 0x7ff</code>, which extracts the icon index from
-    the item database entry. The global palette for item icons comes from
-    <code>global.lzs</code>.
+    The bag renderer selects a 32×32 sprite from <code>item/itemicon.ofs</code> by looking up the saved item code in <code>global.lzs</code> member 7. Ten crafted-item records can select an additional sprite using the variant stored in the instance. <a href={`${base}/field-guide/2d-art/palettes/#bag-icons`}>Item-to-icon lookup and palette</a>
   </p>
 
   <h2>Crafting product names (ucc_names)</h2>

@@ -49,9 +49,7 @@ const base = import.meta.env.BASE_URL;
 
   <h2>How many images are there?</h2>
   <p>
-    We catalogued 4,337 sets of tile graphics across the game. Each set has
-    siblings (a palette, sometimes an OAM sprite definition, sometimes a
-    background tilemap) telling us how to render it. The breakdown:
+    An earlier rendering pass classified 4,337 tile sets as shown below. A later recursive scan found 4,740 native tile resources. A tile resource can supply several pictures, and a matching palette or layout may live elsewhere. <a href={`${base}/field-guide/file-formats/asset-extraction/`}>Complete native resource counts</a>
   </p>
 
   <table>
@@ -82,11 +80,5 @@ const base = import.meta.env.BASE_URL;
     </tbody>
   </table>
 
-  <p>
-    Of the 2,237 orphan tile sheets, we resolved 1,637 by finding their
-    external palettes (656 item icons, 823 magic glyphs, plus shared-palette
-    containers). The remaining 600 are mostly in containers like
-    <code>signboard.lzs</code> and the fashion-design files, where the
-    pairing between tile sheet and palette isn't yet known.
-  </p>
+  <p>All 4,737 nonempty main-game graphics banks have colour bindings. The remaining three are blank in the retail data. <a href={`${base}/assets/`}>Browse the DS artwork</a></p>
 </FieldGuideLayout>

@@ -19,6 +19,8 @@ const base = import.meta.env.BASE_URL;
     single <code>data/</code> tree with roughly 30 subdirectories.
   </p>
 
+  <p>The clean Japanese Rev 1 file-name table contains 2,469 named resources. The retail ARM9 overlay table contains 180 entries. English v2.81 contains an additional engine overlay and stores the overlay directory at a different cartridge offset. Extractors can read the directory offset and length from header fields <code>0x50</code> and <code>0x54</code> on either version.</p>
+
   <h2>Root files</h2>
   <p>
     Six files sit at the top level of the extracted ROM. These are standard NDS
@@ -352,7 +354,7 @@ const base = import.meta.env.BASE_URL;
   <ul>
     <li><a href={`${base}/field-guide/file-formats/reso/`}>RESO containers</a> -- the container format used by <code>.ofs</code> and <code>.lzs</code> files</li>
     <li><a href={`${base}/field-guide/file-formats/lz11/`}>LZS / LZ11 compression</a> -- the compression wrapper around most assets</li>
-    <li><a href={`${base}/field-guide/file-formats/blz-arm9/`}>BLZ and the plaintext-ARM9 trick</a> -- compression used on <code>arm9.bin</code> and overlays</li>
+    <li><a href={`${base}/field-guide/file-formats/blz-arm9/`}>ARM9 compression</a> -- compression used on <code>arm9.bin</code> and overlays</li>
     <li><a href={`${base}/field-guide/file-formats/recipe-files/`}>The recipe/ folder</a> -- detailed breakdown of the three recipe files</li>
   </ul>
 </FieldGuideLayout>

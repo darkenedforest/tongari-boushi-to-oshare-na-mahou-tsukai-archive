@@ -30,15 +30,9 @@
       "containers_referenced": [
         {
           "name": "2d/audition.lzs",
-          "path": null,
-          "is_patched": null,
-          "note": "no matching container found in clean extract"
-        },
-        {
-          "name": "audition",
           "path": "data/2d/audition.lzs",
-          "is_patched": false,
-          "note": null
+          "is_patched": true,
+          "note": "Banner, controls and audition result stamp."
         }
       ],
       "embedded_jp_strings": [
@@ -102,7 +96,7 @@
           "size": 304,
           "calls": 23,
           "strings": 0,
-          "role_hint": "scene_render_vsync() [vtable 4] — per-VBlank sprite push. Iterates 4 top-screen + 8 bottom-screen sprite headers, pushes cursor + alt-card overlay"
+          "role_hint": "scene_render_vsync() [vtable 4] — per-VBlank sprite push. Iterates 4 top-screen + 8 bottom-screen sprite headers, draws cursor and candidate-preview elements"
         },
         {
           "index": 6,
@@ -174,7 +168,7 @@
           "size": 52,
           "calls": 3,
           "strings": 0,
-          "role_hint": "card_select_at_cursor() — plays SFX 0x192, sets selected_card_idx from cursor position"
+          "role_hint": "select_candidate_at_cursor() — records the candidate under the cursor and plays SFX 0x192"
         },
         {
           "index": 15,
@@ -190,7 +184,7 @@
           "size": 100,
           "calls": 6,
           "strings": 0,
-          "role_hint": "commit_ok() — OK commit. SFX 0x191, forward swap anim, refresh page-0 glyphs if on page 1"
+          "role_hint": "commit_ok() — OK commit. SFX 0x191, forward swap anim, refresh the first page when leaving the second"
         },
         {
           "index": 17,
@@ -214,7 +208,7 @@
           "size": 956,
           "calls": 47,
           "strings": 0,
-          "role_hint": "lay_out_labels(mode) — 956 bytes. Builds per-card text labels. Fetches strings from RESO type 99 (IDs 0x2a1c–0x2a26). Mode 0=relayout, Mode 1=full rebuild"
+          "role_hint": "lay_out_labels(mode) — 956 bytes. Builds labels for candidate selection. Fetches strings from RESO type 99 (IDs 0x2a1c–0x2a26). Mode 0=relayout, Mode 1=full rebuild"
         },
         {
           "index": 20,
@@ -254,7 +248,7 @@
           "size": 284,
           "calls": 7,
           "strings": 0,
-          "role_hint": "preload_card_glyphs(page) — 3-pass glyph preloader: base/highlighted/shadow variants per card"
+          "role_hint": "prepare_candidate_page(page) — prepares the graphics used on the selected audition page"
         },
         {
           "index": 25,
@@ -262,7 +256,7 @@
           "size": 154,
           "calls": 2,
           "strings": 0,
-          "role_hint": "request_card_renderers() — requests up to 4+1 card renders from renderer pool"
+          "role_hint": "request_model_previews() — displays up to four candidate previews. Retail Rev 1 can loop here for a roster of zero to three. English v2.81 bounds the loop by roster length."
         },
         {
           "index": 26,
@@ -278,7 +272,7 @@
           "size": 52,
           "calls": 0,
           "strings": 0,
-          "role_hint": "is_no_slot_busy() — returns 1 if no card in lifecycle state 1 (precondition for OK/Cancel)"
+          "role_hint": "preview_slots_ready() — checks the preview slots before the player can confirm or cancel"
         },
         {
           "index": 28,
@@ -286,7 +280,7 @@
           "size": 1044,
           "calls": 7,
           "strings": 0,
-          "role_hint": "card_animation_step() — 1044 bytes. Per-frame scroll latch, scroll step, state-3 collection, state-1/2 positioning, state-4 retry"
+          "role_hint": "candidate_preview_animation() — 1044 bytes. Per-frame scroll latch, scroll step, state-3 collection, state-1/2 positioning, state-4 retry"
         },
         {
           "index": 29,
@@ -294,7 +288,7 @@
           "size": 116,
           "calls": 1,
           "strings": 0,
-          "role_hint": "release_all_card_slots() — frees all 4 renderer pool slots, resets card lifecycles"
+          "role_hint": "release_preview_slots() — releases the four model preview slots"
         },
         {
           "index": 30,
@@ -302,7 +296,7 @@
           "size": 174,
           "calls": 2,
           "strings": 0,
-          "role_hint": "is_spell_opcode(npc_iter, opcode) — filters message opcodes 0x14–0x26 for spell content"
+          "role_hint": "check_candidate_property() — evaluates a property used when filtering audition candidates"
         },
         {
           "index": 31,
@@ -310,7 +304,7 @@
           "size": 82,
           "calls": 6,
           "strings": 0,
-          "role_hint": "card_passes_double_filter() — calls is_spell_opcode for both sides, returns 1 only if both pass"
+          "role_hint": "candidate_passes_filters() — checks two candidate properties and requires both to pass"
         },
         {
           "index": 32,
@@ -318,7 +312,7 @@
           "size": 780,
           "calls": 27,
           "strings": 0,
-          "role_hint": "seed_cards_from_npc_spells() — 780 bytes. Init-time card seeder: builds 140-entry table, shuffles, sorts by weight, filters by NPC friendship tier"
+          "role_hint": "build_audition_rosters() — checks up to 140 residents and stores up to ten candidates per group. At 0x02157C3E one group requires the current player’s friendship to be at least 60."
         },
         {
           "index": 33,
@@ -345,20 +339,16 @@
           "role_hint": "scene_detach_from_scheduler() [vtable 1] — re-inits list node, notifies arm9"
         }
       ],
-      "translation_surface_summary": "Zero translatable strings inside overlay. All 5 UTF-16 hits are Thumb instruction false positives. Visible text from RESO type 99 string registry + data/2d/audition.lzs OFS records (untranslated in v2.4.2).",
+      "translation_surface_summary": "The audition banner and the result stamp are graphics in 2d/audition.lzs. English v2.7 translated that artwork. The short-roster code fix ships in v2.81.",
       "open_questions": [
-        "Auto-analysis identified 35 functions covering 8262 of 9728 overlay bytes.",
-        "Function names are auto-generated `FUN_<addr>`. Manual renaming based on call-graph + string-ref analysis is a follow-up.",
-        "BSS size is 0 bytes; Ghidra-imported overlay does not include BSS so any references into the BSS range appear as unresolved."
+        "Friendship below 60 excludes a resident from one candidate group. The full meanings of the other eligibility tests remain unverified."
       ],
-      "conflicts": [
-        "Partial overlap: prior-pass had `['audition']`; Ghidra adds `['2d/audition.lzs']`."
-      ],
-      "purpose_summary": "Audition minigame — spell-naming/dictation game where the player selects correct kana sequences for spells NPCs know. Touch-screen candidate grid with scroll, cursor, OK/Cancel. Loads data/2d/audition.lzs. All visible text from RESO type 99 string registry — zero in-overlay translation surface.",
+      "conflicts": [],
+      "purpose_summary": "Fashion-show model audition. The host picks one model from each of two candidate groups. The scene loads 2d/audition.lzs, displays model previews and accepts or cancels each choice.",
       "unpatched_container_count_from_md": 1,
       "decode_status": "full",
       "decode_function_count": 37,
-      "decode_note": "37/37 functions decoded (35 Ghidra + 2 vtable-only). All 5 UTF-16 hits were Thumb instruction false positives."
+      "decode_note": "The function map covers 35 Ghidra entries and two additional vtable entries. Native audition tests confirmed both groups accept rosters of 0–10. The five apparent UTF-16 strings in the original scan are Thumb instructions."
     },
     {
       "id": 1,

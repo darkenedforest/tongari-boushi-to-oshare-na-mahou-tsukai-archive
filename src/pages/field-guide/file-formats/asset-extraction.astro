@@ -1,0 +1,68 @@
+---
+import FieldGuideLayout from '../../../components/FieldGuideLayout.astro';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+const art = JSON.parse(readFileSync(resolve('public/data/original-2d.json'), 'utf8')) as {
+  record_count: number;
+  preview_count: number;
+  animation_banks_previewed: number;
+  formats: { NANR: number };
+};
+const count = (n: number) => n.toLocaleString('en-US');
+
+const base = import.meta.env.BASE_URL;
+---
+
+<FieldGuideLayout
+  title="Extracting game artwork"
+  description="Find a DS resource by its cartridge path and member number, then choose a native file or a rendered preview."
+  crumbs={[
+    { label: 'Field Guide', href: `${base}/field-guide/` },
+    { label: 'File Formats', href: `${base}/field-guide/file-formats/` },
+    { label: 'Extracting game artwork' },
+  ]}
+>
+  <h2>Finding the original bytes</h2>
+  <p>The clean Japanese Rev 1 cartridge has 2,469 named files. Use the cartridge file table to locate a file by path. Check its header, expand any LZ11 wrapper, then follow its RESO or RESC directory. Members can contain another compressed archive. Record each member number in order so the original occurrence can be located again.</p>
+  <p>For example, <code>goodslist.lzs</code> expands to RESC, while <code>2d/goodslist.lzs</code> expands to RESO. Both filenames are genuine. Keeping their full paths prevents a download or conversion from silently substituting the other resource. <a href={`${base}/field-guide/file-formats/szl/`}>Worked wrapper examples</a></p>
+
+  <h2>2D graphics</h2>
+  <p>The main-game scan found 10,826 native 2D resources in 274 of the 2,469 named cartridge files. The Nintendo wireless-setup utility has its own filesystem, counted separately below. These are source occurrences. One interface picture can use several of them, and several pictures can share a palette.</p>
+  <table>
+    <thead><tr><th>Native resource</th><th>Occurrences</th><th>What it supplies</th></tr></thead>
+    <tbody>
+      <tr><td>NCGR / NCBR</td><td>4,740</td><td>Pixel indices in a graphics bank.</td></tr>
+      <tr><td>NCLR</td><td>2,819</td><td>Colours used by the pixel indices.</td></tr>
+      <tr><td>NCER</td><td>1,795</td><td>The sprite pieces and positions that make up each cell.</td></tr>
+      <tr><td>NSCR</td><td>1,148</td><td>A screen layout assigning tiles, flips and palette banks.</td></tr>
+      <tr><td>NANR</td><td>323</td><td>Sprite animation sequences.</td></tr>
+      <tr><td>NFTR</td><td>1</td><td>The game font.</td></tr>
+    </tbody>
+  </table>
+  <p>A raw tile sheet shows how image data is packed. A composed preview needs the right palette and a screen map or cell layout. A palette chosen by colour count alone can produce a plausible picture in the wrong colours. The ROM banner icon sits outside the named-file table and is counted separately. <a href={`${base}/assets/`}>Asset browser</a></p>
+
+  <h2>Preview coverage</h2>
+  <p>All 4,737 graphics banks that contain visible art now have colour bindings. The last five were two selection-window banks and three inventory-slot banks. Three further banks are entirely transparent in the original game. Two of those have a known palette binding. The third is an empty shop-remodelling bank.</p>
+  <p>The browser indexes the original component bytes for all 10,826 resources, as well as the separate DS banner icon and palette. A downloadable native member preserves the data needed for further decoding even when the displayed preview is provisional.</p>
+
+  <p>The browser lists {count(art.record_count)} catalog entries and has image or animation previews for {count(art.preview_count)} of them. Each of the {count(art.formats.NANR)} animation banks includes its native resource and a readable frame timeline. For {count(art.animation_banks_previewed)} banks, the cells and graphics are also bound to a rendered animation preview.</p>
+
+  <h2>Nintendo Wi-Fi setup graphics</h2>
+  <p>The outer file <code>dwc/utility.bin</code> contains a second Nintendo file-name and allocation table. It has 394 files, of which 391 use LZ10 compression. A separate inventory identified 384 image, font and palette resources for wireless setup. Those resources are additional to the main game’s 10,826 components.</p>
+
+  <h2>Models, textures and animation</h2>
+  <p>The scan found 25,646 BMD0 containers with 32,428 named model entries. Of those containers, 464 hold multiple models. A converted GLB is a viewing copy and can serve several occurrences of the same model. The 14,593 standalone BTX0 banks hold 55,928 named texture entries. An embedded texture dictionary in a BMD0 can refer to pixels supplied elsewhere.</p>
+  <p>The model catalog verifies 59,182 native source locations. These include 54,171 Nitro model, texture and animation resources plus 5,011 accompanying data resources. The texture dictionaries contain 275,570 named entries across the standalone banks and the models themselves. An entry that refers to pixels at runtime need not supply a separate image.</p>
+  <p>On Japanese Rev 1, member 0 of <code>model/item/manequin.ofs</code> is a 10,080-byte BMD0 with both <code>MDL0</code> and <code>TEX0</code> sections. Member 0 of <code>model/item/Tuccmat.ofs</code> is a 708-byte BTX0 containing <code>TEX0</code> alone. Room furniture uses the same stored item index in <code>model/item/room.ofs</code> and <code>model/item/Troom.ofs</code>. This model–texture pairing is verified for all 908 item IDs from 3030 through 3937.</p>
+  <table>
+    <thead><tr><th>Animation file</th><th>Occurrences</th><th>What changes</th></tr></thead>
+    <tbody>
+      <tr><td>BCA0</td><td>11,154</td><td>Skeleton joints.</td></tr>
+      <tr><td>BMA0</td><td>1,249</td><td>Material colours.</td></tr>
+      <tr><td>BTP0</td><td>941</td><td>Texture or palette selection.</td></tr>
+      <tr><td>BTA0</td><td>341</td><td>Texture coordinates.</td></tr>
+      <tr><td>BVA0</td><td>247</td><td>Visibility.</td></tr>
+    </tbody>
+  </table>
+  <p>The 13,932 animation containers hold 13,933 named entries, including 11,155 skeletal animations. The catalog matches 2,339 player references to existing playable clips. Another 4,883 skeletal-motion records have a paired model. A further 771 show a static bind pose. The viewer also represents 247 visibility timelines. Texture-pattern, texture-coordinate and material-colour animations are available as native downloads. <a href={`${base}/3d-models/`}>3D model viewer</a></p>
+</FieldGuideLayout>

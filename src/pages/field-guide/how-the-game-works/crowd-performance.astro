@@ -1,0 +1,37 @@
+---
+import FieldGuideLayout from '../../../components/FieldGuideLayout.astro';
+const base = import.meta.env.BASE_URL;
+---
+
+<FieldGuideLayout
+  title="Crowds, shops and cooking"
+  description="What slows each DS scene down and what English v2.81 changes."
+  crumbs={[
+    { label: 'Field Guide', href: `${base}/field-guide/` },
+    { label: 'How the Game Works', href: `${base}/field-guide/how-the-game-works/` },
+    { label: 'Crowds, shops and cooking' },
+  ]}
+>
+  <p>In a crowd the DS has to move the characters, decide what they do and draw both screens. The expensive part changes with the scene. These timings come from matched DeSmuME tests. Physical DS and DSi timing can differ.</p>
+  <table>
+    <thead><tr><th>Scene</th><th>What the engine does</th><th>Measured change</th></tr></thead>
+    <tbody>
+      <tr><td>Singing with an audience</td><td>On the update that advances the audience, the game can retain the previous 3D picture while it continues drawing the rhythm interface and reading the stylus.</td><td>About 40 input checks per second rose to 56–60 across the English and Japanese tests.</td></tr>
+      <tr><td>After a song</td><td>v2.81 spreads some visible residents’ updates across two consecutive ticks. A queued update belongs to a specific resident and model in the same room.</td><td>One post-song walk with three nearby residents took 24.1 seconds, down from 26.2. Routes with fewer missed frames gained less.</td></tr>
+      <tr><td>Opening the shop door</td><td>The room loader can prepare several completed merchandise records before it yields. It still waits for each outstanding cartridge read.</td><td>The longest pause in the English doorway test fell from 10.6 to 8.8 seconds. The game requested the same 112 resources in the same order.</td></tr>
+      <tr><td>Customer pricing</td><td>While residents are being scored, the game can look up an item directly among 3,324 numbered records and reuse the current resident’s preference record during that calculation.</td><td>A three-shopper negotiation took 10.2 seconds, down from 12.2. The 111 computed resident records and prices matched.</td></tr>
+      <tr><td>Taking a cake out of the oven</td><td>Once the player takes the cake out, v2.81 draws its finishing animation on the lighter character-update tick.</td><td>The same animation took 5.2 seconds, down from 7.7. Oven heat, bake time and the resulting grade matched. Active stirring measured about 20 fresh pictures per second in the reference recipe.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>What a second emulator measured</h2>
+  <p>In melonDS, a song with two nearby NPCs took 454 display refreshes for 450 game updates in v2.8 and 450 refreshes in v2.81, a difference of about 0.07 seconds. After the song, three NPCs stayed nearby. The same walk took 450 refreshes in both builds and ended at the same position. The DeSmuME figures above apply to its measured routes.</p>
+
+  <h2>The audition black screen</h2>
+  <p>Japanese Rev 1 builds a list of up to ten eligible models. Its audition code tries to fill four previews. With fewer than four candidates, the fourth iteration can jump back to an earlier candidate and repeat indefinitely. One group requires at least 60 friendship points with the current player. The count check in v2.81 lets an empty audition open and be cancelled. With one, two or three models in each group, the player can select both models and proceed to the next stage.</p>
+  <p>The runway has its own scene controller. In a separate Japanese player-runway test the game submitted 3,000 draws in 3,000 screen refreshes. An individual crash report needs its stage and save state to identify the cause. <a href={`${base}/field-guide/how-the-game-works/overlays/0/`}>Audition overlay and candidate filters</a></p>
+
+  <h2>Walking and running</h2>
+  <p>Player-controlled walking covers about 10% more ground per update in v2.81. Running covers about 15% more. In the same crowded plaza, walking six map units took 2.25 seconds instead of 2.50. Running took 1.65 seconds instead of 1.80. The diagonal movement test used the same number of display refreshes at both speeds.</p>
+  <p><a href={`${base}/changelog/v2.81/`}>v2.81 release notes</a></p>
+</FieldGuideLayout>

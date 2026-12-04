@@ -27,7 +27,7 @@ const base = import.meta.env.BASE_URL;
 
   <h2>The wrapping order</h2>
   <p>
-    Most asset files are wrapped like this:
+    A compressed interface archive can have these layers.
   </p>
   <pre><code>{`.lzs file
   └─ LZS wrapper (16 byte header)
@@ -39,13 +39,20 @@ const base = import.meta.env.BASE_URL;
               └─ background tilemap (NSCR)`}</code></pre>
 
   <p>
-    A <code>.ofs</code> file skips the LZS wrapper and the compression —
-    it's just a RESO container directly. A <code>.bin</code> file may be
+    A <code>.ofs</code> file can start directly with a RESO container. Individual members of that container can still be compressed. A <code>.bin</code> file may be
     raw binary (no wrapper), or BLZ-compressed code (the main ARM9
     binary), or one of several smaller bespoke formats.
   </p>
 
   <div class="fg-cards">
+    <a href={`${base}/field-guide/file-formats/save-data/`} class="fg-card">
+      <h3>DS save data</h3>
+      <p>How the game selects its backup records, stores multiple players and keeps town residents and furnishings.</p>
+    </a>
+    <a href={`${base}/field-guide/file-formats/asset-extraction/`} class="fg-card">
+      <h3>Extracting game artwork</h3>
+      <p>How to locate the source for a sprite, screen, model or animation and interpret what a preview shows.</p>
+    </a>
     <a href={`${base}/field-guide/file-formats/rom-structure/`} class="fg-card">
       <h3>ROM file structure</h3>
       <p>Where everything lives in the NDS ROM — the six root files, 180 overlays, and 30+ data subdirectories covering dialog, models, scripts, items, maps, and more.</p>
@@ -60,11 +67,11 @@ const base = import.meta.env.BASE_URL;
     </a>
     <a href={`${base}/field-guide/file-formats/szl/`} class="fg-card">
       <h3>SZL containers</h3>
-      <p>Konami's compressed sprite wrapper — a 16-byte header plus LZ11, yielding standard Nitro graphics inside. Found in 161 entries across clothing, NPC, stamp, UCC, and trophy containers.</p>
+      <p>A 16-byte wrapper around LZ11-compressed data. Retail examples contain graphics archives, NPC records and event scripts.</p>
     </a>
     <a href={`${base}/field-guide/file-formats/blz-arm9/`} class="fg-card">
-      <h3>BLZ &amp; the plaintext-ARM9 trick</h3>
-      <p>The backward-LZ compression Nintendo uses for executable ARM9 code, plus the CompressedStaticEnd patch that lets the toolchain edit ARM9 strings as plaintext.</p>
+      <h3>ARM9 compression</h3>
+      <p>How to locate the program, expand it and check its boot information on a retail or patched cartridge.</p>
     </a>
     <a href={`${base}/field-guide/file-formats/nitro-graphics/`} class="fg-card">
       <h3>Nintendo Nitro graphics formats</h3>
@@ -72,7 +79,7 @@ const base = import.meta.env.BASE_URL;
     </a>
     <a href={`${base}/field-guide/file-formats/konami-extensions/`} class="fg-card">
       <h3>Konami's custom extensions</h3>
-      <p>Tags that aren't standard Nintendo. <code>tad</code> holds widget tables; <code>nib</code>, <code>rnan</code>, <code>sfo</code> wrap other kinds of binary data inside RESO containers.</p>
+      <p>Konami widget tables, raw binary members and nested archives in RESO containers.</p>
     </a>
     <a href={`${base}/field-guide/file-formats/resc/`} class="fg-card">
       <h3>RESC v3.11 containers</h3>
@@ -84,7 +91,7 @@ const base = import.meta.env.BASE_URL;
     </a>
     <a href={`${base}/field-guide/file-formats/ui-containers-text-audit/`} class="fg-card">
       <h3>UI containers (text audit)</h3>
-      <p>The 16 player-facing UI container files (bulletin board, mail, locker, music select, etc.) plus the <code>inputstr/</code> directory — confirmed to carry zero translatable text. They are TAD/RESC graphics archives; their text comes from <code>msg*.ofs</code> message files instead.</p>
+      <p>Which interface files contain encoded Japanese strings, and where labels were drawn directly into the artwork.</p>
     </a>
   </div>
 

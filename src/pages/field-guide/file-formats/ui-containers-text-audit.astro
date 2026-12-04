@@ -5,42 +5,24 @@ const base = import.meta.env.BASE_URL;
 
 <FieldGuideLayout
   title="UI container .lzs files — text audit"
-  description="Step-305 confirmed the 16 player-facing UI container files plus the inputstr/ directory carry zero translatable text. They are TAD/RESC graphics archives (sprites, palettes, cells) and internal kana-keyboard data. The text these UIs display comes from the message-system msg*.ofs files, not from the containers themselves."
+  description="A string scan and a visual inspection answer different questions about Japanese lettering in DS interface files."
   crumbs={[
     { label: 'Field Guide', href: `${base}/field-guide/` },
     { label: 'File Formats', href: `${base}/field-guide/file-formats/` },
     { label: 'UI containers (text audit)' },
   ]}
 >
-  <p>
-    Sixteen <code>.lzs</code> files under <code>data/</code> sit behind the
-    most text-heavy UI surfaces in the game: the bulletin board, mail editor,
-    item-name entry, locker, mail-order list, sale ranking, music-select
-    screen, shop info / profile / "make profile", default-costume picker,
-    catch-display, and the lower-screen letter and BBS chrome. The
-    <code>inputstr/</code> directory adds five more files behind the
-    on-screen Japanese kana keyboard. The step-305 audit (2026-05-20) put
-    every one of them through a strict UTF-16-LE kana-required scan to
-    settle whether any of them carry translatable text the toolchain had
-    missed.
-  </p>
+  <p>The string audit searched 21 interface and keyboard files for runs of Japanese text encoded in UTF-16LE. Nineteen files contained no matching strings. The other two held keyboard characters and input-filter words.</p>
 
-  <h2>Headline result</h2>
-  <p>
-    <strong>19 of the 21 audited files are pure binary game-data
-    containers</strong> (TAD/RESC graphics, palette, screen, and cell
-    archives) with zero player-visible Japanese text. The two text-bearing
-    files are inside <code>inputstr/</code> and are part of the on-screen
-    keyboard / profanity-filter machinery — translating them would break
-    Japanese name input, not enable English UI. <strong>No new translation
-    work is opened by this audit.</strong>
-  </p>
+  <h2>Lettering drawn as pixels</h2>
+  <p>A label drawn on a tile sheet contains coloured pixels. A search for its Japanese characters cannot find it. The English artwork release changed <code>entryitmname.lzs</code>, <code>goodslist.lzs</code> and <code>inputstr/inp_objchara.lzs</code> among these audited paths. Dialogue and prompts stored as character strings can be inspected separately in the <a href={`${base}/field-guide/message-system/`}>message system</a>.</p>
+  <p>The table records the original string-scan results. A dash means that the scan found no qualifying UTF-16LE text.</p>
 
   <h2>Per-file findings</h2>
   <table>
-    <thead><tr><th>Path</th><th>Raw → decomp</th><th>Magic</th><th>Text?</th><th>Format</th></tr></thead>
+    <thead><tr><th>Path</th><th>Raw → decomp</th><th>Magic</th><th>String scan</th><th>Format</th></tr></thead>
     <tbody>
-      <tr><td><code>data/inputbbs.lzs</code></td><td>2,048 → 4,688</td><td><code>RESO</code></td><td>—</td><td>TAD graphics (NCGR + NCLR + NCSR + NCER + palette)</td></tr>
+      <tr><td><code>data/inputbbs.lzs</code></td><td>2,048 → 4,688</td><td><code>RESO</code></td><td>—</td><td>Tiles, palettes, screen maps and sprite cells</td></tr>
       <tr><td><code>data/inputmail.lzs</code></td><td>3,584 → 6,912</td><td><code>RESO</code></td><td>—</td><td>TAD graphics</td></tr>
       <tr><td><code>data/entryitmname.lzs</code></td><td>6,144 → 32,384</td><td><code>RESO</code></td><td>—</td><td>TAD graphics</td></tr>
       <tr><td><code>data/goodslist.lzs</code></td><td>7,168 → 31,376</td><td><code>RESC</code></td><td>—</td><td>RESC v3.11 graphics</td></tr>
@@ -52,7 +34,7 @@ const base = import.meta.env.BASE_URL;
       <tr><td><code>data/shopprofile.lzs</code></td><td>9,216 → 43,488</td><td><code>RESO</code></td><td>—</td><td>TAD graphics</td></tr>
       <tr><td><code>data/makeprofile.lzs</code></td><td>8,704 → 28,144</td><td><code>RESO</code></td><td>—</td><td>TAD graphics</td></tr>
       <tr><td><code>data/defcos.lzs</code></td><td>1,536 → 6,576</td><td><code>RESO</code></td><td>—</td><td>TAD graphics</td></tr>
-      <tr><td><code>data/global.lzs</code></td><td>68,096 → 166,176</td><td><code>RESO</code></td><td>—</td><td>TAD graphics</td></tr>
+      <tr><td><code>data/global.lzs</code></td><td>68,096 → 166,176</td><td><code>RESO</code></td><td>—</td><td>Shared resources including the item-record database in member 7</td></tr>
       <tr><td><code>data/letter.lzs</code></td><td>3,584 → 7,936</td><td><code>RESO</code></td><td>—</td><td>TAD graphics</td></tr>
       <tr><td><code>data/catchdisp.lzs</code></td><td>4,096 → 20,208</td><td><code>RESO</code></td><td>—</td><td>TAD graphics</td></tr>
       <tr><td><code>data/bbs.lzs</code></td><td>9,728 → 34,832</td><td><code>RESO</code></td><td>—</td><td>TAD graphics</td></tr>
@@ -66,20 +48,7 @@ const base = import.meta.env.BASE_URL;
 
   <h2>What the RESO / RESC payloads actually contain</h2>
   <p>
-    The <code>RESO</code> / <code>RESC</code> header is followed by an entry
-    table laid out at a 0x10-byte stride: a 4-character lowercase ASCII
-    fourCC tag (<code>rgcn</code>, <code>rlcn</code>, <code>rcsn</code>,
-    <code>recn</code>, <code>rcan</code>, etc.), a 4-byte size, and a
-    4-byte offset, with the trailing 4 bytes zeroed. Each entry points at
-    a standard Nitro graphics block — <code>RGCN</code>/<code>NCGR</code>
-    (character graphics), <code>RLCN</code>/<code>NCLR</code> (palette),
-    <code>RCSN</code>/<code>NCSR</code> (screen / tile map),
-    <code>RECN</code>/<code>NCER</code> (cell / OAM), and so on. None of
-    these blocks carry human-readable text; they encode tile pixels, 5-bit
-    color entries, tile indices, and OAM attribute words. The JP text
-    those screens display comes from the <code>entries</code> rows of the
-    relevant <code>msg*.ofs</code> files, not from the <code>.lzs</code>
-    containers themselves.
+    <a href={`${base}/field-guide/file-formats/reso/`}>RESO</a> and <a href={`${base}/field-guide/file-formats/resc/`}>RESC</a> use different directories. The indexed members can include tile graphics, palettes, screen maps and sprite cells. To inspect lettering, reconstruct the screen or cell with its associated tiles and palette. <a href={`${base}/field-guide/file-formats/asset-extraction/`}>Asset extraction and previews</a>
   </p>
 
   <h2>The two text-bearing files (do not translate)</h2>

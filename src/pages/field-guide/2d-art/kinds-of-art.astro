@@ -5,7 +5,7 @@ const base = import.meta.env.BASE_URL;
 
 <FieldGuideLayout
   title="Art taxonomy"
-  description="The 10,261 image assets in the game by render strategy, file home, and palette source."
+  description="The historical image catalog grouped 10,261 records by rendering method, source file and palette."
   crumbs={[
     { label: 'Field Guide', href: `${base}/field-guide/` },
     { label: '2D Art', href: `${base}/field-guide/2d-art/` },
@@ -19,6 +19,8 @@ const base = import.meta.env.BASE_URL;
     <a href={`${base}/field-guide/2d-art/composition-recipes/`}>composition pipeline</a>;
     palette source refers to the <a href={`${base}/field-guide/2d-art/palettes/`}>palette resolution tier</a>.
   </p>
+
+  <p>These counts come from the earlier catalog. For the full retail scan, including the number of native components and the difference between source files and previews, see <a href={`${base}/field-guide/file-formats/asset-extraction/`}>Extracting game artwork</a>.</p>
 
   <h2>By class</h2>
   <table>
@@ -40,10 +42,10 @@ const base = import.meta.env.BASE_URL;
         <td>Sibling (Tier 1) or container-shared (Tier 2)</td>
       </tr>
       <tr>
-        <td>Item icons</td>
+        <td><a href={`${base}/field-guide/2d-art/palettes/#bag-icons`}>Bag item icons</a></td>
         <td>656</td>
         <td><code>item/itemicon.ofs</code></td>
-        <td>B (NCER) — 32×32 each</td>
+        <td>8bpp tiles, 32×32 each</td>
         <td>External: <code>global.lzs</code> entry 5 (Tier 3)</td>
       </tr>
       <tr>

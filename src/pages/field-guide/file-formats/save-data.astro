@@ -1,0 +1,75 @@
+---
+import FieldGuideLayout from '../../../components/FieldGuideLayout.astro';
+const base = import.meta.env.BASE_URL;
+---
+
+<FieldGuideLayout
+  title="Nintendo DS save data"
+  description="How the game selects a town and player from a save, and where it stores their inventory, residents and rooms."
+  crumbs={[
+    { label: 'Field Guide', href: `${base}/field-guide/` },
+    { label: 'File Formats', href: `${base}/field-guide/file-formats/` },
+    { label: 'Nintendo DS save data' },
+  ]}
+>
+  <p>The raw save is 524,288 bytes. A DeSmuME <code>.dsv</code> made from the same backup can include a 122-byte emulator footer. The file offsets below start at byte zero of the raw DS save. <a href={`${base}/save-files/`}>Open the save-file editor</a></p>
+
+  <h2>Which copy does the game load?</h2>
+  <p>The game keeps two copies of the header, two of the world and two of each player. Bytes <code>0x10</code> and <code>0x11</code> contain duplicate selectors. Bit 0 selects the header, bit 1 selects the world and bits 2–5 select the four players individually. Bits 6–7 identify the last saved player. A world and a player can legitimately come from different banks.</p>
+  <table>
+    <thead><tr><th>Record</th><th>Bank A file offset</th><th>Bank B file offset</th><th>Length checked by the game</th></tr></thead>
+    <tbody>
+      <tr><td>Header</td><td><code>0x100</code></td><td><code>0x40000</code></td><td><code>0x14</code></td></tr>
+      <tr><td>World</td><td><code>0x114</code></td><td><code>0x40014</code></td><td><code>0x1CDDC</code></td></tr>
+      <tr><td>First player</td><td><code>0x1CEF0</code></td><td><code>0x5CDF0</code></td><td><code>0x22F8</code></td></tr>
+    </tbody>
+  </table>
+  <p>Add <code>player index × 0x22F8</code> to the first-player offset in the selected bank. Indices run from 0 through 3. Each record has its own 16-bit one’s-complement checksum. To check it, zero the checksum field and calculate the sum over that record’s full length.</p>
+
+  <p>In a v2.81 cold boot, selector <code>0x04</code> loaded the header and world from A and player 1 from B. With selector <code>0x00</code> and an invalid world checksum, the retail loader recovered the header, world and current player from B. A no-edit export preserved the original bytes, including the DeSmuME footer.</p>
+
+  <h2 id="items">Player belongings</h2>
+  <p>These offsets start at the selected player record. Bag, chest, stockroom and Dustbox slots are six bytes each. The first five bytes identify the item instance and its attributes. The sixth stores the quantity. Ten crafted-item records use bits in token byte 4 to select an icon variant. <a href={`${base}/field-guide/2d-art/palettes/#bag-icons`}>How bag icons are drawn</a>.</p>
+  <table>
+    <thead><tr><th>Player offset</th><th>Field</th></tr></thead>
+    <tbody>
+      <tr><td><code>+0x1E0</code> / <code>+0x1E4</code></td><td>Wallet and bank balances in Ritch, each stored as a 32-bit little-endian number.</td></tr>
+      <tr><td><code>+0xBC6</code></td><td>Bag, 15 slots.</td></tr>
+      <tr><td><code>+0xC20</code></td><td>Personal chest, 30 six-byte slots. Each player has a separate chest.</td></tr>
+      <tr><td><code>+0xCD4</code></td><td>Stockroom, 60 raw-item slots.</td></tr>
+      <tr><td><code>+0xE3C</code></td><td>Stockroom, 60 material slots.</td></tr>
+      <tr><td><code>+0xFA4</code></td><td>Stockroom, 60 goods slots.</td></tr>
+    </tbody>
+  </table>
+  <p>When merging a stack, the game compares all five item bytes. Stackable items can reach nine per slot. In a withdrawal test, a Mince Cutlet moved from Goods to the bag with its icon variant intact, and the remaining goods shifted up one slot.</p>
+
+  <p>Acquiring a new bag item can also set a bit in the player’s collection catalogue at <code>+0xA8</code>. The retail mapping covers 2,344 bits across 20 item categories. An item’s stockroom tab comes from its metadata in <code>global.lzs</code> member 7. A tab value of 3 means the item has no stockroom tab. The shared Dustbox holds 30 slots at world-bank offset <code>+0x10652</code>. Chest and Dustbox transfers also check the item’s transfer flag in metadata byte 8 (mask <code>0x20</code>).</p>
+
+  <h2 id="license">Wizard licence</h2>
+  <p>The player record stores wizard level at <code>+0x1FDA</code> and a title index at <code>+0x1FDB</code>. The retail licence renderer displays one star per remaining level after each group of ten. At level 50 it displays ten stars and the fifth badge tier. The ten cell layouts in <code>makeprofile.lzs</code> contain one through ten stars. The title reads one of 20 English strings in <code>msg99119</code>, entries 30–49. For example, the retail event in <code>ev0804</code>, member 17, sets title index 18, “Forgetful Wizard.”</p>
+
+  <p>The licence can also display one of six equipped title items, with stored IDs 5750–5755. A wand’s stored number encodes both its grade and one of twelve types as <code>0xEB97 − 12 × grade − type</code>. Changing the type can preserve the current grade and the rest of the token.</p>
+
+  <h2 id="meister">Meister level and awards</h2>
+  <p>The Shop Info card reads one Meister level per player at world-bank offset <code>+0x1CC3A + player index</code>. The native calculation caps the level at 50, awards a rank tier for each ten levels and shows the remainder as stars. A level-28 player has tier 2 and eight stars.</p>
+  <p>The ceremony records the player’s acknowledged award separately at player offset <code>+0x21FD</code>. Its event also grants items and flags. Changing the level alone affects the displayed progress. Completing the ceremony supplies the award.</p>
+
+  <h2 id="designer">Style Leader rank</h2>
+  <p>The Princess’s ceremony in <code>ev2220</code>, member 10, uses ranks one through five. When it awards a rank, the game updates the player’s town-level rank and stamps the same rank into all twelve saved outfit records. Each outfit’s rank byte is at player offset <code>+0x117B + outfit index × 0x1F</code>. A save edit that reproduces the ceremony must account for both the world and player checksums.</p>
+
+  <h2 id="residents">Town residents</h2>
+  <p>The offsets in this section and the room section start at the header address of the bank selected for the <em>world</em> (<code>0x100</code> or <code>0x40000</code>). The town roster starts at <code>+0x10708</code> and has 13 records of <code>0x104</code> bytes. Each record identifies a resident at <code>+0xF2</code>. Values 1000–1139 refer to resident IDs and <code>0xFFFF</code> marks an empty slot.</p>
+  <p>Inside a roster record, <code>+0xBC…+0xBF</code> stores one friendship value (0–255) per player. The 16-bit field at <code>+0xFA</code> holds the room ID. Eleven permanent houses use maps 26–36. The first twelve roster records cover ordinary and special placements. The thirteenth can hold a previous or departing resident. The separate table at bank offset <code>+0x1257C</code> contains 140 records of <code>0x70</code> bytes. Its <code>+7</code> byte stores a global NPC affinity from 0 to 100, used in shop and daily routines. The fashion-show audition reads the current player’s separate friendship byte and requires a value of at least 60 for one candidate group. The cartridge also has <a href={`${base}/field-guide/how-the-game-works/npc-data/`}>NPC definitions</a> for names and appearances. The ranking menu loads a separate <a href={`${base}/field-guide/2d-art/stamps/#resident-emblems`}>resident emblem</a>.</p>
+
+  <p>To replace a resident, the editor uses an occupied permanent house, checks all 13 roster slots for a duplicate and updates the live social links. The house, furnishings, outfit and existing slot friendships stay with the slot. In a v2.81 cold boot, replacing Wyatt with Ben in house 29 preserved the edited friendship value of 183 in the active field roster.</p>
+
+  <h2 id="mail">Board posts and letter queues</h2>
+  <p>The world bank holds 14 bulletin-board records at bank offset <code>+0x162BC</code>. Two letter queues follow at <code>+0x16BEC</code>, with 10 records in the first and 12 in the second. All use a <code>0xA8</code>-byte record. The text occupies the first <code>0x88</code> bytes, followed by the author name, message and character IDs, and date fields.</p>
+  <p>Japanese board text has room for 67 UTF-16 characters and a terminator. English releases from v2.6.3 can store up to 132 UTF-8 bytes in the same field for translated posts. A multibyte character uses more than one byte of that allowance.</p>
+
+  <h2 id="rooms">Furnishings</h2>
+  <p>Object lists start at bank offset <code>+0x9AB0</code>. A list occupies <code>0x124</code> bytes. Its first 288 bytes hold 32 nine-byte placements. Each placement contains a five-byte item token, X at <code>+5</code>, Y at <code>+6</code>, a quarter-turn direction from 0 to 3 at <code>+7</code> and an additional metadata byte at <code>+8</code>. The final four bytes lie outside the placements.</p>
+  <p>Room types 22–25 use lists 5–8 for players 1–4 respectively. The game sets a player’s room variable to 22 plus the zero-based player index. The original room-door events use that variable to choose the destination. The item rules in <code>global.lzs</code>, member 7, supply each footprint. A footprint code of 0 occupies one square. A code of 2 occupies the anchor and one neighbouring square at +X, −Y, −X or +Y for directions 0 through 3 respectively. A code of 3 occupies a fixed 2×2 square extending from the anchor toward +X and −Y.</p>
+  <p>A single-tile item can sit on a supporting item whose metadata byte 10 has low bits 1 or 2. Bit 0 of the placed item’s third token byte records the layer. In an emulator test the retail room loader displayed a washer at (4, 4) facing direction 0, then at (6, 5) facing direction 1 in a separately edited save. An unoccupied personal room can already contain template furniture. Resident houses use their own lists. A test in house 26 loaded a washer at (4, 5) in direction 0 and displayed both edited finishes. Moving in a new resident can reinitialise that house’s furnishings.</p>
+  <p>The two 16-bit values at the end of each personal-room list select its installed finishes. At list offset <code>+0x120</code>, add the saved index (0–86) to 4410 for the wallpaper item ID. At <code>+0x122</code>, add the index (0–87) to 4590 for the floor item ID. The surface textures use <code>model/item/Thome.ofs</code>, member <code>stored item ID − 4410</code>. Pixel comparisons covered all 87 wallpaper and 88 flooring textures. In separate cold boots, changing only the wallpaper left the floor unchanged, and changing only the floor left the wallpaper unchanged.</p>
+</FieldGuideLayout>

@@ -47,40 +47,8 @@ const base = import.meta.env.BASE_URL;
     <li>The new overlay's entrypoint runs; it sets up state, registers event handlers, and yields back to the main loop.</li>
   </ol>
 
-  <h2>Compression — BLZ for ARM9, code-LZ for overlays</h2>
-  <p>
-    The main ARM9 binary at ROM offset <code>0x4000</code> ships
-    BLZ-compressed (Nintendo's backward-running LZ variant used for
-    executable code). Most overlay files at <code>overlay/overlay_NNNN.bin</code>
-    ship with their <code>compressed_flag</code> set, meaning the engine runs
-    a code-LZ decompressor on them at load time. The
-    <a href={`${base}/field-guide/file-formats/blz-arm9/`}>BLZ &amp; the plaintext-ARM9 trick</a>
-    page covers the format details, the in-place backward decompression, the
-    NitroSDK module-params layout, and the "flip <code>CompressedStaticEnd</code>"
-    trick used to load ARM9 as plaintext.
-  </p>
-  <p>
-    The same idea applies per overlay: flipping the per-overlay
-    <code>is_compressed</code> bit in the overlay table to <code>0</code> and
-    storing the body uncompressed makes the engine load the overlay as
-    plaintext. Both shapes are interchangeable on-disk and the engine
-    handles either; a re-LZ-compressed body via
-    <code>ndspy.codeCompression</code> yields the closest on-disk match to
-    the Konami original.
-  </p>
-
-  <h2>NitroSDK validation markers — none present</h2>
-  <p>
-    Retail DS binaries from some publishers carry the NitroSDK code footer
-    markers (<code>0xDEC00621</code> "NitroCodeBE", <code>0x2106AED5</code>
-    "NitroFooter") used to validate plaintext ARM9 modules at load time.
-    Konami stripped or never emitted them on this ROM —
-    <strong>all 180 overlays scan clean for both markers</strong>, and the
-    main ARM9 plaintext doesn't carry them either. This is normal for retail
-    DS titles where overlays ship BLZ-compressed; the markers wouldn't
-    survive decompression intact anyway. The patcher does not need to
-    re-emit them.
-  </p>
+  <h2>Executable compression</h2>
+  <p>The ARM9 overlay table records each overlay’s file ID, load address, expanded size and compression flags. An extractor uses the file ID to find its stored bytes. In Rev 1 the main program has a separate NitroSDK parameter block at ARM9 offset <code>0xB88</code>. Its compressed-end address is checked when packaging a release. <a href={`${base}/field-guide/file-formats/blz-arm9/`}>ARM9 compression</a></p>
 
   <h2>Why editing overlays is delicate</h2>
   <p>
@@ -126,7 +94,7 @@ const base = import.meta.env.BASE_URL;
     <li><a href={`${base}/field-guide/how-the-game-works/overlays-system/`}>The overlay system</a> — RAM slots, controller/body pattern, persistent engines.</li>
     <li><a href={`${base}/field-guide/how-the-game-works/overlays/`}>Per-overlay catalog</a> — one descriptive page per overlay.</li>
     <li><a href={`${base}/field-guide/how-the-game-works/memory-map/`}>Memory map</a> — where overlays land in main RAM.</li>
-    <li><a href={`${base}/field-guide/file-formats/blz-arm9/`}>BLZ &amp; the plaintext-ARM9 trick</a> — the executable-code compression used on ARM9 and overlays.</li>
+    <li><a href={`${base}/field-guide/file-formats/blz-arm9/`}>ARM9 compression</a> — the executable-code compression used on ARM9 and overlays.</li>
     <li><a href={`${base}/field-guide/names-and-words/arm9-menu-pool/`}>ARM9 menu pool</a> — the 52 menu-string slots embedded in ARM9 and adjacent overlay slots.</li>
     <li><a href={`${base}/field-guide/message-system/bubble-vs-window/`}>Bubble vs window</a> — the dialogue page renderer (overlay 157), how it picks between bubble and bottom-window styles, and the 32-character bubble cap.</li>
   </ul>

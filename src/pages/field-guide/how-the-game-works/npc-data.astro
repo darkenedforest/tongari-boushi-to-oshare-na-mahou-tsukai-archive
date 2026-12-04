@@ -14,17 +14,8 @@ const base = import.meta.env.BASE_URL;
 >
   <h2>Speaker ID ranges</h2>
   <p>
-    The dialog system identifies every speaker by a numeric ID. The ID
-    determines whether the game renders a full 3D character model or
-    displays text without a portrait.
+    The dialogue system uses numeric speaker IDs. The ROM has 252 indexed NPC records in the 1000–1251 range. The town save uses a smaller range for residents. <a href={`${base}/field-guide/file-formats/save-data/#residents`}>Town residents in a save</a>
   </p>
-  <table>
-    <thead><tr><th>Range</th><th>Type</th><th>Count</th><th>Rendering</th></tr></thead>
-    <tbody>
-      <tr><td>1000--1251</td><td>Named villager NPCs</td><td>252</td><td>Full 3D scene (face mesh + texture + body)</td></tr>
-      <tr><td>2000+</td><td>System speakers</td><td>~42 in DB</td><td>No portrait (narrator, crowd, announcements)</td></tr>
-    </tbody>
-  </table>
 
   <h2>NPC data files</h2>
   <p>
@@ -43,7 +34,7 @@ const base = import.meta.env.BASE_URL;
   <h3>NpcDataOfs.ofs</h3>
   <p>
     252 SZL-packed personality records, one per named NPC (IDs 1000--1251).
-    Each record decompresses to 88--200 bytes.
+    Each of the 252 records expands to 176 bytes in Japanese Rev 1.
   </p>
   <table>
     <thead><tr><th>Offset</th><th>Type</th><th>Field</th></tr></thead>

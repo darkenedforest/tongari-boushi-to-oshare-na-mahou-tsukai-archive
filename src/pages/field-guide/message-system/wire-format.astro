@@ -15,10 +15,7 @@ const base = import.meta.env.BASE_URL;
   <p>
     A message file is a <a href={`${base}/field-guide/file-formats/reso/`}>RESO container</a>
     whose payloads are dialog streams. Each stream is a sequence of
-    little-endian 16-bit words. Bit 15 of every word distinguishes <em>control
-    tokens</em> (bit 15 clear) from <em>data words</em> (bit 15 set: opcodes,
-    arguments, and the UTF-16-LE characters of Japanese text — all of which sit
-    above <code>U+8000</code> or are encoded as data above that line).
+    little-endian 16-bit words. Text is ordinary UTF-16LE. Inside a command, the opcode and encoded arguments carry a high-bit marker. The parser uses the command delimiters to tell a command word from text.
   </p>
 
   <h2>Control tokens</h2>
@@ -36,7 +33,7 @@ const base = import.meta.env.BASE_URL;
   <h2>Grammar</h2>
   <pre><code>{`PAYLOAD     := (HEADER_CMD)? CONTENT 0x000C
 CONTENT     := (TEXT_RUN | INLINE_CMD | NUL)*
-TEXT_RUN    := utf16_word+                       (all words have bit 15 set or are kana/kanji code units)
+TEXT_RUN    := utf16_word+
 NUL         := 0x0000                             (phrase boundary; "§" in en_text)
 INLINE_CMD  := 0x0024 OPCODE_W (0x0027 ARG_W)* 0x003B (DATA_W* 0x0000)?
 HEADER_CMD  := 0x0024 0x8037 (0x0027 ARG_W){1,2} 0x003B 0x0000
@@ -45,8 +42,7 @@ ARG_W       := u16 with bit 15 set; arg    = sign_extend15(word & 0x7FFF)
 DATA_W      := raw u16 emitted after CLOSE for opcodes that carry a data tail`}</code></pre>
 
   <p>
-    <code>sign_extend15(x)</code> is <code>((int16)(x &lt;&lt; 17)) &gt;&gt; 17</code>
-    — that is, the 15-bit value treated as signed.
+    For a signed argument, take the low 15 bits and subtract <code>0x8000</code> if bit 14 is set.
   </p>
 
   <h2>Re-emission rules</h2>
@@ -67,6 +63,8 @@ if data_words is not empty:
     the opcode emits a data tail (e.g. headers, certain script calls).
     A bare CMD with no data words ends at <code>0x003B</code>.
   </p>
+
+  <p>Repeated command names can carry different data. In the Yeti’s dialogue, <code>0024 8064 003B 8003 0000</code> displays Incantation. The next command has the same opcode and a different word number. An encoder must keep the data for each occurrence in order. <a href={`${base}/field-guide/names-and-words/magic-glyphs/`}>The three Yeti guesses</a></p>
 
   <h2>Body text encoding</h2>
   <ul>

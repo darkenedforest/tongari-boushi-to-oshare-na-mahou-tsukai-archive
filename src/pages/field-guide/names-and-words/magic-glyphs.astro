@@ -64,6 +64,18 @@ const SRC_LABEL: Record<string,string> = {
     </tbody>
   </table>
 
+  <h2>The Yeti’s guesses</h2>
+  <p>In <code>message/msg33/01/msg33012.ofs</code>, the Yeti shows three symbols before asking whether the guess is right. Each occurrence of dialogue command <code>0x0064</code> carries its own word number. Reusing the last number made the English game display Flower or Many three times.</p>
+  <table>
+    <thead><tr><th>Dialogue entry</th><th>Word numbers</th><th>Sequence in the Japanese game</th></tr></thead>
+    <tbody>
+      <tr><td>61</td><td>3, 1, 114</td><td>Incantation, Greeting, Flower</td></tr>
+      <tr><td>63</td><td>3, 114, 148</td><td>Incantation, Flower, Many</td></tr>
+      <tr><td>65</td><td>2, 114, 148</td><td>Magic, Flower, Many</td></tr>
+    </tbody>
+  </table>
+  <p>English v2.71 and v2.81 restore these sequences. The event accepts the second guess. <a href={`${base}/patches/`}>DS patch downloads</a></p>
+
   <h2>Full slot table</h2>
   <p>Sorted by <code>slot_index</code>.</p>
   <table>

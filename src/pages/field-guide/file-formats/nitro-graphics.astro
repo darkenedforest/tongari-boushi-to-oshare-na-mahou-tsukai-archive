@@ -5,7 +5,7 @@ const base = import.meta.env.BASE_URL;
 
 <FieldGuideLayout
   title="Nintendo Nitro graphics formats"
-  description="NCGR / NCLR / NCER / NSCR / NANR byte layouts as the game ships them. Always wrapped in RESO — never standalone."
+  description="Byte layouts for DS tiles, palettes, sprite cells, screen maps and animation."
   crumbs={[
     { label: 'Field Guide', href: `${base}/field-guide/` },
     { label: 'File Formats', href: `${base}/field-guide/file-formats/` },
@@ -13,15 +13,11 @@ const base = import.meta.env.BASE_URL;
   ]}
 >
   <p>
-    Every Nitro resource lives inside a <a href={`${base}/field-guide/file-formats/reso/`}>RESO</a>
-    TOC entry with the corresponding reversed-ASCII <code>type_tag</code>.
-    Magic identifiers on disk are little-endian 4-byte words; the reversed
-    form spells the intuitive name (e.g. <code>RGCN</code> on disk →
-    <code>NCGR</code> read forward).
+    An archive member can contain a Nitro resource directly or inside a compressed wrapper. Identify its format from the expanded header. For example, the four bytes <code>RGCN</code> identify an NCGR graphics resource. The totals below count source occurrences in the clean Japanese Rev 1 cartridge. <a href={`${base}/field-guide/file-formats/asset-extraction/`}>Asset extraction and previews</a>
   </p>
 
   <h2>NCGR (RGCN) — tile graphics</h2>
-  <p>Type tag <code>rgcn</code>. 4,337 instances.</p>
+  <p>The retail scan contains 4,740 NCGR/NCBR graphics banks.</p>
   <table>
     <thead><tr><th>Offset</th><th>Size</th><th>Type</th><th>Field</th></tr></thead>
     <tbody>
@@ -55,7 +51,7 @@ const base = import.meta.env.BASE_URL;
   </p>
 
   <h2>NCLR (RLCN) — palette</h2>
-  <p>Type tag <code>rlcn</code>. 2,600 instances.</p>
+  <p>The retail scan contains 2,819 palette resources.</p>
   <table>
     <thead><tr><th>Offset</th><th>Size</th><th>Type</th><th>Field</th></tr></thead>
     <tbody>
@@ -81,7 +77,7 @@ const base = import.meta.env.BASE_URL;
   </p>
 
   <h2>NCER (RECN) — cells / OAM</h2>
-  <p>Type tag <code>recn</code>. 1,553 instances.</p>
+  <p>The retail scan contains 1,795 cell banks.</p>
   <table>
     <thead><tr><th>Offset</th><th>Size</th><th>Type</th><th>Field</th></tr></thead>
     <tbody>
@@ -142,7 +138,7 @@ const base = import.meta.env.BASE_URL;
   </p>
 
   <h2>NSCR (RCSN) — BG screen / tilemap</h2>
-  <p>Type tag <code>rcsn</code>. 1,128 instances.</p>
+  <p>The retail scan contains 1,148 screen maps.</p>
   <table>
     <thead><tr><th>Offset</th><th>Size</th><th>Type</th><th>Field</th></tr></thead>
     <tbody>
@@ -168,7 +164,7 @@ const base = import.meta.env.BASE_URL;
   </table>
 
   <h2>NANR (RNAN) — animation</h2>
-  <p>Type tag <code>rnan</code>. 225 instances.</p>
+  <p>The retail scan contains 323 animation resources.</p>
   <table>
     <thead><tr><th>Offset</th><th>Size</th><th>Type</th><th>Field</th></tr></thead>
     <tbody>
@@ -180,11 +176,11 @@ const base = import.meta.env.BASE_URL;
   </table>
   <p>
     Per-bank entry: frame_count, loop mode, frame data offset. Per-frame entry:
-    cell_idx, flag, dx, dy, duration. Animation playback is not yet decoded by
-    the project tooling (each cell renders as a static frame).
+    cell_idx, flag, dx, dy, duration. A static cell preview shows one pose. The animation resource determines the sequence and how long each pose stays on screen.
   </p>
 
-  <h2>Section-magic census</h2>
+  <h2>Section names in the earlier graphics survey</h2>
+  <p>These are section counts from the original survey. Optional sections can occur alongside the main data in a single resource.</p>
   <table>
     <thead><tr><th>Section magic</th><th>Resource</th><th>Occurrences</th></tr></thead>
     <tbody>

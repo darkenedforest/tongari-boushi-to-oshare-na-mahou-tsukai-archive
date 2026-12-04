@@ -99,9 +99,7 @@ const base = import.meta.env.BASE_URL;
 
   <h2><code>szl</code> — nested LZ11 sub-blob</h2>
   <p>
-    Payload is an LZ11 stream with no LZS wrapper. Decompress with
-    <code>decompress_lz11()</code> (skip the wrapper-strip step). After
-    decompression the bytes are typically another RESO container.
+    Look at the member header first. A <code>1.00</code> member holds an LZ11 stream beginning at <code>+0x10</code>. The expanded data can be another archive, an NPC record or an event script. <a href={`${base}/field-guide/file-formats/szl/`}>Examples from the retail ROM</a>
   </p>
   <p>
     Example: <code>title_pack.ofs</code> has 5 <code>szl</code> entries, each

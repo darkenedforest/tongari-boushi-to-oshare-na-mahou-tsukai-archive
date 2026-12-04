@@ -55,6 +55,19 @@ const base = import.meta.env.BASE_URL;
     for the general rule (Tier 2: container-shared palette).
   </p>
 
+  <h2 id="resident-emblems">Resident emblems in the ranking menu</h2>
+  <p>The ranking menu has its own symbol for each of the 140 residents. Ben’s is 八 and Richard’s is a crown. Overlay 59 subtracts 1000 from the speaker ID and adds 2 to select the graphic in <code>trendranking/npcicon.ofs</code>.</p>
+  <table>
+    <thead><tr><th>Archive member</th><th>Contents</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>A cell layout with one unflipped 32×32 sprite.</td></tr>
+      <tr><td>1</td><td>The shared 16-colour palette.</td></tr>
+      <tr><td>2–141</td><td>Emblems for speaker IDs 1000–1139, in order.</td></tr>
+      <tr><td>142</td><td>The vacant-slot graphic.</td></tr>
+    </tbody>
+  </table>
+  <p>These symbols identify residents even in a list that shows no character model. A portrait showing the resident’s face is a separate rendering of their 3D model and face texture. <a href={`${base}/field-guide/how-the-game-works/npc-data/`}>NPC data</a></p>
+
   <h2>Renders</h2>
   <p>
     All 140 stamps have been rendered out of the container as PNGs and

@@ -24,8 +24,8 @@ const base = import.meta.env.BASE_URL;
     <thead><tr><th>Offset</th><th>Size</th><th>Type</th><th>Field</th><th>Value</th></tr></thead>
     <tbody>
       <tr><td><code>0x00</code></td><td>4</td><td><code>char[4]</code></td><td><code>magic</code></td><td><code>"1.00"</code> = <code>31 2E 30 30</code></td></tr>
-      <tr><td><code>0x04</code></td><td>9</td><td><code>u8[9]</code></td><td><code>reserved</code></td><td>Zero-filled</td></tr>
-      <tr><td><code>0x0D</code></td><td>3</td><td><code>char[3]</code></td><td><code>tag</code></td><td><code>"sfo"</code> = <code>73 66 6F</code></td></tr>
+      <tr><td><code>0x04</code></td><td>8</td><td><code>u8[8]</code></td><td>Reserved</td><td>Zero in these examples</td></tr>
+      <tr><td><code>0x0C</code></td><td>4</td><td><code>char[4]</code></td><td>Payload tag</td><td><code>00 73 66 6F</code> for <code>2d/goodslist.lzs</code>, <code>00 73 65 72</code> for <code>goodslist.lzs</code></td></tr>
       <tr><td><code>0x10</code></td><td>—</td><td>—</td><td>LZ11 payload begins</td><td>—</td></tr>
     </tbody>
   </table>

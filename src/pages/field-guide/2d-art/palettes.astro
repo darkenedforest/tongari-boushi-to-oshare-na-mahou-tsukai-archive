@@ -122,12 +122,19 @@ B8 = (c >> 10) & 0x1F << 3`}</code></pre>
     </tbody>
   </table>
   <p>
-    Of the remaining 469 orphan NCGRs, the bulk are in:
+    In the earlier catalog many of its 469 unresolved graphics banks came from
     <code>2d/signboard.lzs</code> (80), <code>2d/designlogo.lzs</code> (74),
     <code>2d/designcloth.lzs</code> (58), <code>2d/selmaterial.lzs</code> (52),
     <code>2d/expect.ofs</code> (51), <code>2d/buyitem.lzs</code> (31, shop bg
     variants).
   </p>
+
+  <p>The main-game scan identifies colour bindings for all 4,737 nonempty graphics banks and two of the three blank banks. The earlier count of 469 describes that catalog’s state at the time. <a href={`${base}/field-guide/file-formats/asset-extraction/`}>Current native graphics coverage</a></p>
+
+  <h2 id="bag-icons">From a saved item to its bag icon</h2>
+  <p>On Japanese Rev 1, <code>global.lzs</code> member 7 holds 3,324 active item records across 39 category descriptors. ARM9 code at <code>0x0200BCDC</code> finds a 12-byte record by the item code in its first two bytes. The bag renderer at <code>0x02052C54</code> takes the low 11 bits of the 16-bit value at <code>record + 2</code> as the base sprite number.</p>
+  <p>The sprite number selects one of 656 members in <code>item/itemicon.ofs</code>. Each member supplies a 32×32 image with four 8×8 tiles per row and one byte per pixel. The standard 256-colour palette comes from <code>global.lzs</code> member 5. Pixel index zero is transparent. The 3,324 records use 613 distinct base sprites, so several items can share the same picture.</p>
+  <p>Ten crafted-item records have <code>record[5] == 0x23</code> and a low nibble of 1 at <code>record[9]</code>. For these records the saved item token also matters. Bits 1–3 of token byte 4 give the variant. Zero selects the base sprite. For a nonzero variant, the sprite number is <code>(base − 444) × 4 + 466 + variant</code>. All 3,324 base cases and 70 variant cases matched the retail routine. <a href={`${base}/field-guide/file-formats/save-data/#items`}>Saved item records</a></p>
 
   <h2>ARM9 external-palette evidence (item icons)</h2>
   <p>
