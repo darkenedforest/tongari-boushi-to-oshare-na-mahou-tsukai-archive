@@ -1,4 +1,5 @@
 import data from '../../../public/data/save_visuals.json';
+import assets from '../../../public/data/version.json';
 
 export type SaveIconKind = 'item' | 'npc' | 'character' | 'furniture' | 'surface' | 'preview' | 'star';
 export interface SaveIconRegion {
@@ -34,7 +35,7 @@ export function saveIcon(
     if (surfaces[id]) return saveIcon('surface', id);
     if (variants.has(id) && ((metadataByte4 >> 1) & 7)) return saveIcon('item', id, metadataByte4);
     const ref = furniture[id] ?? merchandise[id];
-    if (ref) return { url: base + '/images/3d/' + ref + '.png', x: 0, y: 0, size: 192, width: 192, height: 192 };
+    if (ref) return { url: base + '/images/3d/' + ref + '.png?v=' + assets.version, x: 0, y: 0, size: 192, width: 192, height: 192 };
     return saveIcon('item', id, metadataByte4);
   }
   if (kind === 'surface') {
@@ -51,7 +52,7 @@ export function saveIcon(
   if (kind === 'character' || kind === 'furniture') {
     if (id == null || !Number.isInteger(id)) return null;
     const ref = (kind === 'character' ? characters : furniture)[id];
-    return ref ? { url: base + '/images/3d/' + ref + '.png', x: 0, y: 0, size: 192, width: 192, height: 192 } : null;
+    return ref ? { url: base + '/images/3d/' + ref + '.png?v=' + assets.version, x: 0, y: 0, size: 192, width: 192, height: 192 } : null;
   }
 
   let tile: number;
