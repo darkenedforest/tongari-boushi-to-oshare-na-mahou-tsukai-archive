@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import type { NativeModelPose } from '../lib/originalAssets';
 
 // Data contract: scripts/build_3d_assets.py writes 3d-manifest.json (the grid)
 // and 3d-textures.json (texture pools + per-model material slots, loaded when
@@ -9,7 +10,7 @@ import { createPortal } from 'react-dom';
 // Manifest records use short keys to keep the index small (14k models).
 interface RawModel {
   id: string; n: string; c: string; tri?: number | null; b?: number | null; tx?: number | null;
-  kb?: number; al: number; an?: string[]; g?: number[]; anim?: string;
+  pose?: NativeModelPose; kb?: number; al: number; an?: string[]; g?: number[]; anim?: string;
 }
 
 interface ModelGroup { hat: number; hair: number; body: number }
@@ -24,6 +25,7 @@ interface ModelRecord {
   bones?: number | null;
   textures?: number | null;
   kb?: number | null;
+  pose?: NativeModelPose;
   alias_count: number;
   alias_names: string[];
   group?: ModelGroup | null;
@@ -65,7 +67,9 @@ function expandModel(r: RawModel, base: string, v: string): ModelRecord {
   return {
     id: r.id, name: r.n, category: r.c,
     gltf: `${base}/3d/${r.c}/${r.id}.glb?v=${v}`,
-    thumb: `${base}/images/3d/${r.c}/${r.id}.png?v=${v}`,
+    thumb: r.pose?.status === 'transparent_material' || r.pose?.status === 'hidden_rest_pose' ? ''
+      : `${base}/images/3d/${r.c}/${r.id}.png?v=${v}`,
+    pose: r.pose,
     triangles: r.tri, bones: r.b, textures: r.tx, kb: r.kb,
     alias_count: r.al, alias_names: r.an || [],
     group: r.g ? { hat: r.g[0], hair: r.g[1], body: r.g[2] } : null,
@@ -73,7 +77,7 @@ function expandModel(r: RawModel, base: string, v: string): ModelRecord {
   };
 }
 
-interface Props { manifestUrl: string; texturesUrl: string }
+interface Props { manifestUrl: string; texturesUrl: string; onLinkedClose?: () => void }
 
 const PAGE_SIZE = 60;
 
@@ -103,7 +107,7 @@ function fmtKb(kb?: number | null): string {
   return `${kb} KB`;
 }
 
-export default function ThreeViewer({ manifestUrl, texturesUrl }: Props) {
+export default function ThreeViewer({ manifestUrl, texturesUrl, onLinkedClose }: Props) {
   const [manifest, setManifest] = useState<Manifest | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [query, setQuery] = useState('');
@@ -122,7 +126,8 @@ export default function ThreeViewer({ manifestUrl, texturesUrl }: Props) {
   function loadTextures(): Promise<TextureData> {
     if (!texData.current) {
       texData.current = fetch(`${texturesUrl}?cb=${manifest?.version ?? Date.now()}`)
-        .then(r => { if (!r.ok) throw new Error(`Texture index fetch failed: ${r.status}`); return r.json(); });
+        .then(r => { if (!r.ok) throw new Error(`Texture index fetch failed: ${r.status}`); return r.json(); })
+        .catch(e => { texData.current = null; throw e; });
     }
     return texData.current;
   }
@@ -130,6 +135,30 @@ export default function ThreeViewer({ manifestUrl, texturesUrl }: Props) {
   const models = useMemo(
     () => (manifest ? manifest.models.map(r => expandModel(r, manifest.base, manifest.version)) : []),
     [manifest]);
+  useEffect(() => {
+    if (!models.length) return;
+    function openLinkedModel() {
+      const id = new URLSearchParams(location.search).get('model');
+      if (!id) { setSelected(null); return; }
+      const model = models.find(m => m.id === id);
+      setSelected(model ?? null);
+      if (!model) setQuery(id);
+    }
+    openLinkedModel();
+    window.addEventListener('popstate', openLinkedModel);
+    return () => window.removeEventListener('popstate', openLinkedModel);
+  }, [models]);
+
+  function selectModel(model: ModelRecord | null) {
+    const url = new URL(location.href);
+    url.searchParams.delete('set'); url.searchParams.delete('clip');
+    if (model) url.searchParams.set('model', model.id);
+    else url.searchParams.delete('model');
+    history.replaceState(null, '', url);
+    setSelected(model);
+    if (!model) onLinkedClose?.();
+  }
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const terms = q.split(/\s+/).filter(Boolean);
@@ -180,8 +209,9 @@ export default function ThreeViewer({ manifestUrl, texturesUrl }: Props) {
 
       <div className="grid">
         {pageRecords.map(m => (
-          <button key={m.id} className="tile" onClick={() => setSelected(m)} title={m.name}>
-            <img loading="lazy" src={m.thumb} alt={m.name} />
+          <button key={m.id} className="tile" onClick={() => selectModel(m)} title={m.name}>
+            {m.thumb ? <img loading="lazy" src={m.thumb} alt={m.name} />
+              : <span className="model-native-status">{m.pose?.status === 'transparent_material' ? 'Transparent material' : 'Native model'}</span>}
             <span className="tile-label">{m.name}</span>
             <span className="tile-sub">
               {m.group ? `hat ${m.group.hat} · hair ${m.group.hair} · body ${m.group.body}` : m.category}
@@ -199,7 +229,8 @@ export default function ThreeViewer({ manifestUrl, texturesUrl }: Props) {
         </div>
       )}
 
-      {selected && <ViewerModal model={selected} manifest={manifest} loadTextures={loadTextures} onClose={() => setSelected(null)} />}
+      {selected && <ViewerModal model={selected} manifest={manifest} loadTextures={loadTextures} onClose={() => selectModel(null)}
+        initialSet={new URLSearchParams(location.search).get('set')} initialClip={new URLSearchParams(location.search).get('clip')} />}
 
       <style>{`
         .viewer-status { padding: 60px 20px; text-align: center; color: var(--color-ink-soft); background: var(--surface-strong); border-radius: var(--radius-lg); border: 1px solid var(--color-pink-100); }
@@ -218,6 +249,7 @@ export default function ThreeViewer({ manifestUrl, texturesUrl }: Props) {
         .tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-pop); }
         .tile img { width: 100%; height: 130px; object-fit: contain; background: repeating-conic-gradient(#f5f0ff 0% 25%, #ffffff 0% 50%) 0 / 14px 14px; border-radius: 8px; image-rendering: auto; }
         .tile-label { font-size: 0.8rem; font-weight: 700; color: var(--color-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 4px; }
+        .model-native-status { display:grid; place-items:center; width:100%; height:100px; background:var(--color-purple-50); font-size:.8rem; }
         .tile-sub { font-size: 0.72rem; color: var(--color-ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .tile-alias { position: absolute; top: 12px; right: 12px; background: var(--color-purple-50); color: var(--color-purple-600); border: 1px solid var(--color-purple-100); font-size: 0.7rem; padding: 2px 7px; border-radius: 999px; font-weight: 700; }
         .pagination { display: flex; align-items: center; justify-content: center; gap: 16px; padding-top: 24px; }
@@ -242,21 +274,55 @@ type ThreeApi = {
   setTextured: (on: boolean) => void;
   setWireframe: (on: boolean) => void;
   loadAnimSet: (url: string) => Promise<string[]>;
-  playClip: (index: number | null) => void;
+  playClip: (index: number | null, startTime?: number) => void;
+  setPlaying: (value: boolean) => void;
+  showShape: (index: number | null) => void;
   snapshot: () => string | null;
 };
 
-function ViewerModal({ model, manifest, loadTextures, onClose }: {
-  model: ModelRecord; manifest: Manifest; loadTextures: () => Promise<TextureData>; onClose: () => void;
+export function OriginalModelPreview({url, modelId, base, motion, clip, name, category, pose, onClose}: {
+  url?: string; modelId?: string; base: string; motion?: string; clip?: string;
+  name: string; category: string; pose?: NativeModelPose; onClose: () => void;
+}) {
+  const [model, setModel] = useState<ModelRecord | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    if (url) {
+      setModel({id:name,name,category,gltf:url,thumb:'',pose,alias_count:0,alias_names:[]});
+      return;
+    }
+    const abort = new AbortController();
+    fetch(base+'/data/3d-manifest.json', {signal:abort.signal}).then(async response => {
+      if (!response.ok) throw new Error('The model index could not be loaded.');
+      const index: Manifest = await response.json();
+      const row = index.models.find(r => r.id === modelId);
+      if (!row) throw new Error('The paired model is unavailable.');
+      if (!abort.signal.aborted) setModel(expandModel(row,index.base,index.version));
+    }).catch(e => {if (!abort.signal.aborted) setError(String(e));});
+    return () => abort.abort();
+  }, [url,modelId,base,name,category,pose]);
+  if (!model) return <div role={error ? 'alert' : 'status'}>{error || 'Opening model…'} <button onClick={onClose}>Back</button></div>;
+  return <ViewerModal model={model} manifest={{base,version:'',anim_sets:[]}} initialMotion={motion} initialClip={clip}
+    loadTextures={async () => ({version:'',pools:[],slots:{}})} onClose={onClose} />;
+}
+
+function ViewerModal({ model, manifest, loadTextures, onClose, initialMotion, initialSet, initialClip }: {
+  initialMotion?: string; initialSet?: string | null; initialClip?: string | null;
+  model: ModelRecord; manifest: Pick<Manifest, 'base' | 'version' | 'anim_sets'>; loadTextures: () => Promise<TextureData>; onClose: () => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const apiRef = useRef<ThreeApi | null>(null);
   const [loadErr, setLoadErr] = useState<string | null>(null);
+  const [renderFailed, setRenderFailed] = useState(false);
   const [slots, setSlots] = useState<LoadedSlot[]>([]);
-  const [pools, setPools] = useState<Swatch[][]>([]);
+  const [pools, setPools] = useState<Record<number, Swatch[]>>({});
+  const [slotsReady, setSlotsReady] = useState(false);
+  const [shapeNames, setShapeNames] = useState<{index:number;name:string}[]>([]);
+  const [selectedShape, setSelectedShape] = useState<number | null>(null);
   const [openSlot, setOpenSlot] = useState<string | null>(null);
   const [clips, setClips] = useState<string[]>([]);
   const [clip, setClip] = useState<number | null>(null);
+  const [playing, setPlaying] = useState(false);
   const [animSet, setAnimSet] = useState<string>('');
   const [animBusy, setAnimBusy] = useState(false);
   const [autoRotate, setAutoRotate] = useState(false);
@@ -266,7 +332,7 @@ function ViewerModal({ model, manifest, loadTextures, onClose }: {
   const animSets = model.anim ? manifest.anim_sets.filter(s => s.skeleton === model.anim) : [];
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); onClose(); } };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
@@ -310,23 +376,113 @@ function ViewerModal({ model, manifest, loadTextures, onClose }: {
       const CLAY = 0xd9cdbf;
       const materialsByName = new Map<string, any[]>();
       const texLoader = new THREE.TextureLoader();
+      const usedTextures = new Set<import('three').Texture>();
+      const latestSwatch = new Map<string, string>();
+      function disposeModel(root: import('three').Object3D) {
+        const geometries = new Set<import('three').BufferGeometry>();
+        const materials = new Set<import('three').Material>();
+        root.traverse((object: any) => {
+          if (!object.isMesh) return;
+          geometries.add(object.geometry);
+          for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
+            if (!material) continue;
+            materials.add(material);
+            for (const value of Object.values(material)) {
+              if (value instanceof THREE.Texture) usedTextures.add(value);
+            }
+          }
+        });
+        geometries.forEach(g => g.dispose());
+        materials.forEach(m => m.dispose());
+        usedTextures.forEach(texture => {
+          texture.dispose();
+          const image = texture.source?.data;
+          if (typeof ImageBitmap !== 'undefined' && image instanceof ImageBitmap) image.close();
+        });
+        usedTextures.clear();
+      }
       const allMaterials = () => Array.from(materialsByName.values()).flat();
 
+      let loadedRoot: import('three').Object3D | null = null;
+      let localShape: import('three').Mesh | null = null;
+      const nativeShapes = new Map<number, import('three').Mesh>();
+      function fit(object: import('three').Object3D, preview = false) {
+        object.updateWorldMatrix(true, true);
+        object.traverse((mesh: any) => { if (mesh.isSkinnedMesh) mesh.skeleton.update(); });
+        let bounds = new THREE.Box3().setFromObject(object,true);
+        if (bounds.isEmpty()) return;
+        const pose = preview ? model.pose : undefined;
+        if (pose?.status === 'native_motion' && !pose.crop) {
+          // Dormant bones can sit far beyond a small flash. Frame the faces
+          // with area in this native animation pose rather than those points.
+          const filled = new THREE.Box3();
+          const scale = bounds.getSize(new THREE.Vector3()).length();
+          const minAreaSquared = Math.pow(scale,4) * 1e-16;
+          const a = new THREE.Vector3(), b = a.clone(), c = a.clone(), ab = a.clone(), ac = a.clone();
+          object.traverse((mesh: any) => {
+            if (!mesh.isMesh) return;
+            const ids = mesh.geometry.index, count = ids?.count ?? mesh.geometry.attributes.position.count;
+            const point = (i: number, out: import('three').Vector3) =>
+              mesh.getVertexPosition(ids ? ids.getX(i) : i,out).applyMatrix4(mesh.matrixWorld);
+            for (let i=0; i+2<count; i+=3) {
+              point(i,a); point(i+1,b); point(i+2,c);
+              if (ab.subVectors(b,a).cross(ac.subVectors(c,a)).lengthSq() <= minAreaSquared) continue;
+              filled.expandByPoint(a); filled.expandByPoint(b); filled.expandByPoint(c);
+            }
+          });
+          if (!filled.isEmpty()) bounds = filled;
+        }
+        const size = Math.max(bounds.getSize(new THREE.Vector3()).length(), 1e-3);
+        const center = bounds.getCenter(new THREE.Vector3());
+        const direction = new THREE.Vector3(...(pose?.direction || [.55,.35,1.25] as [number,number,number])).normalize();
+        let distance = size * 1.6;
+        if (pose?.crop) {
+          camera.position.copy(center).addScaledVector(direction,distance);
+          camera.lookAt(center);
+          const [left,top,extent] = pose.crop;
+          const span = 2*distance*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2);
+          const x = (left+extent/2)/192-.5, y = .5-(top+extent/2)/192;
+          center.addScaledVector(new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion),x*span);
+          center.addScaledVector(new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion),y*span);
+          distance *= extent/192;
+        }
+        distance /= Math.min(1, camera.aspect);
+        camera.position.copy(center).addScaledVector(direction,distance);
+        camera.near = Math.min(size, distance)/200; camera.far = size*100; camera.updateProjectionMatrix();
+        controls.target.copy(center); controls.update();
+      }
+      function showShape(index: number | null) {
+        if (!loadedRoot) return;
+        if (localShape) {scene.remove(localShape); localShape = null;}
+        const part = index == null ? undefined : nativeShapes.get(index);
+        loadedRoot.visible = !part;
+        if (part) {
+          localShape = new THREE.Mesh(part.geometry,part.material);
+          scene.add(localShape); fit(localShape, model.pose?.shape===index);
+        } else fit(loadedRoot, model.pose?.status === 'native_motion');
+        setSelectedShape(part ? index : null);
+      }
       const loader = new GLTFLoader();
       loader.load(
         model.gltf,
         gltf => {
-          if (disposed) return;
+          if (disposed) { disposeModel(gltf.scene); return; }
           scene.add(gltf.scene);
+          loadedRoot = gltf.scene;
+          const shapeOptions: {index:number;name:string}[] = [];
           gltf.scene.traverse((o: any) => {
             if (!o.isMesh) return;
             o.frustumCulled = false;
+            const primitive = (gltf.parser.associations.get(o) as {primitives?:number} | undefined)?.primitives;
+            const shape = typeof primitive === 'number' && gltf.parser.json.meshes?.[0]?.primitives?.[primitive]?.extras?.native_shape;
+            if (typeof shape === 'string') {nativeShapes.set(primitive!,o); shapeOptions.push({index:primitive!,name:shape});}
             const mats = Array.isArray(o.material) ? o.material : [o.material];
             for (const m of mats) {
               if (!m) continue;
               m.side = THREE.DoubleSide;
               if (m.map) { m.map.magFilter = THREE.NearestFilter; m.map.minFilter = THREE.NearestFilter; m.map.needsUpdate = true; }
               // Remember the shipped look so the texture toggle can restore it.
+              if (m.map) usedTextures.add(m.map);
               m.userData.origMap = m.map ?? null;
               m.userData.origColor = m.color.clone();
               const list = materialsByName.get(m.name) || [];
@@ -334,22 +490,33 @@ function ViewerModal({ model, manifest, loadTextures, onClose }: {
               materialsByName.set(m.name, list);
             }
           });
-          const box = new THREE.Box3().setFromObject(gltf.scene);
-          const size = Math.max(box.getSize(new THREE.Vector3()).length(), 1e-3);
-          const center = box.getCenter(new THREE.Vector3());
-          gltf.scene.position.sub(center);
-          camera.position.set(size * 0.55, size * 0.35, size * 1.25);
-          camera.near = size / 100;
-          camera.far = size * 100;
-          camera.updateProjectionMatrix();
-          controls.target.set(0, 0, 0);
-          controls.update();
-          if (gltf.animations && gltf.animations.length) {
+          setShapeNames(shapeOptions);
+          if (gltf.animations?.length) {
             mixer = new THREE.AnimationMixer(gltf.scene);
             actions = gltf.animations.map((c: any) => mixer.clipAction(c));
-            setClips(gltf.animations.map((c: any, i: number) => c.name || `clip ${i}`));
-            actions[0].play();
-            setClip(0);
+            const names = gltf.animations.map((c: any, i: number) => c.name || `clip ${i}`);
+            setClips(names);
+            const index = Math.max(0, names.indexOf(model.pose?.clip));
+            actions[index].play();
+            if (model.pose?.time != null) { mixer.setTime(model.pose.time); mixer.timeScale = 0; }
+            setPlaying(mixer.timeScale !== 0);
+            setClip(index);
+          }
+          showShape(model.pose?.status === 'native_shape' ? model.pose.shape ?? 0 : null);
+          const knownSet = initialSet && manifest.anim_sets.find(set => set.id === initialSet && set.skeleton === model.anim);
+          const requestedMotion = initialMotion || (knownSet ? `${manifest.base}/3d/anim/${knownSet.id}.glb?v=${manifest.version}` : '');
+          if (requestedMotion && apiRef.current) {
+            if (knownSet) setAnimSet(knownSet.id);
+            setAnimBusy(true);
+            apiRef.current.loadAnimSet(requestedMotion).then(names => {
+              if (disposed) return;
+              const index = initialClip ? names.indexOf(initialClip) : 0;
+              const chosen = index >= 0 ? index : names.length === 1 ? 0 : null;
+              setClips(names);
+              setClip(chosen);
+              apiRef.current?.playClip(chosen, names[chosen ?? 0] === model.pose?.clip ? model.pose?.time : undefined);
+            }).catch(err => { if (!disposed) setLoadErr('Couldn’t load the paired animation: '+err); })
+              .finally(() => { if (!disposed) setAnimBusy(false); });
           }
           // Material slots: names from the glTF, default swatches read back
           // from the decoded textures (the GLB packs them, so no data URIs).
@@ -362,9 +529,14 @@ function ViewerModal({ model, manifest, loadTextures, onClose }: {
           loadTextures().then(td => {
             if (disposed) return;
             const texBase = `${manifest.base}/3d-tex/`;
-            setPools(td.pools.map(p => p.items.map(it => ({
-              entry: it.e, lod: it.l, w: it.w, h: it.h, png: `${texBase}${it.f}?v=${td.version}`,
-            }))));
+            const relevant: Record<number, Swatch[]> = {};
+            for (const slot of td.slots[model.id] || []) {
+              if (slot.p == null || relevant[slot.p]) continue;
+              relevant[slot.p] = td.pools[slot.p].items.map(it => ({
+                entry: it.e, lod: it.l, w: it.w, h: it.h, png: `${texBase}${it.f}?v=${td.version}`,
+              }));
+            }
+            setPools(relevant);
             const list: LoadedSlot[] = (td.slots[model.id] || []).map(s => ({
               material: s.m, texture: s.t, w: s.w, h: s.h, textured: !!s.x, entry: s.e, lod: s.l, pool: s.p,
               embedded: defaults[s.m] ?? null, current: defaults[s.m] ?? '',
@@ -377,17 +549,22 @@ function ViewerModal({ model, manifest, loadTextures, onClose }: {
               }
             });
             setSlots(list);
+            setSlotsReady(true);
           }).catch(e => setLoadErr(`Texture index: ${e}`));
         },
         undefined,
-        e => { if (!disposed) setLoadErr(`Couldn't load model: ${(e as any)?.message ?? e}`); }
+        e => { if (!disposed) { setRenderFailed(true); setLoadErr(`Couldn’t open the 3D model. ${(e as any)?.message ?? e}`); } }
       );
 
       apiRef.current = {
+        showShape,
         setSlotTexture(material, url, w, h) {
           const mats = materialsByName.get(material);
           if (!mats) return;
+          latestSwatch.set(material, url);
           texLoader.load(url, tex => {
+            if (disposed || latestSwatch.get(material) !== url) { tex.dispose(); return; }
+            usedTextures.add(tex);
             tex.flipY = false;
             tex.colorSpace = THREE.SRGBColorSpace;
             tex.magFilter = THREE.NearestFilter;
@@ -399,7 +576,7 @@ function ViewerModal({ model, manifest, loadTextures, onClose }: {
               if (showTextures) m.map = tex;
               m.needsUpdate = true;
             }
-          });
+          }, undefined, () => { if (!disposed) setLoadErr('Couldn’t load this texture variation.'); });
         },
         setAutoRotate(on) { controls.autoRotate = on; },
         setTextured(on) {
@@ -426,9 +603,15 @@ function ViewerModal({ model, manifest, loadTextures, onClose }: {
           actions = set.animations.map((c: any) => mixer.clipAction(c));
           return set.animations.map((c: any, i: number) => c.name || `clip ${i}`);
         },
-        playClip(index) {
+        setPlaying(value) { if (mixer) mixer.timeScale = value ? 1 : 0; setPlaying(value); },
+        playClip(index,startTime) {
+          if (mixer) mixer.timeScale = 1;
+          setPlaying(index != null);
           actions.forEach(a => a.stop());
-          if (index != null && actions[index]) actions[index].reset().play();
+          if (index != null && actions[index]) {
+            actions[index].reset().play();
+            if (startTime != null && mixer && loadedRoot) { mixer.setTime(startTime); fit(loadedRoot,true); }
+          }
         },
         snapshot() {
           try { renderer.render(scene, camera); return canvas.toDataURL('image/png'); } catch { return null; }
@@ -456,14 +639,18 @@ function ViewerModal({ model, manifest, loadTextures, onClose }: {
       window.addEventListener('resize', onResize);
       cleanupFn = () => {
         window.removeEventListener('resize', onResize);
+        mixer?.stopAllAction();
         controls.dispose();
+        disposeModel(scene);
         renderer.dispose();
+        renderer.forceContextLoss();
+        apiRef.current = null;
       };
     }
 
-    init();
+    init().catch(err => { if (!disposed) { setRenderFailed(true); setLoadErr(model.thumb ? 'Interactive 3D is unavailable. The model preview and download are available below.' : String(err)); } });
     return () => { disposed = true; if (cleanupFn) cleanupFn(); };
-  }, [model.gltf]);
+  }, [model.gltf,initialMotion,initialSet,initialClip]);
 
   useEffect(() => { apiRef.current?.setAutoRotate(autoRotate); }, [autoRotate]);
   useEffect(() => { apiRef.current?.setTextured(texturesOn); }, [texturesOn]);
@@ -503,16 +690,23 @@ function ViewerModal({ model, manifest, loadTextures, onClose }: {
   const fileName = `${model.name}.glb`;
 
   return createPortal(
-    <div className="viewer-modal" onClick={onClose} role="dialog" aria-label={model.name}>
+    <div className="viewer-modal" onClick={onClose} role="dialog" aria-modal="true" aria-label={model.name}>
       <div className="viewer-modal-inner" onClick={e => e.stopPropagation()}>
         <button className="viewer-close" onClick={onClose} aria-label="Close">×</button>
         <div className="viewer-stage">
           <canvas ref={canvasRef} className="viewer-canvas" />
-          {loadErr && <div className="viewer-error">{loadErr}</div>}
+          {loadErr && <div className="viewer-error">{loadErr}{renderFailed && model.thumb && <img src={model.thumb} alt={model.name} style={{display:'block',maxWidth:'100%',maxHeight:'30vh',margin:'auto'}} />}</div>}
           <div className="stage-tools">
             <label className="tool"><input type="checkbox" checked={autoRotate} onChange={e => setAutoRotate(e.target.checked)} /> spin</label>
             <label className="tool" title="Off: the bare mesh in plain clay"><input type="checkbox" checked={texturesOn} onChange={e => setTexturesOn(e.target.checked)} /> textures</label>
             <label className="tool"><input type="checkbox" checked={wireframe} onChange={e => setWireframe(e.target.checked)} /> wireframe</label>
+            {clips.length > 0 && clip != null && <button className="tool" onClick={() => apiRef.current?.setPlaying(!playing)}>
+              {playing ? 'Pause animation' : 'Play animation'}</button>}
+            {shapeNames.length > 0 && <select aria-label="Model pose or native shape" className="tool-select"
+              value={selectedShape ?? ''} onChange={e => apiRef.current?.showShape(e.target.value === '' ? null : Number(e.target.value))}>
+              <option value="">Game pose</option>
+              {shapeNames.map(shape => <option key={shape.index} value={shape.index}>Local shape · {shape.name}</option>)}
+            </select>}
             {animSets.length > 0 && (
               <select className="tool-select" value={animSet} disabled={animBusy} onChange={e => chooseAnimSet(e.target.value)} title="Animation set">
                 <option value="">no animation</option>
@@ -550,8 +744,10 @@ function ViewerModal({ model, manifest, loadTextures, onClose }: {
             </div>
           )}
 
+          {model.pose?.status === 'transparent_material' && <p className="side-note">The original texture is fully transparent. Turn off textures to inspect the mesh.</p>}
+          {selectedShape != null && <p className="side-note">Showing one original shape in its local coordinates. The game applies the pose at runtime.{model.pose?.untextured ? ' This geometry has a runtime texture binding.' : ''}</p>}
           <h4>Textures</h4>
-          {slots.length === 0 && !loadErr && <p className="side-note">Loading texture list…</p>}
+          {slots.length === 0 && !loadErr && <p className="side-note">{slotsReady ? 'No texture slots in this model.' : 'Loading texture list…'}</p>}
           <ul className="slot-list">
             {slots.map(s => {
               // A pool with a single image offers nothing to swap to.

@@ -10,8 +10,8 @@ const base = import.meta.env.BASE_URL;
 >
   <p>
     This is the part of the archive where I write down what I've pulled apart
-    and how it works. The game is a Japan-only DS title with no English
-    release, so most of what's here was learned by opening files in a hex
+    and how it works. The game is a Japan-only DS title with an English fan
+    patch, so most of what's here was learned by opening files in a hex
     editor, decompiling code, and writing tools to parse formats. Each section
     below covers one slice of that.
   </p>
@@ -26,6 +26,10 @@ const base = import.meta.env.BASE_URL;
     <a href={`${base}/field-guide/2d-art/`} class="fg-card">
       <h3>2D Art</h3>
       <p>The kinds of images in the game — item icons, magic glyphs, NPC portraits, background screens, the 63-page magazine system, and the 140 NPC stamps — and the rules for finding the right palette for each.</p>
+    </a>
+    <a href={`${base}/field-guide/visual-references/`} class="fg-card">
+      <h3>Visual references</h3>
+      <p>NPC cards, outfit combinations, recipe charts, pet life stages and animated furniture.</p>
     </a>
     <a href={`${base}/field-guide/file-formats/`} class="fg-card">
       <h3>File Formats</h3>
@@ -56,6 +60,9 @@ const base = import.meta.env.BASE_URL;
     actual data, tooling, or browsable catalog behind the explanation:
   </p>
   <ul class="fg-pointers">
+    <li><a href={`${base}/field-guide/file-formats/save-data/`}><strong>DS save data</strong></a> — identify the active world and player records and read their verified fields.</li>
+    <li><a href={`${base}/field-guide/file-formats/asset-extraction/`}><strong>Extracting game artwork</strong></a> — locate original tiles, palettes, models and animation resources.</li>
+    <li><a href={`${base}/field-guide/how-the-game-works/crowd-performance/`}><strong>Gameplay performance</strong></a> — measured behaviour in crowds, shops, cooking and the runway audition.</li>
     <li>
       <a href={`${base}/field-guide/how-the-game-works/overlays/`}><strong>Per-overlay catalog</strong></a> —
       for deeper technical detail on each of the 180 overlays. Per-overlay

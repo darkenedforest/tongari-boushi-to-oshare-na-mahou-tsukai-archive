@@ -27,6 +27,7 @@ Run whenever the export changes:
 """
 from __future__ import annotations
 
+import argparse
 import collections
 import json
 import re
@@ -115,6 +116,15 @@ def natural(s: str):
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    default_rom = TRANSLATION_REPO / "ROM" / "5924 - Tongari Boushi to Oshare na Mahou Tsukai (J) Rev 1.nds"
+    parser.add_argument("--rom", type=Path, default=default_rom)
+    args = parser.parse_args()
+    # Check the authoritative source before replacing any generated viewer outputs.
+    from original_ds_resources import open_retail
+    with open_retail(args.rom):
+        pass
+
     if not SRC_INDEX.exists() or not SRC_TEXTURES.exists():
         sys.exit(f"v2 export not found under {SRC_ROOT}; run _3d_export_v2.py first")
     v = str(int(time.time()))
@@ -251,6 +261,11 @@ def main() -> None:
     print(f"animation sets: {len(anim_sets)}")
     for cat in manifest["categories"]:
         print(f"  {cat['id']}: {cat['count']}")
+
+    from repair_original_model_bindings import main as restore_native_materials
+    restore_native_materials(args.rom)
+    from restore_original_model_motion import restore_archive
+    restore_archive(args.rom)
 
 
 if __name__ == "__main__":

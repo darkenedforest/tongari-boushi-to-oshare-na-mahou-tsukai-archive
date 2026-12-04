@@ -1,341 +1,389 @@
-import { useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  assetTitle, mediaUrl, previewType, readIndex, readPacked, readShard, sourceLabel,
+  type AssetIndex, type CatalogShard, type OriginalAsset, type PackedAsset,
+} from '../lib/originalAssets';
+import './AssetGallery.css';
 
-interface AssetRecord {
-  png_path: string;            // relative to BASE_URL, served from /assets/
-  source_container: string;    // e.g. "2d/inputmagic/msg.ofs"
-  category: string;            // e.g. "magic_glyphs" | "item_icons" | "ui" | "title" | etc.
-  ncgr_inner_index: number;
-  label_jp?: string;
-  label_en?: string;
-  width?: number;
-  height?: number;
-  bpp?: number;
-  palette_strategy?: string;
-}
+const ModelPreview = lazy(() => import('./ThreeViewer').then(m => ({default: m.OriginalModelPreview})));
+const PAGE_SIZE = 48;
+const collections = [
+  {id: '2d', label: '2D graphics', file: 'original-2d.json'},
+  {id: 'media', label: 'Models, textures and animations', file: 'original-media.json'},
+  {id: 'audio', label: 'Audio', file: 'original-audio.json'},
+];
+interface Item { row: OriginalAsset; shard: CatalogShard }
+interface Result { shard: CatalogShard; matches?: number[]; start?: number; count: number }
+const words = (s: string) => s.replace(/[_-]/g, ' ');
 
-interface Props {
-  manifestUrl: string;
-}
-
-const PAGE_SIZE = 60;
-
-export default function AssetGallery({ manifestUrl }: Props) {
-  const [records, setRecords] = useState<AssetRecord[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [err, setErr] = useState<string | null>(null);
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState<string>('all');
-  const [page, setPage] = useState(0);
-  const [selected, setSelected] = useState<AssetRecord | null>(null);
+function MediaPreview({item, tile = false}: {item: Item; tile?: boolean}) {
+  const {row, shard} = item;
+  const kind = previewType(row);
+  const element = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(!tile);
+  const [blobUrl, setBlobUrl] = useState('');
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const packed = row.preview;
+  const direct = kind === 'audio' ? row.audio_path : row.animation_path || row.png_path;
+  const canShow = kind === 'image' || (!tile && (kind === 'audio' || kind === 'video'));
 
   useEffect(() => {
-    // Cache-bust the manifest fetch — browser must never serve a stale
-    // manifest because the png_path entries it contains are tied to the
-    // build that produced them.
-    fetch(`${manifestUrl}?cb=${Date.now()}`)
-      .then(r => {
-        if (!r.ok) throw new Error(`Manifest fetch failed: ${r.status}`);
-        return r.json();
-      })
-      .then((data: AssetRecord[]) => {
-        setRecords(data);
-        setLoading(false);
-      })
-      .catch(e => {
-        setErr(String(e));
-        setLoading(false);
-      });
-  }, [manifestUrl]);
+    if (!tile || visible || !element.current) return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) { setVisible(true); observer.disconnect(); }
+    }, {rootMargin: '160px'});
+    observer.observe(element.current);
+    return () => observer.disconnect();
+  }, [tile, visible]);
 
-  const categories = useMemo(() => {
-    const set = new Set<string>();
-    records.forEach(r => set.add(r.category || 'uncategorized'));
-    return ['all', ...Array.from(set).sort()];
-  }, [records]);
+  useEffect(() => {
+    if (!visible || !canShow || !packed) return;
+    const abort = new AbortController();
+    let url = '';
+    readPacked(packed, shard.url, abort.signal).then(file => {
+      if (!abort.signal.aborted) { url = URL.createObjectURL(file); setBlobUrl(url); }
+    }).catch(() => { if (!abort.signal.aborted) setFailed(true); });
+    return () => { abort.abort(); if (url) URL.revokeObjectURL(url); };
+  }, [visible, packed, shard.url, retry, canShow]);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return records.filter(r => {
-      if (category !== 'all' && (r.category || 'uncategorized') !== category) return false;
-      if (q) {
-        const hay = `${r.source_container} ${r.png_path} ${r.label_en ?? ''} ${r.label_jp ?? ''}`.toLowerCase();
-        if (!hay.includes(q)) return false;
+  const url = packed ? blobUrl : direct && visible ? mediaUrl(direct, shard.url) : '';
+  return <div ref={element} className={'asset-media' + (tile ? ' asset-thumbnail' : '')}>
+    {failed ? <span>Preview unavailable{!tile && <button onClick={() => {
+      setBlobUrl(''); setFailed(false); setRetry(retry + 1);
+    }}>Retry</button>}</span>
+    : !canShow ? <span className="asset-format">{kind === 'audio' ? 'Audio' : row.format || 'Native file'}</span>
+    : !url ? <span role={tile ? undefined : 'status'}>Loading…</span>
+    : kind === 'audio' ? <audio src={url} controls preload="metadata" onError={() => setFailed(true)} />
+    : kind === 'video' ? <video src={url} controls preload="metadata" onError={() => setFailed(true)} />
+    : <img src={url} alt={tile ? '' : assetTitle(row)} onError={() => setFailed(true)} />}
+  </div>;
+}
+
+function Download({refData, fallbackName, shard, children}: {
+  refData: PackedAsset; fallbackName: string; shard: CatalogShard; children: string
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const abort = useRef<AbortController | null>(null);
+  useEffect(() => () => abort.current?.abort(), []);
+  async function download() {
+    const controller = new AbortController();
+    abort.current = controller; setBusy(true); setError('');
+    try {
+      const file = await readPacked(refData, shard.url, controller.signal);
+      if (refData.sha256) {
+        const bytes = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+        const digest = Array.from(new Uint8Array(bytes), n => n.toString(16).padStart(2, '0')).join('');
+        if (digest !== refData.sha256.toLowerCase()) throw new Error('The file checksum did not match.');
       }
+      if (controller.signal.aborted) return;
+      const url = URL.createObjectURL(file);
+      const a = document.createElement('a');
+      a.href = url; a.download = (refData.filename || fallbackName).replace(/[\\/:*?"<>|]/g, '_');
+      document.body.append(a); a.click(); a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    } catch (err) { if (!controller.signal.aborted) setError(String(err)); }
+    finally { if (!controller.signal.aborted) setBusy(false); }
+  }
+  return <span><button className="asset-action" disabled={busy} onClick={download}>
+    {busy ? 'Preparing download…' : children}
+  </button>{error && <span role="alert">{error}</span>}</span>;
+}
+
+function AssetDetail({item, base, close}: {item: Item; base: string; close: () => void}) {
+  const {row, shard} = item;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [viewModel, setViewModel] = useState(false);
+  const [modelFiles, setModelFiles] = useState<{url?: string; motion?: string} | null>(null);
+  const [modelError, setModelError] = useState('');
+  const [paletteIndex, setPaletteIndex] = useState(0);
+  const palette = row.palette_variants?.[paletteIndex];
+  const rendered = palette ? {...item, row: {...row, preview: palette.preview}} : item;
+  useEffect(() => {
+    const el = dialog.current;
+    if (!el) return;
+    el.showModal();
+    return () => el.close();
+  }, [modelFiles]);
+  useEffect(() => {
+    if (!viewModel || !(row.model || (row.model_id && row.animation))) return;
+    const controller = new AbortController(); const blobs: string[] = [];
+    async function load(ref?: PackedAsset) {
+      if (!ref) return undefined;
+      const blob = await readPacked(ref,shard.url,controller.signal);
+      controller.signal.throwIfAborted();
+      const url = URL.createObjectURL(blob); blobs.push(url); return url;
+    }
+    Promise.all([load(row.model),load(row.animation)]).then(([url,motion]) => {
+      if (!controller.signal.aborted) setModelFiles({url,motion});
+    }).catch(err => { if (!controller.signal.aborted) {setModelError(String(err));setViewModel(false);} });
+    return () => {controller.abort(); blobs.forEach(url=>URL.revokeObjectURL(url));};
+  }, [viewModel,row.model,row.animation,row.model_id,shard.url]);
+  if (modelFiles) return <Suspense fallback={<p role="status">Opening model…</p>}>
+    <ModelPreview {...modelFiles} modelId={row.model_id} base={base} clip={row.animation_clip} pose={row.pose}
+      name={assetTitle(row)} category={row.category} onClose={() => {setViewModel(false);setModelFiles(null);}} />
+  </Suspense>;
+  const viewerLink = new URLSearchParams();
+  if (row.model_id) viewerLink.set('model',row.model_id);
+  if (row.animation_set) viewerLink.set('set',row.animation_set);
+  if (row.animation_clip) viewerLink.set('clip',row.animation_clip);
+  const frameCount = row.frame_count ?? row.frames;
+  const name = assetTitle(row);
+  return <dialog ref={dialog} aria-labelledby="original-asset-title" className="asset-dialog"
+    onCancel={close} onClick={e => { if (e.target === e.currentTarget) close(); }}>
+    <section>
+      <div className="asset-detail-head"><div><h2 id="original-asset-title">{name}</h2>
+        {row.label_jp && row.label_jp !== name && <p lang="ja">{row.label_jp}</p>}</div>
+        <button autoFocus aria-label="Close" onClick={close}>×</button></div>
+      {previewType(rendered.row) && <MediaPreview key={paletteIndex} item={rendered} />}
+      {!!row.palette_variants?.length && row.palette_variants.length > 1 && <label className="asset-palette">Palette
+        <select aria-label="Original palette" value={paletteIndex} onChange={e => setPaletteIndex(Number(e.target.value))}>
+          {row.palette_variants.map((v,i) => <option key={i} value={i}>{v.label}</option>)}
+        </select>
+      </label>}
+      {row.status_note && <p className="asset-note">{row.status_note}</p>}
+      <dl>
+        <dt>Source</dt><dd><a href={base+'/assets/?'+new URLSearchParams({collection:shard.collection,view:'all',source:row.source_container,q:row.source_container})}>
+          <code>{row.source_container}</code></a>{row.member?.length ? ' ['+row.member.join(' / ')+']' : ''}</dd>
+        <dt>Format</dt><dd>{row.format}</dd>
+        <dt>Category</dt><dd>{words(row.category)}</dd>
+        {row.width && row.height ? <><dt>Dimensions</dt><dd>{row.width} × {row.height}</dd></> : null}
+        {row.bpp ? <><dt>Bit depth</dt><dd>{row.bpp} bpp</dd></> : null}
+        {typeof frameCount === 'number' && <><dt>Frames</dt><dd>{frameCount}</dd></>}
+        {typeof row.colors === 'number' && <><dt>Palette</dt><dd>{row.colors} colours</dd></>}
+        {row.channels ? <><dt>Channels</dt><dd>{row.channels}</dd></> : null}
+        {row.preview_duration_seconds != null && <><dt>Preview length</dt><dd>{Number(row.preview_duration_seconds.toFixed(2))} seconds</dd></>}
+        {row.sample_rate ? <><dt>Sample rate</dt><dd>{row.sample_rate.toLocaleString()} Hz</dd></> : null}
+        {palette?.palette && <><dt>Palette source</dt><dd><code>{palette.palette}</code>{palette.bank != null ? ' · bank '+palette.bank : ''}</dd></>}
+        {row.model_index != null && <><dt>Model index</dt><dd>{row.model_index}</dd></>}
+        {row.sequences != null && <><dt>Sequences</dt><dd>{row.sequences}</dd></>}
+        {row.tiles != null && <><dt>Tiles</dt><dd>{row.tiles}</dd></>}
+        {row.animation_set && <><dt>Animation set</dt><dd>{row.animation_set}{row.animation_clip ? ' · '+row.animation_clip : ''}</dd></>}
+        {row.bindings?.length ? <><dt>Preview sources</dt><dd>{row.bindings.map((b,i) => <a key={i} className="asset-binding"
+          href={base+'/assets/?'+new URLSearchParams({collection:shard.collection,view:'all',q:b,asset:b,source:b.split('#')[0]})}><code>{b}</code></a>)}</dd></> : null}
+        {row.original && <><dt>Original size</dt><dd>{row.original.length.toLocaleString()} bytes</dd></>}
+      </dl>
+      {(row.item_names?.length ?? 0) > 1 && <details><summary>Items using this icon ({row.item_names!.length})</summary>
+        <ul>{row.item_names!.map(name => <li key={name}>{name}</li>)}</ul>
+      </details>}
+      {!!row.aliases?.length && <details><summary>Other source locations ({row.aliases.length})</summary>
+        <ul>{row.aliases.map((a,i) => <li key={i}><code>{typeof a === 'string' ? a : sourceLabel(a)}</code></li>)}</ul>
+      </details>}
+      <div className="asset-actions">
+        {row.model_id && !row.animation ? <a className="asset-action" href={base+'/3d-models/?'+viewerLink}>{row.animation_set ? 'Play on model' : 'Open 3D viewer'}</a>
+          : (row.model || (row.animation && row.model_id)) && <button className="asset-action" disabled={viewModel} onClick={() => {setModelError(''); setViewModel(true);}}>
+            {viewModel ? 'Opening model…' : row.animation ? 'Play on model' : 'Open 3D viewer'}</button>}
+        {row.original && <Download shard={shard} refData={row.original.sha256 || !row.sha256 ? row.original : {...row.original,sha256:row.sha256}} fallbackName={row.id+'.'+row.format.toLowerCase()}>Download original</Download>}
+        {rendered.row.preview && <Download shard={shard} refData={rendered.row.preview} fallbackName={row.id+'.'+(rendered.row.preview.mime?.split('/')[1] || 'bin')}>Download preview</Download>}
+        {!row.preview && (row.audio_path || row.animation_path || row.png_path) && <a className="asset-action"
+          href={mediaUrl((row.audio_path || row.animation_path || row.png_path)!,shard.url)} target="_blank" rel="noreferrer">Open preview file</a>}
+        {row.timeline && <Download shard={shard} refData={row.timeline} fallbackName={row.id+'.json'}>Download frame data</Download>}
+        {row.animation && <Download shard={shard} refData={row.animation} fallbackName={row.id+'.glb'}>Download animation GLB</Download>}
+        {row.model && <Download shard={shard} refData={row.model} fallbackName={row.id+'.glb'}>Download GLB</Download>}
+      </div>
+      {modelError && <p role="alert">{modelError}</p>}
+    </section>
+  </dialog>;
+}
+
+export default function AssetGallery({base, stamp, modelsOnly = false}: {base: string; stamp: string; modelsOnly?: boolean}) {
+  const [indexes, setIndexes] = useState<AssetIndex[]>([]);
+  const [retry, setRetry] = useState(0);
+  const [loadingIndex, setLoadingIndex] = useState(true);
+  const [indexErrors, setIndexErrors] = useState<string[]>([]);
+  const [collection, setCollection] = useState(modelsOnly ? 'media:model' : 'all');
+  const [category, setCategory] = useState('');
+  const [view, setView] = useState('preview');
+  const [draft, setDraft] = useState('');
+  const [query, setQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const [results, setResults] = useState<Result[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [progress, setProgress] = useState('');
+  const [rows, setRows] = useState<Item[]>([]);
+  const [loadingRows, setLoadingRows] = useState(false);
+  const [error, setError] = useState('');
+  const [selected, setSelected] = useState<Item | null>(null);
+  const requestedAsset = useRef<string | null>(null);
+  const container = useRef<string | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    requestedAsset.current = params.get('asset');
+    container.current = params.get('source');
+    setCollection(modelsOnly ? 'media:model' : params.get('collection') || 'all'); setCategory(params.get('category') || '');
+    setView(params.get('view') === 'all' ? '' : params.get('view') || 'preview'); setQuery(params.get('q') || ''); setDraft(params.get('q') || '');
+  }, [modelsOnly]);
+  useEffect(() => {
+    const controller = new AbortController(); setLoadingIndex(true);
+    const sources = modelsOnly ? collections.filter(c => c.id === 'media') : collections;
+    Promise.allSettled(sources.map(c => readIndex(base+'/data/'+c.file+'?v='+encodeURIComponent(stamp),c.id,controller.signal)))
+      .then(values => {
+        if (controller.signal.aborted) return;
+        const available: AssetIndex[] = [], failed: string[] = [];
+        values.forEach((v,i) => v.status === 'fulfilled' ? available.push(v.value) : failed.push(sources[i].label));
+        setIndexes(available); setIndexErrors(failed); setLoadingIndex(false);
+      });
+    return () => controller.abort();
+  }, [base,stamp,retry,modelsOnly]);
+  const shards = useMemo(() => indexes.flatMap(index => {
+    if (modelsOnly) return index.shards.filter(s => !s.kind || s.kind === 'model');
+    if (index.collection !== '2d') return index.shards;
+    const rank = (s: CatalogShard) => s.kind === 'background' ? (s.category === 'Title and credits' ? 0 : 1)
+      : s.kind === 'component' ? 3 : 2;
+    return [...index.shards].sort((a,b) => rank(a)-rank(b));
+  }), [indexes,modelsOnly]);
+  const total = useMemo(() => shards.reduce((n,s) => n + s.count, 0), [shards]);
+  const [family, subgroup] = collection.split(':');
+  const categories = useMemo(() => {
+    const found = new Map<string,string>();
+    indexes.filter(i => family === 'all' || i.collection === family).forEach(i => i.categories.forEach(c => found.set(c.id,c.label)));
+    return [...found].sort((a,b) => a[1].localeCompare(b[1]));
+  }, [indexes,family]);
+
+  useEffect(() => {
+    const abort = new AbortController(); setError(''); setPage(1);
+    const source = container.current;
+    const relevant = shards.filter(shard => {
+      if (family !== 'all' && shard.collection !== family) return false;
+      if (subgroup && shard.kind && shard.kind !== subgroup) return false;
+      if (category && shard.category && shard.category !== category) return false;
+      if (view === 'preview' && shard.preview_count === 0) return false;
+      if (view === 'native' && shard.preview_count === shard.count) return false;
+      if (source && shard.source_first && source < shard.source_first) return false;
+      if (source && shard.source_last && source > shard.source_last) return false;
       return true;
     });
-  }, [records, query, category]);
+    const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const exactId = requestedAsset.current;
+    const fastView = !view || relevant.every(s => s.preview_count != null && (s.previews_first ||
+      s.preview_count === 0 || s.preview_count === s.count));
+    if ((!category || relevant.every(s => s.category === category)) && fastView && !terms.length &&
+        (!subgroup || relevant.every(s => s.kind === subgroup))) {
+      setResults(relevant.map(shard => ({
+        shard, start: view === 'native' ? shard.preview_count : 0,
+        count: view === 'preview' ? shard.preview_count! : view === 'native' ? shard.count-shard.preview_count! : shard.count,
+      })).filter(result => result.count)); setSearching(false);
+      return () => abort.abort();
+    }
+    setResults([]); setRows([]); setSearching(true); setProgress('');
+    async function search() {
+      const found: Result[] = [];
+      let firstPage = false;
+      for (let n = 0; n < relevant.length; n += 3) {
+        const batch = relevant.slice(n, n + 3);
+        const searched = await Promise.all(batch.map(async shard => {
+          const values = await readShard(shard, abort.signal);
+          const matches: number[] = [];
+          values.forEach((r,i) => {
+            if (exactId && r.id !== exactId) return;
+            if (source && r.source_container !== source) return;
+            if (subgroup && (r.kind || shard.kind) !== subgroup || category && r.category !== category) return;
+            const preview = Boolean(previewType(r) || r.model_id || r.model);
+            if (view === 'preview' && !preview || view === 'native' && preview) return;
+            if (terms.length) {
+              const value = [r.label_en,r.label_jp,r.id,r.kind,r.format,r.category,sourceLabel(r),r.original?.filename, r.item_names?.join(' '), r.bindings?.join(' '),
+              r.aliases?.map(a => typeof a === 'string' ? a : sourceLabel(a)).join(' ')].join(' ').toLowerCase();
+              if (!terms.every(term => value.includes(term))) return;
+            }
+            matches.push(i);
+          });
+          return {shard, matches, count: matches.length};
+        }));
+        if (abort.signal.aborted) return;
+        found.push(...searched.filter(result => result.count));
+        if (!firstPage && found.length) { setResults([...found]); firstPage = true; }
+        setProgress(Math.min(n + batch.length, relevant.length) + ' / ' + relevant.length);
+      }
+      if (!abort.signal.aborted) setResults(found);
+    }
+    search().catch(e => { if (!abort.signal.aborted) setError(String(e)); })
+      .finally(() => { if (!abort.signal.aborted) setSearching(false); });
+    return () => abort.abort();
+  }, [shards,family,subgroup,category,view,query,retry]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const pageRecords = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  const count = results.reduce((n,s) => n+s.count,0);
+  const pages = Math.max(1,Math.ceil(count/PAGE_SIZE));
+  useEffect(() => {
+    const abort = new AbortController(); setRows([]); setLoadingRows(true);
+    const from = (page-1)*PAGE_SIZE, to = from+PAGE_SIZE;
+    async function readPage() {
+      let baseIndex = 0; const items: Item[] = [];
+      for (const result of results) {
+        const lo = Math.max(0,from-baseIndex), hi = Math.min(result.count,to-baseIndex);
+        if (lo < hi) {
+          const values = await readShard(result.shard,abort.signal);
+          for (let i=lo;i<hi;i++) items.push({row:values[result.matches?.[i] ?? (result.start ?? 0)+i],shard:result.shard});
+        }
+        baseIndex += result.count;
+        if (baseIndex >= to) break;
+      }
+      if (!abort.signal.aborted) {
+        setRows(items);
+        const direct = requestedAsset.current && items.find(item => item.row.id === requestedAsset.current);
+        if (direct) { setSelected(direct); requestedAsset.current = null; }
+      }
+    }
+    readPage().catch(e => { if (!abort.signal.aborted) setError(String(e)); })
+      .finally(() => { if (!abort.signal.aborted) setLoadingRows(false); });
+    return () => abort.abort();
+  }, [results,page]);
 
-  useEffect(() => { setPage(0); }, [query, category]);
-
-  if (loading) return <div className="gallery-status">Loading manifest…</div>;
-  if (err)     return <div className="gallery-status error">Couldn't load asset manifest. ({err})</div>;
-  if (records.length === 0) {
-    return (
-      <div className="gallery-status">
-        Manifest is empty. Once the asset-extraction pass finishes, PNGs and a <code>manifest.json</code> will be published here.
-      </div>
-    );
+  function filters(next: {collection?: string; category?: string; view?: string; q?: string}) {
+    const params = new URLSearchParams(location.search);
+    params.delete('asset'); params.delete('source'); requestedAsset.current = null; container.current = null;
+    Object.entries(next).forEach(([k,v]) => {
+      if (k === 'view' && !v) params.set(k,'all');
+      else if (!v || v === 'all' || (k === 'view' && v === 'preview')) params.delete(k);
+      else params.set(k,v);
+    });
+    const url = new URL(location.href); url.search = params.toString(); history.replaceState(null,'',url);
+    if (next.collection !== undefined) setCollection(next.collection);
+    if (next.category !== undefined) setCategory(next.category);
+    if (next.view !== undefined) setView(next.view);
+    if (next.q !== undefined) setQuery(next.q);
   }
 
-  return (
-    <div className="gallery-root">
-      <div className="gallery-controls">
-        <input
-          className="search-input"
-          type="search"
-          placeholder="Search by path or container…"
-          value={query}
-          onChange={e => setQuery(e.target.value)}
-        />
-        <div className="category-pills">
-          {categories.map(c => (
-            <button
-              key={c}
-              className={`pill ${category === c ? 'pill-active' : ''}`}
-              onClick={() => setCategory(c)}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
-        <div className="counts">{filtered.length.toLocaleString()} of {records.length.toLocaleString()} images</div>
-      </div>
-
-      <div className="grid">
-        {pageRecords.map(r => {
-          const primary = r.label_en || r.label_jp || r.source_container.split('/').pop() || '';
-          const tooltip = r.label_en && r.label_jp
-            ? `${r.label_en} — ${r.label_jp}`
-            : r.label_en || r.label_jp || r.source_container;
-          return (
-            <button
-              key={r.png_path}
-              className="tile"
-              onClick={() => setSelected(r)}
-              title={tooltip}
-            >
-              <img loading="lazy" src={r.png_path} alt={primary} />
-              <span className="tile-label">{primary}</span>
-              {r.label_jp && r.label_en && (
-                <span className="tile-sub">{r.label_jp}</span>
-              )}
-            </button>
-          );
+  return <div className="original-gallery">
+    <form className="asset-controls" role="search" onSubmit={e => { e.preventDefault(); filters({q:draft.trim()}); }}>
+      <label className="asset-search">Search the archive
+        <span><input type="search" placeholder="Name, source path or format" value={draft} onChange={e => setDraft(e.target.value)} />
+          <button className="asset-action" type="submit">Search</button></span>
+      </label>
+      {!modelsOnly && <label>Collection <select aria-label="Collection" value={collection} onChange={e => filters({collection:e.target.value,category:''})}>
+        <option value="all">All collections</option>
+        {collections.map(c => {
+          const kinds=[...new Set(shards.filter(s => s.collection===c.id).map(s=>s.kind).filter((s):s is string=>!!s))];
+          return <optgroup key={c.id} label={c.label}><option value={c.id}>{c.label}</option>
+            {kinds.length > 1 && kinds.map(k=><option key={k} value={c.id+':'+k}>{words(k)}</option>)}</optgroup>;
         })}
-      </div>
-
-      {totalPages > 1 && (
-        <div className="pagination">
-          <button className="page-btn" disabled={page === 0} onClick={() => setPage(p => Math.max(0, p - 1))}>← Prev</button>
-          <span className="page-info">Page {page + 1} of {totalPages}</span>
-          <button className="page-btn" disabled={page >= totalPages - 1} onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}>Next →</button>
-        </div>
-      )}
-
-      {/* Portal to <body>: the page container's z-index:1 stacking context
-          would trap this overlay below the sticky site header, which then
-          covers (and swallows clicks on) the close button. */}
-      {selected && createPortal(
-        <div className="lightbox" onClick={() => setSelected(null)} role="dialog">
-          <div className="lightbox-inner" onClick={e => e.stopPropagation()}>
-            <button className="lightbox-close" onClick={() => setSelected(null)} aria-label="Close">×</button>
-            <img className="lightbox-img" src={selected.png_path} alt={selected.label_en || selected.source_container} />
-            <div className="lightbox-meta">
-              <h3>{selected.label_en || selected.label_jp || selected.source_container.split('/').pop()}</h3>
-              {selected.label_jp && (
-                <p className="lightbox-jp">{selected.label_jp}</p>
-              )}
-              <dl>
-                {selected.label_en && (<><dt>English name</dt><dd>{selected.label_en}</dd></>)}
-                {selected.label_jp && (<><dt>Japanese name</dt><dd lang="ja">{selected.label_jp}</dd></>)}
-                <dt>Category</dt><dd>{selected.category}</dd>
-                <dt>Source container</dt><dd><code>{selected.source_container}</code></dd>
-                <dt>NCGR index</dt><dd>{selected.ncgr_inner_index}</dd>
-                {selected.width && selected.height && (<><dt>Size</dt><dd>{selected.width} × {selected.height}</dd></>)}
-                {selected.bpp && (<><dt>BPP</dt><dd>{selected.bpp}</dd></>)}
-                {selected.palette_strategy && (<><dt>Palette source</dt><dd>{selected.palette_strategy}</dd></>)}
-              </dl>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
-
-      <style>{`
-        .gallery-root { padding-bottom: 40px; }
-        .gallery-status { padding: 40px; text-align: center; color: var(--color-ink-soft); }
-        .gallery-status.error { color: var(--color-pink-600); }
-
-        .gallery-controls {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 12px;
-          align-items: center;
-          padding: 16px;
-          margin-bottom: 20px;
-          background: var(--surface-strong);
-          border-radius: var(--radius-lg);
-          box-shadow: var(--shadow-soft);
-          border: 1px solid var(--color-pink-100);
-        }
-        .search-input {
-          flex: 1 1 240px;
-          padding: 10px 16px;
-          border-radius: var(--radius-pill);
-          border: 1px solid var(--color-purple-100);
-          font: inherit;
-          background: var(--color-purple-50);
-          color: var(--color-ink);
-        }
-        .search-input:focus { outline: 2px solid var(--color-pink-200); }
-
-        .category-pills {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 6px;
-        }
-        .pill {
-          padding: 6px 14px;
-          border-radius: var(--radius-pill);
-          background: var(--color-purple-50);
-          color: var(--color-purple-600);
-          border: 1px solid var(--color-purple-100);
-          font-weight: 600;
-          font-size: 0.85rem;
-          cursor: pointer;
-          transition: background 0.12s ease, color 0.12s ease;
-          font-family: inherit;
-        }
-        .pill:hover { background: var(--color-purple-100); }
-        .pill-active { background: linear-gradient(135deg, var(--color-pink-400), var(--color-purple-400)); color: white; border-color: transparent; }
-
-        .counts { color: var(--color-ink-soft); font-size: 0.85rem; margin-left: auto; }
-
-        .grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-          gap: 12px;
-        }
-        .tile {
-          display: flex;
-          flex-direction: column;
-          gap: 4px;
-          padding: 8px;
-          background: var(--surface-strong);
-          border-radius: var(--radius-md);
-          box-shadow: var(--shadow-soft);
-          border: 1px solid var(--color-pink-100);
-          cursor: pointer;
-          transition: transform 0.12s ease, box-shadow 0.12s ease;
-          font: inherit;
-          color: inherit;
-        }
-        .tile:hover {
-          transform: translateY(-2px);
-          box-shadow: var(--shadow-pop);
-        }
-        .tile img {
-          width: 100%;
-          height: 100px;
-          object-fit: contain;
-          image-rendering: pixelated;
-          background: repeating-conic-gradient(#f5f0ff 0% 25%, #ffffff 0% 50%) 0 / 14px 14px;
-          border-radius: 8px;
-        }
-        .tile-label {
-          font-size: 0.78rem;
-          font-weight: 600;
-          color: var(--color-ink);
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-        }
-        .tile-sub {
-          font-size: 0.68rem;
-          color: var(--color-ink-soft);
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-        }
-
-        .pagination {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 16px;
-          padding-top: 24px;
-        }
-        .page-btn {
-          padding: 8px 16px;
-          border-radius: var(--radius-pill);
-          background: var(--color-purple-50);
-          color: var(--color-purple-600);
-          border: 1px solid var(--color-purple-100);
-          font-weight: 600;
-          cursor: pointer;
-          font-family: inherit;
-        }
-        .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-        .page-info { font-weight: 600; color: var(--color-ink-soft); }
-
-        .lightbox {
-          position: fixed;
-          inset: 0;
-          background: rgba(74, 46, 94, 0.6);
-          backdrop-filter: blur(6px);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: 24px;
-          z-index: 100;
-        }
-        .lightbox-inner {
-          background: white;
-          border-radius: var(--radius-lg);
-          padding: 24px;
-          max-width: 720px;
-          width: 100%;
-          max-height: 90vh;
-          overflow: auto;
-          position: relative;
-          box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-        }
-        .lightbox-close {
-          position: absolute;
-          top: 12px; right: 12px;
-          width: 32px; height: 32px;
-          border-radius: 50%;
-          background: var(--color-pink-100);
-          color: var(--color-pink-600);
-          border: none;
-          font-size: 1.4rem;
-          cursor: pointer;
-          line-height: 1;
-        }
-        .lightbox-img {
-          display: block;
-          width: 100%;
-          max-height: 480px;
-          object-fit: contain;
-          background: repeating-conic-gradient(#f5f0ff 0% 25%, #ffffff 0% 50%) 0 / 14px 14px;
-          border-radius: var(--radius-md);
-          image-rendering: pixelated;
-        }
-        .lightbox-meta { margin-top: 16px; }
-        .lightbox-meta h3 { margin: 0 0 4px; }
-        .lightbox-jp {
-          margin: 0 0 14px;
-          font-size: 1.05rem;
-          color: var(--color-purple-600);
-        }
-        .lightbox-meta dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; }
-        .lightbox-meta dt { font-weight: 700; color: var(--color-purple-600); font-size: 0.85rem; }
-        .lightbox-meta dd { margin: 0; color: var(--color-ink); font-size: 0.9rem; word-break: break-all; }
-      `}</style>
-    </div>
-  );
+      </select></label>}
+      {categories.length > 1 && <label>Category <select aria-label="Category" value={category} onChange={e => filters({category:e.target.value})}>
+        <option value="">All categories</option>{categories.map(([id,label]) => <option value={id} key={id}>{label}</option>)}
+      </select></label>}
+      <label>Show <select aria-label="Preview availability" value={view} onChange={e => filters({view:e.target.value})}>
+        <option value="">All entries</option><option value="preview">With previews</option><option value="native">Source files only</option>
+      </select></label>
+    </form>
+    {indexErrors.length > 0 && <p role="alert">Couldn’t load {indexErrors.join(', ')}. <button onClick={() => setRetry(retry+1)}>Retry</button></p>}
+    {error && <p role="alert">{error} <button onClick={() => setRetry(retry+1)}>Retry</button></p>}
+    <div className="asset-results" role="status">{loadingIndex ? 'Loading the archive…' : searching ? 'Searching the archive… ' + progress :
+      count === 0 && !error ? 'No matching assets.' : count.toLocaleString()+' of '+total.toLocaleString()+' entries'}</div>
+    {!loadingIndex && !searching && !error && !count && view === 'preview' && <button className="asset-action" onClick={() => filters({view:''})}>Include source files</button>}
+    {loadingRows && !searching && count>0 && <p role="status">Loading page…</p>}
+    <div className="asset-grid">{rows.map(x => <button key={x.shard.collection+'/'+x.row.id} className="asset-tile" onClick={() => setSelected(x)}>
+      <MediaPreview item={x} tile />
+      <span className="asset-label">{assetTitle(x.row)}</span>
+      <span className="asset-sub" title={sourceLabel(x.row)}>{x.row.source_container.split('/').pop()} · {x.row.format}{x.row.member?.length ? ' · '+x.row.member.join(' / ') : ''}</span>
+    </button>)}</div>
+    {pages>1 && <nav className="asset-pagination" aria-label="Asset pages">
+      <button disabled={page<=1} onClick={()=>setPage(page-1)}>← Previous</button>
+      <label>Page <input key={page} type="number" aria-label="Page number" min="1" max={pages} defaultValue={page}
+        onBlur={e=>setPage(Math.min(pages,Math.max(1,Math.trunc(Number(e.target.value))||1)))}
+        onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur();}} /> of {pages.toLocaleString()}</label>
+      <button disabled={page>=pages} onClick={()=>setPage(page+1)}>Next →</button>
+    </nav>}
+    {selected && <AssetDetail item={selected} base={base} close={()=>setSelected(null)} />}
+  </div>;
 }

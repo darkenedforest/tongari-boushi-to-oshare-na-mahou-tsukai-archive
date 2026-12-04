@@ -1,9 +1,10 @@
 ---
 import GameBadge from '../../components/GameBadge.astro';
 import Layout from '../../layouts/Layout.astro';
-import ThreeViewer from '../../components/ThreeViewer.tsx';
+import ModelArchive from '../../components/ModelArchive.tsx';
+import release from '../../../public/data/version.json';
 
-const base = import.meta.env.BASE_URL;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <Layout title="3D Models">
@@ -19,19 +20,14 @@ const base = import.meta.env.BASE_URL;
       <img src={`${base}/decorations/butterfly-yellow.png`} alt="" />
     </div>
     <h1>3D Models ✦</h1>
-    <GameBadge game="ds" note="All models here are extracted from the DS ROM." />
+    <GameBadge game="ds" note="Original Japanese cartridge · Rev 1" />
     <p class="lede">
-      Every 3D model in the ROM — the player's avatars, the townsfolk, items
-      and furniture, fish and insects, map pieces, shops and magic effects —
-      with the textures the game actually pairs them with. Files that are the
-      same model are shown once. Click a tile to orbit it; the panel beside
-      the viewer lists each texture slot, lets you try every alternative the
-      game has for that slot (all the tops, bottoms, hats, faces…), and
-      downloads the model or any texture.
+      Browse characters, furniture and scenery from the original Japanese DS game. Open a model to rotate it, view its textures or download its original file.
+      <a href={`${base}/assets/?collection=media`}>Browse all game assets</a>.
     </p>
   </section>
 
-  <ThreeViewer client:load manifestUrl={`${base}/data/3d-manifest.json`} texturesUrl={`${base}/data/3d-textures.json`} />
+  <ModelArchive client:load base={base} stamp={release.version} />
 </Layout>
 
 <style>
