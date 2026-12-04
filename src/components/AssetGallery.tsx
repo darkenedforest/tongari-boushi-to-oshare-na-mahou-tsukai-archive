@@ -11,6 +11,7 @@ const collections = [
   {id: '2d', label: '2D graphics', file: 'original-2d.json'},
   {id: 'media', label: 'Models, textures and animations', file: 'original-media.json'},
   {id: 'audio', label: 'Audio', file: 'original-audio.json'},
+  {id: 'wifi', label: 'Nintendo Wi-Fi setup', file: 'original-wifi.json'},
 ];
 interface Item { row: OriginalAsset; shard: CatalogShard }
 interface Result { shard: CatalogShard; matches?: number[]; start?: number; count: number }

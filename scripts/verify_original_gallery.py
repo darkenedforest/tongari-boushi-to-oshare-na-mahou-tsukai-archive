@@ -16,28 +16,39 @@ PNG = '6800647890a603623e173ee18803a324712b0dc8438427a9611b0144317cd3af'
 ANIMATED_MODEL = '1091item562__0b70f876'
 
 
-def verify(site, chrome=None):
+def check_sprite(page,site,collection,source,entry,dimensions,png_sha,native_sha):
+    query = urlencode(dict(collection=collection,view='all',source=source,q=entry,asset=entry))
+    page.goto(site+'/assets/?'+query,wait_until='domcontentloaded')
+    page.locator('dialog[open]').wait_for(timeout=120000)
+    page.wait_for_function("document.querySelector('dialog .asset-media img')?.naturalWidth > 0")
+    image = page.locator('dialog .asset-media img')
+    assert image.evaluate('img => [img.naturalWidth,img.naturalHeight]') == dimensions
+    preview = image.evaluate("""async image => {
+      const data = await (await fetch(image.src)).arrayBuffer();
+      return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),
+        byte => byte.toString(16).padStart(2,'0')).join('');
+    }""")
+    assert preview == png_sha, 'Unexpected preview bytes'
+    with page.expect_download() as download:
+        page.get_by_role('button',name='Download original',exact=True).click()
+    assert hashlib.sha256(download.value.path().read_bytes()).hexdigest() == native_sha
+
+
+def verify(site, chrome=None, wifi=False):
     url = site.rstrip('/')
-    original = urlencode(dict(collection='2d', view='all', source=SOURCE, q=IMAGE_ID, asset=IMAGE_ID))
     with sync_playwright() as engine:
         with engine.chromium.launch(executable_path=chrome, headless=True,
                                     args=['--enable-unsafe-swiftshader']) as browser:
             page = browser.new_page(viewport={'width': 1024, 'height': 800})
             errors = []
             page.on('pageerror', lambda error: errors.append(str(error)))
-            page.goto(url+'/assets/?'+original, wait_until='domcontentloaded')
-            page.locator('dialog[open]').wait_for(timeout=120000)
-            page.wait_for_function("document.querySelector('dialog .asset-media img')?.naturalWidth === 16")
-            preview = page.locator('dialog .asset-media img').evaluate("""async image => {
-              const data = await (await fetch(image.src)).arrayBuffer();
-              return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),
-                byte => byte.toString(16).padStart(2,'0')).join('');
-            }""")
-            assert preview == PNG, 'Unexpected native palette/cell preview'
-            with page.expect_download() as download:
-                page.get_by_role('button', name='Download original', exact=True).click()
-            assert hashlib.sha256(download.value.path().read_bytes()).hexdigest() == ORIGINAL
+            check_sprite(page,url,'2d',SOURCE,IMAGE_ID,[16,16],PNG,ORIGINAL)
             print('Original 16 × 16 sprite and source bytes verified.')
+            if wifi:
+                check_sprite(page,url,'wifi','dwc/utility.bin/char/jb2Menu.nsc.l','dwc/utility.bin#203/layer/j',
+                             [256,192],'7164bbb7fb5fedc667870075aedd2ccdb47a804835205c32eaf648c576762d5d',
+                             '07ede3de13913ea6d4323be21c543b77c25723b34372d82344cb627822ef1857')
+                print('Original Japanese Wi-Fi menu layer and source bytes verified.')
 
             page.goto(url+'/3d-models/?model='+ANIMATED_MODEL, wait_until='domcontentloaded')
             modal = page.locator('.viewer-modal')
@@ -66,9 +77,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--site',default=LIVE_SITE)
     parser.add_argument('--chrome',default=os.environ.get('CHROME_EXE'))
+    parser.add_argument('--wifi',action='store_true',help='Also check the Nintendo Wi-Fi setup collection.')
     args=parser.parse_args()
     chrome=args.chrome or shutil.which('chromium') or shutil.which('google-chrome')
     windows_chrome=Path(os.environ.get('ProgramFiles','C:/Program Files'))/'Google/Chrome/Application/chrome.exe'
     if not chrome and windows_chrome.is_file():
         chrome=str(windows_chrome)
-    verify(args.site,chrome)
+    verify(args.site,chrome,args.wifi)

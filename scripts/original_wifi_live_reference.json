@@ -1,0 +1,216 @@
+{
+  "cartridge_sha256": "f23309b01a333c97fd6da0af64ddc1190f9c61e0d6b4ac2ec5460d59103c9386",
+  "replay": "Normal retail DS title menu: Other, Nintendo Wi-Fi, Wi-Fi Settings, accept and inspect local menus with the DeSmuME interpreter. No network connections or configuration writes.",
+  "scenes": {
+    "entry-vram": [
+      {
+        "engine_layer": "main1",
+        "graphics": "char/jbBgHl.ncg.l",
+        "screen": "char/jb2HlWiFi.nsc.l",
+        "palette_exact": [
+          "char/jbBgStep1.ncl.l"
+        ],
+        "unprovided_tile_ids": [
+          887,
+          888,
+          889,
+          890,
+          919,
+          920,
+          921,
+          922,
+          954,
+          955,
+          956,
+          957,
+          958,
+          959,
+          962,
+          963,
+          986,
+          987,
+          988,
+          989,
+          990,
+          991,
+          992,
+          994,
+          1018,
+          1019,
+          1020,
+          1021,
+          1022,
+          1023
+        ],
+        "unprovided_tiles_nonzero": []
+      },
+      {
+        "engine_layer": "main2",
+        "graphics": "char/jbBgStep1.ncg.l",
+        "screen": "char/jb2Menu.nsc.l",
+        "palette_exact": [
+          "char/jbBgStep1.ncl.l"
+        ],
+        "unprovided_tile_ids": [],
+        "unprovided_tiles_nonzero": []
+      },
+      {
+        "engine_layer": "sub1",
+        "graphics": "char/jtBgMain.ncg.l",
+        "screen": "char/jtTop.nsc.l",
+        "palette_exact": [
+          "char/jtBgMain.ncl.l"
+        ],
+        "unprovided_tile_ids": [],
+        "unprovided_tiles_nonzero": []
+      }
+    ],
+    "connection-slots": [
+      {
+        "engine_layer": "main2",
+        "graphics": "char/jbBgStep1.ncg.l",
+        "screen": "char/jb2Ap.nsc.l",
+        "palette_exact": [
+          "char/jbBgStep1.ncl.l"
+        ],
+        "unprovided_tile_ids": [],
+        "unprovided_tiles_nonzero": []
+      },
+      {
+        "engine_layer": "sub1",
+        "graphics": "char/jtBgMain.ncg.l",
+        "screen": "char/jtStep1.nsc.l",
+        "palette_exact": [
+          "char/jtBgMain.ncl.l"
+        ],
+        "unprovided_tile_ids": [
+          286,
+          287,
+          318,
+          319
+        ],
+        "unprovided_tiles_nonzero": []
+      }
+    ],
+    "network-options": [
+      {
+        "engine_layer": "main1",
+        "graphics": "char/jbBgHl.ncg.l",
+        "screen": "char/jb5HlOption.nsc.l",
+        "palette_exact": [],
+        "unprovided_tile_ids": [],
+        "unprovided_tiles_nonzero": []
+      },
+      {
+        "engine_layer": "main2",
+        "graphics": "char/jbBgOption.ncg.l",
+        "screen": "char/jb5OptMenu.nsc.l",
+        "palette_exact": [],
+        "unprovided_tile_ids": [],
+        "unprovided_tiles_nonzero": []
+      },
+      {
+        "engine_layer": "sub1",
+        "graphics": "char/jtBgMain.ncg.l",
+        "screen": "char/jtOption.nsc.l",
+        "palette_exact": [
+          "char/jtBgMain.ncl.l"
+        ],
+        "unprovided_tile_ids": [],
+        "unprovided_tiles_nonzero": []
+      }
+    ],
+    "system-info": [
+      {
+        "engine_layer": "main1",
+        "graphics": "char/jbBgHl.ncg.l",
+        "screen": "char/jb5HlInfo.nsc.l",
+        "palette_exact": [],
+        "unprovided_tile_ids": [],
+        "unprovided_tiles_nonzero": []
+      },
+      {
+        "engine_layer": "main2",
+        "graphics": "char/jbBgOption.ncg.l",
+        "screen": "char/jb5Info.nsc.l",
+        "palette_exact": [],
+        "unprovided_tile_ids": [],
+        "unprovided_tiles_nonzero": []
+      },
+      {
+        "engine_layer": "sub1",
+        "graphics": "char/jtBgMain.ncg.l",
+        "screen": "char/jtOption.nsc.l",
+        "palette_exact": [
+          "char/jtBgMain.ncl.l"
+        ],
+        "unprovided_tile_ids": [],
+        "unprovided_tiles_nonzero": []
+      }
+    ],
+    "connection-methods": [
+      {
+        "engine_layer": "main1",
+        "graphics": "char/jbBgHl.ncg.l",
+        "screen": "char/jb4HlSet1.nsc.l",
+        "palette_exact": [
+          "char/jbBgStep2.ncl.l"
+        ],
+        "unprovided_tile_ids": [],
+        "unprovided_tiles_nonzero": []
+      },
+      {
+        "engine_layer": "main2",
+        "graphics": "char/jbBgStep2.ncg.l",
+        "screen": "char/jb3Way.nsc.l",
+        "palette_exact": [
+          "char/jbBgStep2.ncl.l"
+        ],
+        "unprovided_tile_ids": [],
+        "unprovided_tiles_nonzero": []
+      },
+      {
+        "engine_layer": "sub1",
+        "graphics": "char/jtBgMain.ncg.l",
+        "screen": "char/jtStep2.nsc.l",
+        "palette_exact": [
+          "char/jtBgMain.ncl.l"
+        ],
+        "unprovided_tile_ids": [],
+        "unprovided_tiles_nonzero": []
+      }
+    ],
+    "manual-setup": [
+      {
+        "engine_layer": "main1",
+        "graphics": "char/jbBgHl.ncg.l",
+        "screen": "char/jb3HlList1.nsc.l",
+        "palette_exact": [
+          "char/jbBgStep2.ncl.l"
+        ],
+        "unprovided_tile_ids": [],
+        "unprovided_tiles_nonzero": []
+      },
+      {
+        "engine_layer": "main3",
+        "graphics": "char/jbBgStep2.ncg.l",
+        "screen": "char/jb3List.nsc.l",
+        "palette_exact": [
+          "char/jbBgStep2.ncl.l"
+        ],
+        "unprovided_tile_ids": [],
+        "unprovided_tiles_nonzero": []
+      },
+      {
+        "engine_layer": "sub1",
+        "graphics": "char/jtBgMain.ncg.l",
+        "screen": "char/jtStep2.nsc.l",
+        "palette_exact": [
+          "char/jtBgMain.ncl.l"
+        ],
+        "unprovided_tile_ids": [],
+        "unprovided_tiles_nonzero": []
+      }
+    ]
+  }
+}

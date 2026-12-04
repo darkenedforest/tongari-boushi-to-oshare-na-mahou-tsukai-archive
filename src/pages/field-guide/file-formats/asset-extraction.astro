@@ -48,7 +48,7 @@ const base = import.meta.env.BASE_URL;
   <p>The browser lists {count(art.record_count)} catalog entries and has image or animation previews for {count(art.preview_count)} of them. Each of the {count(art.formats.NANR)} animation banks includes its native resource and a readable frame timeline. For {count(art.animation_banks_previewed)} banks, the cells and graphics are also bound to a rendered animation preview.</p>
 
   <h2>Nintendo Wi-Fi setup graphics</h2>
-  <p>The outer file <code>dwc/utility.bin</code> contains a second Nintendo file-name and allocation table. It has 394 files, of which 391 use LZ10 compression. A separate inventory identified 384 image, font and palette resources for wireless setup. Those resources are additional to the main game’s 10,826 components.</p>
+  <p>The outer file <code>dwc/utility.bin</code> contains a second Nintendo file-name and allocation table. It has 394 files, of which 391 use LZ10 compression. A separate inventory identified 384 <a href={`${base}/assets/?collection=wifi`}>image, font and palette resources for Nintendo Wi-Fi setup</a>. Those resources are additional to the main game’s 10,826 components.</p>
 
   <h2>Models, textures and animation</h2>
   <p>The scan found 25,646 BMD0 containers with 32,428 named model entries. Of those containers, 464 hold multiple models. A converted GLB is a viewing copy and can serve several occurrences of the same model. The 14,593 standalone BTX0 banks hold 55,928 named texture entries. An embedded texture dictionary in a BMD0 can refer to pixels supplied elsewhere.</p>

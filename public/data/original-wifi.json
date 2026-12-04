@@ -1,0 +1,156 @@
+{
+  "schema": 1,
+  "coverage_href": "/tongari-boushi-to-oshare-na-mahou-tsukai-archive/data/original-wifi-coverage.json",
+  "source": {
+    "romSha256": "f23309b01a333c97fd6da0af64ddc1190f9c61e0d6b4ac2ec5460d59103c9386",
+    "revision": "Japanese Rev 1",
+    "container": "dwc/utility.bin",
+    "containerSha256": "db8ee36170897f60791f713b7669c50a125e62c6ad775fda98466c85fe48e81e"
+  },
+  "records_source": 384,
+  "record_count": 1409,
+  "nested_files": 394,
+  "formats": {
+    "nsc": 267,
+    "ncg": 63,
+    "ncl": 35,
+    "nce": 14,
+    "char": 1,
+    "plt": 1,
+    "NFTR": 3
+  },
+  "categories": [
+    "Nintendo Wi-Fi setup"
+  ],
+  "shards": [
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-wireless%2Findex%2F422cac0c6d9c211f32bf864ab8a941f398684bf442ac589c437424e6fb95b58e.json.gz?alt=media",
+      "count": 301,
+      "kind": "background",
+      "category": "Nintendo Wi-Fi setup",
+      "label": "Nintendo Wi-Fi setup",
+      "status": "preview",
+      "preview_count": 301,
+      "source_first": "dwc/utility.bin/char/eb2Ap.nsc.l",
+      "source_last": "dwc/utility.bin/char/yb5Multi.nsc.l",
+      "formats": [
+        "NSC"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-wireless%2Findex%2F5c8fb74f0ddae65ba0856f04a3ee8f787f80aa558c73a8d6f96b0f7846f2118b.json.gz?alt=media",
+      "count": 63,
+      "kind": "component",
+      "category": "Nintendo Wi-Fi setup",
+      "label": "Nintendo Wi-Fi setup",
+      "status": "preview",
+      "preview_count": 63,
+      "source_first": "dwc/utility.bin/char/ebBgHl.ncg.l",
+      "source_last": "dwc/utility.bin/char/stObjMain.ncg.l",
+      "formats": [
+        "NCG"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-wireless%2Findex%2F9f1fec1e2276947996eac8f04b5d1d3b2ba5eddcde3874ce339581bc4f1f9a89.json.gz?alt=media",
+      "count": 281,
+      "kind": "component",
+      "category": "Nintendo Wi-Fi setup",
+      "label": "Nintendo Wi-Fi setup",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "dwc/utility.bin/char/eb2Ap.nsc.l",
+      "source_last": "dwc/utility.bin/char/yb5Multi.nsc.l",
+      "formats": [
+        "NCE",
+        "NSC"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-wireless%2Findex%2F76fadc36792a1636b4cf2511159220c4394c40de44595038df70f530193d42e8.json.gz?alt=media",
+      "count": 6,
+      "kind": "font",
+      "category": "Nintendo Wi-Fi setup",
+      "label": "Nintendo Wi-Fi setup",
+      "status": "preview",
+      "preview_count": 6,
+      "source_first": "dwc/utility.bin/msg/kc_m.NFTR.l",
+      "source_last": "dwc/utility.bin/msg/lc_s.NFTR.l",
+      "formats": [
+        "NFTR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-wireless%2Findex%2F7471ecba9fc8e0cafd149585bb7fda463e0f7569924ac7460c09f5b3a312b6f0.json.gz?alt=media",
+      "count": 3,
+      "kind": "font",
+      "category": "Nintendo Wi-Fi setup",
+      "label": "Nintendo Wi-Fi setup",
+      "status": "component",
+      "preview_count": 0,
+      "source_first": "dwc/utility.bin/msg/kc_m.NFTR.l",
+      "source_last": "dwc/utility.bin/msg/lc_s.NFTR.l",
+      "formats": [
+        "NFTR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-wireless%2Findex%2Fbc6d243ebb5bf266223ca6c09a6389e16f38ff1d67bc6358ed3e21644f633a7a.json.gz?alt=media",
+      "count": 1,
+      "kind": "icon",
+      "category": "Nintendo Wi-Fi setup",
+      "label": "Nintendo Wi-Fi setup",
+      "status": "preview",
+      "preview_count": 1,
+      "source_first": "dwc/utility.bin/move/banner.char",
+      "source_last": "dwc/utility.bin/move/banner.char",
+      "formats": [
+        "CHAR"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-wireless%2Findex%2Fe33e0eb261ada490dc37008d67105353d3d4fca0ed90330dc26b4566b5b86c36.json.gz?alt=media",
+      "count": 36,
+      "kind": "palette",
+      "category": "Nintendo Wi-Fi setup",
+      "label": "Nintendo Wi-Fi setup",
+      "status": "preview",
+      "preview_count": 36,
+      "source_first": "dwc/utility.bin/char/ebBgStep1.ncl.l",
+      "source_last": "dwc/utility.bin/move/banner.plt",
+      "formats": [
+        "NCL",
+        "PLT"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-wireless%2Findex%2F1a90760dab5b5389c4e3b8fd1727b7525dce0bd5abd56760779104f478c37f0e.json.gz?alt=media",
+      "count": 500,
+      "kind": "sprite",
+      "category": "Nintendo Wi-Fi setup",
+      "label": "Nintendo Wi-Fi setup",
+      "status": "preview",
+      "preview_count": 500,
+      "source_first": "dwc/utility.bin/char/ebMain.nce.l",
+      "source_last": "dwc/utility.bin/char/jbMain.nce.l",
+      "formats": [
+        "NCE"
+      ]
+    },
+    {
+      "url": "https://storage.googleapis.com/download/storage/v1/b/media-library-119506-public/o/assets%2Fds%2Foriginal-wireless%2Findex%2F8d5c5d211f6c1981ed80b6000786894bcb4bd4c328db8a9d67f35aa9ca0665a9.json.gz?alt=media",
+      "count": 218,
+      "kind": "sprite",
+      "category": "Nintendo Wi-Fi setup",
+      "label": "Nintendo Wi-Fi setup",
+      "status": "preview",
+      "preview_count": 218,
+      "source_first": "dwc/utility.bin/char/jbMain.nce.l",
+      "source_last": "dwc/utility.bin/char/stMain.nce.l",
+      "formats": [
+        "NCE"
+      ]
+    }
+  ],
+  "preview_count": 1125
+}
