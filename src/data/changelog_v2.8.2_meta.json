@@ -5,6 +5,6 @@
   "summary": "The first player’s shop draws stocked shelves faster, and stirring causes fewer audio stutters.",
   "previousVersionLabel": "v2.81",
   "counts": {
-    "playerChanges": 8
+    "playerChanges": 9
   }
 }

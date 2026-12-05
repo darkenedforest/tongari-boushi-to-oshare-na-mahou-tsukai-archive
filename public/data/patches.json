@@ -28,6 +28,7 @@
       "headline": "Shop performance and quest fixes",
       "summary": "The first player’s shop draws stocked shelves faster, and stirring causes fewer audio stutters.",
       "changes": [
+        "Fixed an issue that could keep the original v2.8.2 release from starting with nds-bootstrap.",
         "Stocked shelves draw faster in the first player’s shop.",
         "Reduced audio stutters while stirring.",
         "Reduced the pause when a shopper chooses a route.",
@@ -39,24 +40,24 @@
       ],
       "changelogUrl": "/changelog/v2.8.2/",
       "revGuidance": "Apply this patch to a clean Japanese DS ROM. Choose the download that matches its MD5.",
-      "patchedRomSha256": "638f57b2e8160795f845411ddacc6ccc3b71bfdc24e8fe1b92b2a6b5ab7e95e4",
-      "patchedRomMd5": "458e5b7aa04a8b100973aad56e8b2097",
+      "patchedRomSha256": "7db25a884f1862099f6e2a2250efd018ab95f659abbfb5afd4154a4ac1ed7ebf",
+      "patchedRomMd5": "bb2d3bd520a1e76ee6e5618278bf5ae5",
       "downloads": [
         {
           "label": "Japanese Rev 0",
           "romMd5": "a37fc3e00813fd05d47cd770e4f9e958",
           "isLocal": true,
-          "url": "https://storage.googleapis.com/media-library-119506-public/patches/ds/tongari-boushi-en-v2.8.2-rev0.xdelta",
-          "patchSizeBytes": 21583578,
-          "patchSha256": "b9ff74bf17297994a1658da52593227b209340f53ffa72262203c2f96e288799"
+          "url": "https://storage.googleapis.com/media-library-119506-public/patches/ds/tongari-boushi-en-v2.8.2-fixed-rev0.xdelta",
+          "patchSizeBytes": 21583560,
+          "patchSha256": "820892bed998197717394602a6dc2588dd089e1d84dc0c49f96e0b2e0f8ed49a"
         },
         {
           "label": "Japanese Rev 1",
           "romMd5": "bef1d8ad5f80ceb8886331ecf33bc467",
           "isLocal": true,
-          "url": "https://storage.googleapis.com/media-library-119506-public/patches/ds/tongari-boushi-en-v2.8.2-rev1.xdelta",
-          "patchSizeBytes": 10420481,
-          "patchSha256": "8271bc513216dc6164833a8f75508cb6cfdb5dc4bafd079cd7903e430305739e"
+          "url": "https://storage.googleapis.com/media-library-119506-public/patches/ds/tongari-boushi-en-v2.8.2-fixed-rev1.xdelta",
+          "patchSizeBytes": 10420452,
+          "patchSha256": "83db1d60505388eb03df66d8b3003c27af989fb18c42406a5fb80df3863771e2"
         }
       ]
     },
