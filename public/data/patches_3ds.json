@@ -24,7 +24,7 @@
         {
           "label": "English (.xdelta)",
           "isLocal": true,
-          "url": "https://github.com/darkenedforest/tongari-boushi-to-oshare-na-mahou-tsukai-archive/releases/download/3ds-en-v1.5.1/tongari-boushi-eng-v1.5.1.xdelta",
+          "url": "https://storage.googleapis.com/media-library-119506-public/patches/3ds/tongari-boushi-eng-v1.5.1.xdelta",
           "patchSizeBytes": 18047841,
           "patchSha256": "bbe24679b476695130a1f8e88bdf1ef218508e52167bb99efbd7de36c741a649",
           "romMd5": "343ea3fceb37e6c690b0e2e815a40a7b"
