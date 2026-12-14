@@ -16,8 +16,9 @@ are versioned and never reused).
 For every file it prints the fields a downloads[] entry needs: url,
 patchSizeBytes, patchSha256. Fill in label / romMd5 yourself.
 
-Auth: a Google access token in GCS_ACCESS_TOKEN, or taken from
-`gcloud auth print-access-token`.
+Auth: GCS_ACCESS_TOKEN takes precedence. For 3DS uploads on Windows, use
+the saved publisher credential when available. Other installations use
+gcloud. Dry runs never request credentials.
 """
 from __future__ import annotations
 
@@ -38,10 +39,46 @@ BUCKET = "media-library-119506-public"
 PUBLIC_BASE = f"https://storage.googleapis.com/{BUCKET}/"
 
 
-def token() -> str:
+def windows_3ds_token() -> str | None:
+    """Read a gzip-packed service account from Windows Credential Manager."""
+    if sys.platform != "win32":
+        return None
+    try:
+        import win32cred
+        import pywintypes
+    except ImportError:
+        return None
+    try:
+        credential = win32cred.CredRead("tongari-3ds-publisher", win32cred.CRED_TYPE_GENERIC)
+    except pywintypes.error as exc:
+        if exc.winerror == 1168:  # ERROR_NOT_FOUND
+            return None
+        raise
+
+    import gzip
+    from google.auth.transport.requests import Request
+    from google.oauth2.service_account import Credentials
+
+    info = json.loads(gzip.decompress(credential["CredentialBlob"]))
+    if (info["type"] != "service_account" or
+            info["client_email"] != credential["UserName"] or
+            info["project_id"] != BUCKET.removesuffix("-public") or
+            info["token_uri"] != "https://oauth2.googleapis.com/token"):
+        raise ValueError("Unexpected 3DS publisher credential")
+    account = Credentials.from_service_account_info(
+        info, scopes=["https://www.googleapis.com/auth/devstorage.read_write"])
+    account.refresh(Request())
+    return account.token
+
+
+def token(game: str | None = None) -> str:
     tok = os.environ.get("GCS_ACCESS_TOKEN", "").strip()
     if tok:
         return tok
+    if game == "3ds":
+        saved = windows_3ds_token()
+        if saved:
+            return saved
     exe = shutil.which("gcloud") or shutil.which("gcloud.cmd") or "gcloud"
     return subprocess.run([exe, "auth", "print-access-token"], capture_output=True, text=True,
                           check=True).stdout.strip()
@@ -70,7 +107,7 @@ def upload(h: dict, name: str, data: bytes, filename: str) -> None:
             f"--{boundary}\r\nContent-Type: application/octet-stream\r\n\r\n").encode() + data + \
         f"\r\n--{boundary}--\r\n".encode()
     req = urllib.request.Request(
-        f"https://storage.googleapis.com/upload/storage/v1/b/{BUCKET}/o?uploadType=multipart",
+        f"https://storage.googleapis.com/upload/storage/v1/b/{BUCKET}/o?uploadType=multipart&ifGenerationMatch=0",
         data=body, method="POST",
         headers={**h, "Content-Type": f"multipart/related; boundary={boundary}"})
     urllib.request.urlopen(req, timeout=600).close()
@@ -83,7 +120,7 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="hash and print only; upload nothing")
     args = ap.parse_args()
 
-    h = {} if args.dry_run else {"Authorization": f"Bearer {token()}"}
+    h = {} if args.dry_run else {"Authorization": f"Bearer {token(args.game)}"}
     out = []
     for f in args.files:
         data = f.read_bytes()
