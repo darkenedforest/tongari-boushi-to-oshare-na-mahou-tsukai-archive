@@ -9,6 +9,10 @@
 4. Score the criteria below independently. FAIL blocks acceptance; UNKNOWN means not accepted. Keep a visible defect list, prioritize glaring quality issues, fix, re-record, compare before/after and retest adjacent paths and mobile. Don't hide defects behind a WIP label and declare visual pass.
 5. Deliver verified milestones only when actual visual experience improved; explain remaining failures. No production deployment until complete game and archived features pass end to end.
 
+## Player-eye review (required before reading assertions)
+- First run the affected flow as a new player using the visible controls and dialogue, without debug buttons, direct state injection, preselected script destinations, or developer knowledge of the expected outcome. Explore nearby routes and try ordinary mistakes, not only the happy path. Use a separate clean run for scripted regression assertions.
+- Review the resulting footage at normal speed, as a player would see it, before reading browser or state logs. Ask whether the scene actually looks and behaves like the source game, whether the next action is obvious, and whether anything breaks the illusion. Compare equivalent source and browser sequences. Then inspect frame-by-frame where necessary. If continuous review is unavailable, mark motion/feel unverified and do not pass it based on sparse screenshots.
+- Acceptance requires two distinct results: **technical regression PASS** and **player-eye PASS**. Any readily visible defect (including text covering artwork, poor camera composition, clipping, broken staging or confusing feedback) fails player-eye acceptance even if every assertion passes. Report the top visible defects before low-level details. Do not use a passing screenshot, video, or test count as proof that unrelated scenes are ready.
 ## Mandatory criteria
 | Area | Pass means |
 |---|---|
