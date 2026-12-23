@@ -141,11 +141,13 @@ V screen_ray(const CameraProfile& profile,float x,float y,int width,int height){
 }
 }
 
-bool Renderer::load_asset(const std::string& path,std::vector<Draw>& destination){
+bool Renderer::load_asset(const std::string& path,std::vector<Draw>& destination,ActorIdle* idle){
     Json asset=Json::parse(bytes(path));
     auto geometry=bytes(asset.at("geometry").at("path").get<std::string>());
-    const bool animated=asset.contains("motion");
-    if(animated){
+    const bool player_motion=asset.contains("motion");
+    const bool npc_motion=idle&&asset.contains("npc_idle");
+    const bool animated=player_motion||npc_motion;
+    if(player_motion){
         const auto& motion=asset.at("motion");
         auto packed=bytes(motion.at("path").get<std::string>());
         motion_vertex_count_=motion.at("vertex_count").get<std::size_t>();
@@ -168,6 +170,17 @@ bool Renderer::load_asset(const std::string& path,std::vector<Draw>& destination
             motion_clips_[it.key()]=clip;
         }
         if(!motion_clips_.count("idle")||!motion_clips_.count("walk")||!motion_clips_.count("run"))throw std::runtime_error("Selected original gait clips missing");
+    }
+    if(npc_motion){
+        const auto& motion=asset.at("npc_idle");
+        const auto packed=bytes(motion.at("path").get<std::string>());
+        idle->vertex_count=motion.at("vertex_count").get<std::size_t>();
+        idle->sample_count=motion.at("sample_count").get<int>();
+        idle->rate=motion.at("samples_per_second").get<float>();
+        const auto stride=idle->vertex_count*6*sizeof(float);
+        if(!idle->vertex_count||idle->sample_count<2||!(idle->rate>0.f)||stride!=motion.at("sample_stride_bytes").get<std::size_t>()||packed.size()!=stride*static_cast<std::size_t>(idle->sample_count))throw std::runtime_error("Invalid original NPC idle sample extent");
+        idle->samples.resize(packed.size()/sizeof(float));
+        std::memcpy(idle->samples.data(),packed.data(),packed.size());
     }
     for(auto it=asset.at("textures").begin();it!=asset.at("textures").end();++it){
         const auto& t=it.value();auto filename=t.at("path").get<std::string>();
@@ -199,12 +212,13 @@ bool Renderer::load_asset(const std::string& path,std::vector<Draw>& destination
         if(source.contains("camera_cutaway_z_below"))draw.camera_cutaway_z_below=source.at("camera_cutaway_z_below").get<std::array<float,2>>();
         draw.field_curve=source.value("field_curve",0);if(source.contains("origin"))draw.origin=source.at("origin").get<V>();
         draw.dorm_door=source.value("model",std::string())=="ryo00"&&source.value("mesh",std::string())=="door_11"&&draw.origin==V{76.5f,3.f,41.5f};
+        draw.dorm_glow=source.value("model",std::string())=="ryo00"&&source.value("mesh",std::string())=="yami_oku_obj_00"&&source.value("material",std::string())=="mat_win"&&draw.origin==V{76.5f,3.f,41.5f};
         if(draw.field_curve==2){
             auto [it,added]=instances.emplace(draw.origin,static_cast<int>(field_instances_.size()));
             if(added){FieldInstance instance;instance.origin=draw.origin;field_instances_.push_back(instance);}
             draw.field_instance=it->second;
         }
-        if(animated&&motion_components_per_vertex_==6&&stride!=14)throw std::runtime_error("Animated normals require a G4 vertex layout");
+        if(animated&&(npc_motion||motion_components_per_vertex_==6)&&stride!=14)throw std::runtime_error("Animated normals require a G4 vertex layout");
         draw.vertex_stride=stride;
         if(animated){draw.vertices.resize(vc*stride);std::memcpy(draw.vertices.data(),geometry.data()+vo,vc*stride*sizeof(float));motion_offset+=vc;}
         for(std::size_t i=0;i<vc;++i){
@@ -233,7 +247,7 @@ bool Renderer::load_asset(const std::string& path,std::vector<Draw>& destination
         if(stride==14){glVertexAttribPointer(3,2,GL_FLOAT,GL_FALSE,stride*sizeof(float),reinterpret_cast<void*>(9*sizeof(float)));glEnableVertexAttribArray(3);glVertexAttribPointer(4,3,GL_FLOAT,GL_FALSE,stride*sizeof(float),reinterpret_cast<void*>(11*sizeof(float)));glEnableVertexAttribArray(4);}
         destination.push_back(draw);
     }
-    if(animated&&motion_offset!=motion_vertex_count_)throw std::runtime_error("Original player motion/mesh vertex count differs");
+    if(animated&&motion_offset!=(npc_motion?idle->vertex_count:motion_vertex_count_))throw std::runtime_error("Original player motion/mesh vertex count differs");
     return !destination.empty();
 }
 
@@ -281,6 +295,30 @@ void Renderer::animate_player(const RenderCharacter& character,double time){
     }
 }
 
+void Renderer::animate_actor(SceneActor& actor,double time){
+    const auto& motion=actor.idle;
+    if(motion.samples.empty())return;
+    const auto loop=static_cast<float>(motion.sample_count-1);
+    float phase=std::fmod(static_cast<float>(time)*motion.rate+actor.position[0]*.29f+actor.position[2]*.17f,loop);
+    if(phase<0.f)phase+=loop;
+    const auto first=static_cast<std::size_t>(std::floor(phase));
+    const float weight=phase-static_cast<float>(first);
+    const auto stride=motion.vertex_count*6;
+    for(auto& draw:actor.draws){
+        for(std::size_t vertex=0;vertex<draw.vertices.size()/draw.vertex_stride;++vertex){
+            const auto offset=(draw.motion_vertex_offset+vertex)*6;
+            for(std::size_t axis=0;axis<3;++axis){
+                for(std::size_t component=0;component<2;++component){
+                    const auto at=offset+axis+3*component;
+                    const auto value=motion.samples[first*stride+at]*(1.f-weight)+motion.samples[(first+1)*stride+at]*weight;
+                    draw.vertices[vertex*draw.vertex_stride+(component?11:0)+axis]=value;
+                }
+            }
+        }
+        glBindBuffer(GL_ARRAY_BUFFER,draw.vertex_buffer);
+        glBufferSubData(GL_ARRAY_BUFFER,0,static_cast<GLsizeiptr>(draw.vertices.size()*sizeof(float)),draw.vertices.data());
+    }
+}
 bool Renderer::init(){
     try{
         const char* vs=R"(#version 300 es
@@ -323,7 +361,7 @@ vec4 texel=texture(source_texture,texcoord);if(layered!=0){vec4 skin=texture(sec
         const auto actors=Json::parse(bytes("assets/world/npcs.json"));
         for(const auto& source:actors.at("actors")){
             SceneActor actor;actor.scene=source.at("scene");actor.position=source.at("position").get<V>();actor.heading=source.value("heading",0.f);
-            if(!load_asset(source.at("model"),actor.draws))return false;
+            if(!load_asset(source.at("model"),actor.draws,&actor.idle))return false;
             scene_actors_.push_back(std::move(actor));
         }
         return load_asset("assets/scenes/gateway_hall/scene.json",world_draws_)&&
@@ -446,6 +484,8 @@ void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,co
             const auto& front=draw.camera_cutaway_z_below;
             opacity*=std::clamp((focus->z-front[0])/std::max(.01f,front[1]-front[0]),0.f,1.f);
         }
+        // The native illuminated backing is inside the door, not a piece of its closed surface.
+        if(draw.dorm_glow&&(dorm_door_frame_<.5f||dorm_door_frame_>=49.5f))return;
         if(opacity<.002f)return;
         if(environment&&scene==exterior_scene&&(std::abs(draw.center[0]-cx)>std::max(12.f,aspect*8)+draw.radius||draw.center[2]<eye[2]-38-draw.radius||draw.center[2]>eye[2]+12+draw.radius))return;
         glUniform1i(field_mode_,curve);glUniform1f(field_eye_z_,eye[2]);
@@ -455,6 +495,8 @@ void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,co
         if(draw.dorm_door&&curve==2){const float sample=std::clamp(dorm_door_frame_*2.f,0.f,100.f);const auto first=static_cast<std::size_t>(sample),next=std::min(first+1,dorm_door_motion_.size()-1);const float t=sample-first;for(int i=0;i<16;++i)model_transform[i]=dorm_door_motion_[first][i]+(dorm_door_motion_[next][i]-dorm_door_motion_[first][i])*t;}
         glUniformMatrix4fv(model_uniform_,1,GL_FALSE,model_transform.data());
         if(draw.blend||opacity<.999f){glEnable(GL_BLEND);glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);glDepthMask(GL_FALSE);}else{glDisable(GL_BLEND);glDepthMask(GL_TRUE);}
+        // Keep the source-colored backing behind the actor without carving the actor at its flat plane.
+        if(draw.dorm_glow)glDepthMask(GL_FALSE);
         if(draw.cull){glEnable(GL_CULL_FACE);glCullFace(GL_BACK);}else glDisable(GL_CULL_FACE);
         glUniform1i(layered_uniform_,draw.layered?1:0);
         if(draw.layered){glActiveTexture(GL_TEXTURE1);glBindTexture(GL_TEXTURE_2D,draw.texture2);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,draw.wrap_u);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,draw.wrap_v);}
@@ -481,8 +523,9 @@ void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,co
         return distance(a)>distance(b);
     });
     if(scene!=exterior_scene)for(const auto* draw:translucent)submit(*draw,identity,true);
-    for(const auto& actor:scene_actors_){
+    for(auto& actor:scene_actors_){
         if(actor.scene!=scene||(scene==14&&std::abs(cy-actor.position[1])>=3.f))continue;
+        animate_actor(actor,time);
         const auto transform=placement(actor.position[0],actor.position[1],actor.position[2],actor.heading);
         for(const auto& draw:actor.draws)if(!draw.blend)submit(draw,transform,false);
         for(const auto& draw:actor.draws)if(draw.blend)submit(draw,transform,false);

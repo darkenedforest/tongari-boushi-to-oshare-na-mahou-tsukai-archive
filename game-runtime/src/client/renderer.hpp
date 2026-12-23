@@ -29,7 +29,7 @@ class Renderer {
         GLuint vao{}, vertex_buffer{}, index_buffer{}, texture{}, texture2{};
         GLsizei count{};
         GLenum wrap_u{GL_REPEAT}, wrap_v{GL_REPEAT};
-        bool blend{}, cull{}, coplanar_decal{}, source_tint{}, layered{}, dorm_door{};
+        bool blend{}, cull{}, coplanar_decal{}, source_tint{}, layered{}, dorm_door{}, dorm_glow{};
         float alpha_cutoff{};
         std::array<float,2> camera_cutaway_above{10000,10001};
         std::array<float,2> camera_cutaway_z_below{-10001,-10000};
@@ -69,7 +69,8 @@ class Renderer {
     std::vector<std::array<float,16>> dorm_door_motion_;
     float dorm_door_frame_{};
     std::vector<Draw> world_draws_, room_draws_, garden_draws_, field_draws_, player_draws_;
-    struct SceneActor {int scene{};std::array<float,3> position{};float heading{};std::vector<Draw> draws;};
+    struct ActorIdle {std::vector<float> samples;std::size_t vertex_count{};int sample_count{};float rate{};};
+    struct SceneActor {int scene{};std::array<float,3> position{};float heading{};std::vector<Draw> draws;ActorIdle idle;};
     std::vector<SceneActor> scene_actors_;
     std::unordered_map<int,std::vector<Draw>> indoor_draws_;
     std::unordered_map<int,std::array<float,4>> indoor_bounds_;
@@ -81,9 +82,10 @@ class Renderer {
     std::vector<float> motion_positions_;
     std::size_t motion_vertex_count_{},motion_components_per_vertex_{3};
     float transition_seconds_{.15f};
-    bool load_asset(const std::string& path,std::vector<Draw>& destination);
+    bool load_asset(const std::string& path,std::vector<Draw>& destination,ActorIdle* idle=nullptr);
     std::vector<float> sample_pose(const MotionClip& clip,float phase) const;
     void animate_player(const RenderCharacter& character,double time);
+    void animate_actor(SceneActor& actor,double time);
 public:
     bool init();
     void set_removed_objects(const std::vector<std::string>& ids){removed_objects_.clear();removed_objects_.insert(ids.begin(),ids.end());}
