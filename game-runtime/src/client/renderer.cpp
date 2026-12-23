@@ -231,6 +231,7 @@ bool Renderer::load_asset(const std::string& path,std::vector<Draw>& destination
         draw.wrap_u=wrapping(source.value("wrap_u",2));draw.wrap_v=wrapping(source.value("wrap_v",2));
         draw.blend=source.value("blend",false);draw.cull=source.value("cull",std::string())=="BackFace";
         draw.coplanar_decal=source.value("coplanar_decal",false);
+        draw.contact_shadow=source.value("contact_shadow",false);
         const auto& alpha=source.at("alpha_test_raw");draw.alpha_cutoff=!alpha.empty()&&(alpha[0].get<int>()&1)?0.5f:0.f;
         auto texture_name=source.at("texture").get<std::string>();
         draw.texture=textures_.at(asset.at("textures").at(texture_name).at("path").get<std::string>());
@@ -368,7 +369,8 @@ vec4 texel=texture(source_texture,texcoord);if(layered!=0){vec4 skin=texture(sec
                load_asset("assets/scenes/pc_room_00/scene.json",room_draws_)&&
                load_asset("assets/scenes/ryo_garden/scene.json",garden_draws_)&&
                load_asset("assets/scenes/dorm_exterior/scene.json",field_draws_)&&
-               load_asset("assets/characters/player/player.json",player_draws_);
+               load_asset("assets/characters/player/player.json",player_draws_)&&
+               load_asset("assets/characters/shadow/shadow.json",shadow_draws_);
     }catch(const std::exception& e){std::cerr<<"Original-world renderer: "<<e.what()<<'\n';return false;}
 }
 
@@ -476,7 +478,7 @@ void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,co
     glUseProgram(program_);glUniform1i(texture_,0);glUniform1i(texture2_,1);glUniform1f(fade_uniform_,fade_);glActiveTexture(GL_TEXTURE0);
     auto submit=[&](const Draw& draw,const M& transform,bool environment){
         if(environment&&!draw.interaction_id.empty()&&removed_objects_.count(draw.interaction_id))return;
-        const int curve=scene==exterior_scene?(environment?draw.field_curve:2):0;
+        const int curve=scene==exterior_scene?(environment?draw.field_curve:draw.contact_shadow?1:2):0;
         float opacity=curve&&environment&&draw.field_instance>=0?field_instances_[draw.field_instance].opacity:1.f;
         if(environment&&focus){
             const auto& cutaway=draw.camera_cutaway_above;
@@ -523,6 +525,15 @@ void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,co
         return distance(a)>distance(b);
     });
     if(scene!=exterior_scene)for(const auto* draw:translucent)submit(*draw,identity,true);
+    // Render the original common ground decal before character bodies. Outdoors
+    // it follows the curved floor, never the rigid standing-object transform.
+    auto shadow_at=[&](V p){
+        if(scene==exterior_scene){const float h=field_surface_.height(p[0],p[2]);if(std::abs(h-p[1])>.25f)return;p[1]=h;}
+        const M transform=placement(p[0],p[1],p[2],0.f);
+        for(const auto& draw:shadow_draws_)submit(draw,transform,false);
+    };
+    for(const auto& actor:scene_actors_)if(actor.scene==scene&&(scene!=14||std::abs(cy-actor.position[1])<3.f))shadow_at(actor.position);
+    for(const auto& character:characters)if(character.scene==scene)shadow_at({character.x,character.y,character.z});
     for(auto& actor:scene_actors_){
         if(actor.scene!=scene||(scene==14&&std::abs(cy-actor.position[1])>=3.f))continue;
         animate_actor(actor,time);
