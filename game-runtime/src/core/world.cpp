@@ -249,8 +249,56 @@ Vec2 World::resolve_contact(int scene,Vec2 from,Vec2 candidate,float elevation) 
     return candidate;
 }
 
+bool World::load_residents(const Json& source){
+    std::vector<Resident> loaded;
+    for(const auto& row:source.at("actors")){
+        Resident r;r.id=row.at("id");r.name=row.at("name");r.scene=row.at("scene");
+        const auto p=row.at("position").get<std::array<float,3>>();r.position={p[0],p[2]};r.elevation=p[1];
+        r.heading=row.at("heading");r.speed=row.at("speed");r.wait_seconds=row.at("wait_seconds");
+        if(r.scene!=exterior_scene||r.id.empty()||r.name.empty()||!(r.speed>0&&r.speed<=4.1f)||!(r.wait_seconds>=0&&r.wait_seconds<=10))return false;
+        for(const auto& q:row.at("route")){auto pt=q.get<std::array<float,2>>();r.path.push_back({pt[0],pt[1]});}
+        if(r.path.size()<2||r.path.size()>20||distance2(r.position,r.path.front())>.0001f)return false;
+        // Validate every short segment against real field height and collision, not a drawn path.
+        for(std::size_t i=0;i<r.path.size();++i){const auto a=r.path[i],b=r.path[(i+1)%r.path.size()];
+            const auto n=static_cast<int>(std::ceil(std::sqrt(distance2(a,b))/.1f));if(n<1||n>2000)return false;
+            for(int j=0;j<=n;++j){float f=static_cast<float>(j)/n;Vec2 q{a.x+(b.x-a.x)*f,a.z+(b.z-a.z)*f};
+                if(!std::isfinite(q.x)||!std::isfinite(q.z)||q.x<field_.bounds[0]||q.x>=field_.bounds[1]||q.z<field_.bounds[2]||q.z>=field_.bounds[3]||std::abs(field_.height(q.x,q.z)-r.elevation)>.05f||distance2(q,resolve_contact(r.scene,q,q,r.elevation))>.0001f)return false;
+            }
+        }
+        if(std::any_of(loaded.begin(),loaded.end(),[&](const Resident& other){return other.id==r.id;}))return false;
+        loaded.push_back(std::move(r));
+    }
+    residents_=std::move(loaded);return true;
+}
+void World::step_residents(){
+    for(auto& r:residents_){
+        r.gait=0;if(r.wait>0){r.wait=std::max(0.f,r.wait-tick_seconds);continue;}
+        const auto goal=r.path[r.next];Vec2 delta{goal.x-r.position.x,goal.z-r.position.z};const float d=length(delta);
+        if(d<.001f){r.next=(r.next+1)%r.path.size();r.wait=r.wait_seconds;continue;}
+        float step=std::min(d,r.speed*tick_seconds);Vec2 next{r.position.x+delta.x/d*step,r.position.z+delta.z/d*step};
+        auto blocked=[&](Vec2 other,float y,int scene){return scene==r.scene&&std::abs(y-r.elevation)<.5f&&distance2(next,other)<.81f&&distance2(next,other)<distance2(r.position,other);};
+        bool stop=false;for(const auto& [id,c]:characters)if(!c.traveling()&&blocked(c.position,c.elevation,c.scene))stop=true;
+        for(const auto& other:residents_)if(other.id!=r.id&&blocked(other.position,other.elevation,other.scene))stop=true;
+        if(stop||distance2(next,resolve_contact(r.scene,r.position,next,r.elevation))>.0001f)continue;
+        r.heading=std::atan2(delta.x,delta.z);r.position=next;r.gait=1;
+    }
+}
+Vec2 World::resident_contact(const Character& c,Vec2 candidate) const{
+    auto same_level=[&](const Resident& r){return r.scene==c.scene&&std::abs(r.elevation-c.elevation)<.5f;};
+    bool changed=false;
+    for(const auto& r:residents_){
+        if(!same_level(r)||distance2(candidate,r.position)>=.81f||distance2(candidate,r.position)>=distance2(c.position,r.position))continue;
+        Vec2 d{candidate.x-r.position.x,candidate.z-r.position.z};float n=length(d);
+        if(n<1e-5f){d={c.position.x-r.position.x,c.position.z-r.position.z};n=length(d);}
+        if(n<1e-5f)return c.position;
+        candidate={r.position.x+d.x/n*.901f,r.position.z+d.z/n*.901f};changed=true;
+    }
+    if(changed)candidate=resolve_contact(c.scene,c.position,candidate,c.elevation);
+    for(const auto& r:residents_)if(same_level(r)&&distance2(candidate,r.position)<.81f&&distance2(candidate,r.position)<distance2(c.position,r.position))return c.position;
+    return candidate;
+}
 void World::step(){
-    ++tick;
+    ++tick;step_residents();
     for(auto& [id,c]:characters){
         if(c.dialogue_locked){c.input={};c.velocity={};c.running=false;continue;}
         if(c.traveling()){step_travel(c);continue;}
@@ -302,6 +350,10 @@ void World::step(){
         }
         if(changed_scene)continue;
         proposed=resolve_contact(c.scene,c.position,proposed,c.elevation);
+        const auto before_resident=proposed;
+        proposed=resident_contact(c,proposed);
+        if(distance2(before_resident,proposed)>.000001f)
+            c.velocity={(proposed.x-c.position.x)/tick_seconds,(proposed.z-c.position.z)/tick_seconds};
         if(c.scene==14){c.position.x=std::clamp(proposed.x,1.f,29.f);c.position.z=std::clamp(proposed.z,.5f,11.f);}
         else if(c.scene==22||c.scene==24){c.position.x=std::clamp(proposed.x,1.1f,8.9f);c.position.z=std::clamp(proposed.z,1.1f,14.2f);}
         else if(interiors_.count(c.scene)){
@@ -347,7 +399,8 @@ Json World::snapshot(const std::string& id,bool baseline) const{
     Json props=Json::array();for(const auto& o:objects)props.push_back({{"id",o.id},{"kind",o.kind},
         {"x",o.position.x},{"y",o.elevation},{"z",o.position.z},{"scene",o.scene},{"version",o.version}});
     const auto actor=characters.find(id);const int scene=actor==characters.end()?14:actor->second.scene;
+    Json residents=Json::array();for(const auto& r:residents_)if(r.scene==scene)residents.push_back({{"id",r.id},{"name",r.name},{"scene",r.scene},{"x",r.position.x},{"y",r.elevation},{"z",r.position.z},{"heading",r.heading},{"gait",r.gait}});
     return {{"type",baseline?"baseline":"snapshot"},{"protocol",protocol_version},{"tick",tick},{"self",id},{"scene",scene},
-        {"characters",entities},{"objects",props},{"online",characters.size()},{"content","dorm-exterior-wip-1"}};
+        {"characters",entities},{"objects",props},{"residents",residents},{"online",characters.size()},{"content","dorm-exterior-wip-1"}};
 }
 }

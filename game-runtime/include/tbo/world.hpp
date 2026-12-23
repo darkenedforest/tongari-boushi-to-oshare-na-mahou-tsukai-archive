@@ -42,6 +42,7 @@ public:
     bool load_collision(const Json& source);
     bool load_scene_collision(int scene, const Json& source);
     bool load_routes(const Json& source,bool append=false);
+    bool load_residents(const Json& source);
     bool enter_route(const std::string& id, const std::string& route_id);
     bool join(Character character);
     void leave(const std::string& id);
@@ -63,6 +64,10 @@ private:
     FieldSurface field_;
     std::unordered_map<int,InteriorSurface> interiors_;
     std::vector<Route> routes_;
+    struct Resident {std::string id,name;int scene{};Vec2 position{};float elevation{},heading{},speed{},wait_seconds{},wait{};int gait{};std::size_t next{1};std::vector<Vec2> path;};
+    std::vector<Resident> residents_;
+    void step_residents();
+    Vec2 resident_contact(const Character& c,Vec2 candidate) const;
     float collision_radius_{2458.f/4096};
     std::unordered_map<std::int64_t,std::vector<const Character*>> cells_;
     Vec2 resolve_contact(int scene,Vec2 from,Vec2 candidate,float elevation=0) const;

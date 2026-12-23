@@ -84,9 +84,10 @@ void receive(Json j){
             self_id=j["self"];last_tick=j["tick"];objects=j["objects"];
             std::vector<std::string> removed_objects;for(const auto& object:objects)if(object.value("kind","")=="pickup"&&object.value("version",0ull)>0)removed_objects.push_back(object.at("id").get<std::string>());
             renderer.set_removed_objects(removed_objects);
+            renderer.set_residents(j.value("residents",Json::array()));
             const int scene=j.value("scene",14);
             if(scene!=current_scene){current_scene=scene;auto self=characters.find(self_id);if(self!=characters.end()){self->second.x=self->second.target_x;self->second.y=self->second.target_y;self->second.z=self->second.target_z;camera_x=self->second.x;camera_y=self->second.y;camera_z=self->second.z;}}
-            auto summary=Json{{"online",j["online"]},{"tick",last_tick},{"visible",characters.size()},{"scene",current_scene}}; if(auto it=local_world.characters.find("player");it!=local_world.characters.end()){const auto& c=it->second;summary["checkpoint"]={c.scene,c.position.x,c.elevation,c.position.z};summary["traveling"]=c.traveling()||c.stair_phase>=0;} notify("world",summary.dump().c_str());
+            auto summary=Json{{"online",j["online"]},{"tick",last_tick},{"visible",characters.size()},{"scene",current_scene},{"residents",j.value("residents",Json::array())}}; if(auto it=local_world.characters.find("player");it!=local_world.characters.end()){const auto& c=it->second;summary["checkpoint"]={c.scene,c.position.x,c.elevation,c.position.z};summary["traveling"]=c.traveling()||c.stair_phase>=0;} notify("world",summary.dump().c_str());
         }else{
             if(type=="dialogue"){
                 dialogue_active=j.value("active",false);dialogue_phase=j.value("phase","");
@@ -292,6 +293,7 @@ int main(int,char**){if(!SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO))return 1;SDL_Se
                 if(!local_world.load_scene_collision(row.at("id"),read(row.at("collision").get<std::string>())))return 5;
             if(!local_world.load_routes(read("assets/world/"+group+"_routes.json"),true))return 5;
         }
+        if(!local_world.load_residents(read("assets/world/residents.json"))){notify("error","Invalid resident routes");return 5;}
         const auto registry=read("assets/world/npcs.json");
         for(const auto& npc:registry.at("actors")){
             auto pos=npc.at("position").get<std::array<float,3>>();float range=3;

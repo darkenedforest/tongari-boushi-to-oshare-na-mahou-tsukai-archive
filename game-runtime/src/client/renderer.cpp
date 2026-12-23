@@ -141,7 +141,7 @@ V screen_ray(const CameraProfile& profile,float x,float y,int width,int height){
 }
 }
 
-bool Renderer::load_asset(const std::string& path,std::vector<Draw>& destination,ActorIdle* idle){
+bool Renderer::load_asset(const std::string& path,std::vector<Draw>& destination,ActorIdle* idle,ActorIdle* walk){
     Json asset=Json::parse(bytes(path));
     auto geometry=bytes(asset.at("geometry").at("path").get<std::string>());
     const bool player_motion=asset.contains("motion");
@@ -171,17 +171,14 @@ bool Renderer::load_asset(const std::string& path,std::vector<Draw>& destination
         }
         if(!motion_clips_.count("idle")||!motion_clips_.count("walk")||!motion_clips_.count("run"))throw std::runtime_error("Selected original gait clips missing");
     }
-    if(npc_motion){
-        const auto& motion=asset.at("npc_idle");
-        const auto packed=bytes(motion.at("path").get<std::string>());
-        idle->vertex_count=motion.at("vertex_count").get<std::size_t>();
-        idle->sample_count=motion.at("sample_count").get<int>();
-        idle->rate=motion.at("samples_per_second").get<float>();
-        const auto stride=idle->vertex_count*6*sizeof(float);
-        if(!idle->vertex_count||idle->sample_count<2||!(idle->rate>0.f)||stride!=motion.at("sample_stride_bytes").get<std::size_t>()||packed.size()!=stride*static_cast<std::size_t>(idle->sample_count))throw std::runtime_error("Invalid original NPC idle sample extent");
-        idle->samples.resize(packed.size()/sizeof(float));
-        std::memcpy(idle->samples.data(),packed.data(),packed.size());
-    }
+    auto actor_motion=[&](const char* key,ActorIdle* clip){
+        const auto& motion=asset.at(key);const auto packed=bytes(motion.at("path").get<std::string>());
+        clip->vertex_count=motion.at("vertex_count").get<std::size_t>();clip->sample_count=motion.at("sample_count").get<int>();clip->rate=motion.at("samples_per_second").get<float>();
+        const auto stride=clip->vertex_count*6*sizeof(float);
+        if(!clip->vertex_count||clip->sample_count<2||!(clip->rate>0.f)||stride!=motion.at("sample_stride_bytes").get<std::size_t>()||packed.size()!=stride*static_cast<std::size_t>(clip->sample_count))throw std::runtime_error("Invalid original NPC motion sample extent");
+        clip->samples.resize(packed.size()/sizeof(float));std::memcpy(clip->samples.data(),packed.data(),packed.size());
+    };
+    if(npc_motion){actor_motion("npc_idle",idle);if(walk&&asset.contains("npc_walk")){actor_motion("npc_walk",walk);if(walk->vertex_count!=idle->vertex_count)throw std::runtime_error("NPC gait vertex mismatch");}}
     for(auto it=asset.at("textures").begin();it!=asset.at("textures").end();++it){
         const auto& t=it.value();auto filename=t.at("path").get<std::string>();
         if(textures_.count(filename))continue;
@@ -298,7 +295,7 @@ void Renderer::animate_player(const RenderCharacter& character,double time){
 }
 
 void Renderer::animate_actor(SceneActor& actor,double time){
-    const auto& motion=actor.idle;
+    const auto& motion=actor.gait&&!actor.walk.samples.empty()?actor.walk:actor.idle;
     if(motion.samples.empty())return;
     const auto loop=static_cast<float>(motion.sample_count-1);
     float phase=std::fmod(static_cast<float>(time)*motion.rate+actor.position[0]*.29f+actor.position[2]*.17f,loop);
@@ -360,11 +357,13 @@ vec4 texel=texture(source_texture,texcoord);if(layered!=0){vec4 skin=texture(sec
                 if(!load_asset(row.at("asset"),indoor_draws_[id]))return false;
             }
         }
-        const auto actors=Json::parse(bytes("assets/world/npcs.json"));
-        for(const auto& source:actors.at("actors")){
-            SceneActor actor;actor.scene=source.at("scene");actor.position=source.at("position").get<V>();actor.heading=source.value("heading",0.f);
-            if(!load_asset(source.at("model"),actor.draws,&actor.idle))return false;
-            scene_actors_.push_back(std::move(actor));
+        for(const auto* path:{"assets/world/npcs.json","assets/world/residents.json"}){
+            const auto actors=Json::parse(bytes(path));const bool resident=std::string(path).ends_with("residents.json");
+            for(const auto& source:actors.at("actors")){
+                SceneActor actor;actor.id=source.at("id");actor.scene=source.at("scene");actor.position=actor.target=source.at("position").get<V>();actor.heading=actor.target_heading=source.value("heading",0.f);actor.resident=resident;actor.active=!resident;
+                if(!load_asset(source.at("model"),actor.draws,&actor.idle,resident?&actor.walk:nullptr))return false;
+                scene_actors_.push_back(std::move(actor));
+            }
         }
         return load_asset("assets/scenes/gateway_hall/scene.json",world_draws_)&&
                load_asset("assets/scenes/pc_room_00/scene.json",room_draws_)&&
@@ -374,6 +373,15 @@ vec4 texel=texture(source_texture,texcoord);if(layered!=0){vec4 skin=texture(sec
                load_asset("assets/characters/shadow/shadow.json",shadow_draws_)&&
                load_asset("assets/scenes/dorm_exterior/sky/sky.json",sky_draws_);
     }catch(const std::exception& e){std::cerr<<"Original-world renderer: "<<e.what()<<'\n';return false;}
+}
+
+void Renderer::set_residents(const Json& poses){
+    for(auto& actor:scene_actors_)if(actor.resident){
+        const auto it=std::find_if(poses.begin(),poses.end(),[&](const Json& row){return row.at("id")==actor.id;});
+        const bool was=actor.active;actor.active=it!=poses.end();if(!actor.active)continue;
+        actor.target={it->at("x"),it->at("y"),it->at("z")};actor.target_heading=it->at("heading");actor.gait=it->at("gait");
+        if(!was){actor.position=actor.target;actor.heading=actor.target_heading;}
+    }
 }
 
 void Renderer::transition_view(bool enabled,V eye,V forward,float fade){
@@ -535,6 +543,8 @@ void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,co
         return distance(a)>distance(b);
     });
     if(scene!=exterior_scene)for(const auto* draw:translucent)submit(*draw,identity,true);
+    const float resident_mix=last_resident_time_<0.f?1.f:std::clamp((time-last_resident_time_)*16.f,0.f,1.f);last_resident_time_=time;
+    for(auto& actor:scene_actors_)if(actor.resident&&actor.active){for(int i=0;i<3;++i)actor.position[i]+=(actor.target[i]-actor.position[i])*resident_mix;const float angle=std::atan2(std::sin(actor.target_heading-actor.heading),std::cos(actor.target_heading-actor.heading));actor.heading+=angle*resident_mix;}
     // Render the original common ground decal before character bodies. Outdoors
     // it follows the curved floor, never the rigid standing-object transform.
     auto shadow_at=[&](V p){
@@ -542,10 +552,10 @@ void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,co
         const M transform=placement(p[0],p[1],p[2],0.f);
         for(const auto& draw:shadow_draws_)submit(draw,transform,false);
     };
-    for(const auto& actor:scene_actors_)if(actor.scene==scene&&(scene!=14||std::abs(cy-actor.position[1])<3.f))shadow_at(actor.position);
+    for(const auto& actor:scene_actors_)if(actor.active&&actor.scene==scene&&(scene!=14||std::abs(cy-actor.position[1])<3.f))shadow_at(actor.position);
     for(const auto& character:characters)if(character.scene==scene)shadow_at({character.x,character.y,character.z});
     for(auto& actor:scene_actors_){
-        if(actor.scene!=scene||(scene==14&&std::abs(cy-actor.position[1])>=3.f))continue;
+        if(!actor.active||actor.scene!=scene||(scene==14&&std::abs(cy-actor.position[1])>=3.f))continue;
         animate_actor(actor,time);
         const auto transform=placement(actor.position[0],actor.position[1],actor.position[2],actor.heading);
         for(const auto& draw:actor.draws)if(!draw.blend)submit(draw,transform,false);

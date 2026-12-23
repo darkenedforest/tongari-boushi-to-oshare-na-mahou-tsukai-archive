@@ -1,0 +1,12 @@
+{
+  "scope": "Adapted fixed resident loops on original field contact geometry; no dialogue or original schedule claim.",
+  "actors": [
+    {"id":"resident.npc1122","name":"William","name_ja":"ウイリアム","model":"assets/characters/residents/npc1122/model.json","scene":1000,"position":[73,3,49.8],"heading":1.570796,"route":[[73,49.8],[79.2,49.8]],"speed":1.8,"wait_seconds":1.5},
+    {"id":"resident.npc1015","name":"Ellis","name_ja":"イナバ","model":"assets/characters/residents/npc1015/model.json","scene":1000,"position":[79,3,46.2],"heading":-1.570796,"route":[[79,46.2],[74,46.2]],"speed":1.65,"wait_seconds":2.0},
+    {"id":"resident.npc1141","name":"Pyro","name_ja":"しんや","model":"assets/characters/residents/npc1141/model.json","scene":1000,"position":[73.4,3,52.8],"heading":1.570796,"route":[[73.4,52.8],[79,52.8]],"speed":1.9,"wait_seconds":1.3},
+    {"id":"resident.npc1144","name":"Loppy","name_ja":"ロップ","model":"assets/characters/residents/npc1144/model.json","scene":1000,"position":[71,0,68.3],"heading":1.570796,"route":[[71,68.3],[75.2,68.3]],"speed":1.65,"wait_seconds":1.8},
+    {"id":"resident.npc1156","name":"Purina","name_ja":"メルル","model":"assets/characters/residents/npc1156/model.json","scene":1000,"position":[74,0,64.5],"heading":-1.570796,"route":[[74,64.5],[71,64.5]],"speed":1.75,"wait_seconds":2.1},
+    {"id":"resident.npc1157","name":"Estelle","name_ja":"ステラ","model":"assets/characters/residents/npc1157/model.json","scene":1000,"position":[72.7,0,72.2],"heading":1.570796,"route":[[72.7,72.2],[78,72.2]],"speed":1.8,"wait_seconds":1.5},
+    {"id":"resident.npc1159","name":"Cassie","name_ja":"キャシー","model":"assets/characters/residents/npc1159/model.json","scene":1000,"position":[68.5,0,72.8],"heading":3.141593,"route":[[68.5,72.8],[68.5,65.8]],"speed":1.75,"wait_seconds":1.9}
+  ]
+}
