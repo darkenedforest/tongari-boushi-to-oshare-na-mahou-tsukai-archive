@@ -149,7 +149,9 @@ bool Renderer::load_asset(const std::string& path,std::vector<Draw>& destination
         const auto& motion=asset.at("motion");
         auto packed=bytes(motion.at("path").get<std::string>());
         motion_vertex_count_=motion.at("vertex_count").get<std::size_t>();
-        const auto stride=motion_vertex_count_*3*sizeof(float);
+        motion_components_per_vertex_=motion.value("components_per_vertex",std::size_t{3});
+        if(motion_components_per_vertex_!=3&&motion_components_per_vertex_!=6)throw std::runtime_error("Invalid motion sample components");
+        const auto stride=motion_vertex_count_*motion_components_per_vertex_*sizeof(float);
         if(!motion_vertex_count_||stride!=motion.at("sample_stride_bytes").get<std::size_t>()||packed.size()%sizeof(float))throw std::runtime_error("Invalid original player motion extent");
         motion_positions_.resize(packed.size()/sizeof(float));
         std::memcpy(motion_positions_.data(),packed.data(),packed.size());
@@ -162,7 +164,7 @@ bool Renderer::load_asset(const std::string& path,std::vector<Draw>& destination
             clip.loop_samples=row.at("loop_samples").get<int>();
             clip.samples_per_second=row.at("new_runtime_samples_per_second").get<float>();
             if(row.at("offset_bytes").get<std::size_t>()%sizeof(float)||clip.sample_count<2||clip.loop_samples!=clip.sample_count-1||!(clip.samples_per_second>0.f)||
-               clip.offset_floats+static_cast<std::size_t>(clip.sample_count)*motion_vertex_count_*3>motion_positions_.size())throw std::runtime_error("Invalid original player clip bounds");
+               clip.offset_floats+static_cast<std::size_t>(clip.sample_count)*motion_vertex_count_*motion_components_per_vertex_>motion_positions_.size())throw std::runtime_error("Invalid original player clip bounds");
             motion_clips_[it.key()]=clip;
         }
         if(!motion_clips_.count("idle")||!motion_clips_.count("walk")||!motion_clips_.count("run"))throw std::runtime_error("Selected original gait clips missing");
@@ -202,8 +204,9 @@ bool Renderer::load_asset(const std::string& path,std::vector<Draw>& destination
             if(added){FieldInstance instance;instance.origin=draw.origin;field_instances_.push_back(instance);}
             draw.field_instance=it->second;
         }
-        if(animated&&stride!=9)throw std::runtime_error("Unsupported animated mesh stride");
-        if(animated){draw.vertices.resize(vc*9);std::memcpy(draw.vertices.data(),geometry.data()+vo,vc*9*sizeof(float));motion_offset+=vc;}
+        if(animated&&motion_components_per_vertex_==6&&stride!=14)throw std::runtime_error("Animated normals require a G4 vertex layout");
+        draw.vertex_stride=stride;
+        if(animated){draw.vertices.resize(vc*stride);std::memcpy(draw.vertices.data(),geometry.data()+vo,vc*stride*sizeof(float));motion_offset+=vc;}
         for(std::size_t i=0;i<vc;++i){
             float xyz[3];std::memcpy(xyz,geometry.data()+vo+i*stride*sizeof(float),sizeof(xyz));
             for(int axis=0;axis<3;++axis)draw.center[axis]+=xyz[axis]/static_cast<float>(vc);
@@ -238,7 +241,7 @@ std::vector<float> Renderer::sample_pose(const MotionClip& clip,float phase) con
     const auto first=static_cast<int>(std::floor(phase));
     const auto next=first+1;
     const float weight=phase-first;
-    const auto stride=motion_vertex_count_*3;
+    const auto stride=motion_vertex_count_*motion_components_per_vertex_;
     std::vector<float> pose(stride);
     for(std::size_t i=0;i<stride;++i){
         const auto a=motion_positions_[clip.offset_floats+static_cast<std::size_t>(first)*stride+i];
@@ -266,9 +269,12 @@ void Renderer::animate_player(const RenderCharacter& character,double time){
     }
     state.pose=std::move(target);
     for(auto& draw:player_draws_){
-        for(std::size_t vertex=0;vertex<draw.vertices.size()/9;++vertex){
-            const auto source=(draw.motion_vertex_offset+vertex)*3;
-            for(int axis=0;axis<3;++axis)draw.vertices[vertex*9+axis]=state.pose[source+axis];
+        for(std::size_t vertex=0;vertex<draw.vertices.size()/draw.vertex_stride;++vertex){
+            const auto source=(draw.motion_vertex_offset+vertex)*motion_components_per_vertex_;
+            for(int axis=0;axis<3;++axis){
+                draw.vertices[vertex*draw.vertex_stride+axis]=state.pose[source+axis];
+                if(motion_components_per_vertex_==6)draw.vertices[vertex*draw.vertex_stride+11+axis]=state.pose[source+3+axis];
+            }
         }
         glBindBuffer(GL_ARRAY_BUFFER,draw.vertex_buffer);
         glBufferSubData(GL_ARRAY_BUFFER,0,static_cast<GLsizeiptr>(draw.vertices.size()*sizeof(float)),draw.vertices.data());

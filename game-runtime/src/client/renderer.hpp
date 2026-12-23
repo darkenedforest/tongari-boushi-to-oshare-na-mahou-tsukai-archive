@@ -38,7 +38,7 @@ class Renderer {
         int field_curve{};
         int field_instance{-1};
         float radius{};
-        std::size_t motion_vertex_offset{};
+        std::size_t motion_vertex_offset{},vertex_stride{9};
         std::vector<float> vertices;
     };
     struct MotionClip {
@@ -79,7 +79,7 @@ class Renderer {
     std::unordered_map<std::string,MotionClip> motion_clips_;
     std::unordered_map<std::string,AnimationState> animations_;
     std::vector<float> motion_positions_;
-    std::size_t motion_vertex_count_{};
+    std::size_t motion_vertex_count_{},motion_components_per_vertex_{3};
     float transition_seconds_{.15f};
     bool load_asset(const std::string& path,std::vector<Draw>& destination);
     std::vector<float> sample_pose(const MotionClip& clip,float phase) const;
