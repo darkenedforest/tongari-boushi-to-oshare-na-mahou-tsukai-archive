@@ -14,7 +14,7 @@ function glyphLine(ctx,value,x,y,maxX=238){
   }
   return x;
 }
-function wrap(value,limit=222){
+function wrap(value,limit=185){
   const lines=[];for(const part of value.replaceAll('▼','\n').replaceAll('§','').split('\n')){
     let line='',width=0;for(const ch of part){const advance=(font.glyphs[ch]||font.glyphs['?'])?.advance||5;if(width+advance>limit){lines.push(line);line='';width=0}line+=ch;width+=advance;}lines.push(line);
   }return lines;
@@ -23,8 +23,8 @@ function renderDialogue(g){
   const name=g?.speaker||'',speech=g?.en||g?.ja||'Not yet available.';
   el('speaker').textContent=name;el('speech').textContent=speech;
   const ctx=el('dialogArt').getContext('2d');ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,256,71);ctx.drawImage(art,0,0);
-  ctx.fillStyle='#182c44';glyphLine(ctx,name,8,0,90);
-  const lines=wrap(speech);for(let i=0;i<Math.min(3,lines.length);i++)glyphLine(ctx,lines[i],17,18+14*i);
+  ctx.fillStyle='#f80048';const nameWidth=[...name].reduce((sum,ch)=>sum+((font.glyphs[ch]||font.glyphs['?'])?.advance||5),0);glyphLine(ctx,name,Math.max(3,Math.floor((96-nameWidth)/2)),1,94);ctx.fillStyle='#187088';
+  const lines=wrap(speech);for(let i=0;i<Math.min(3,lines.length);i++)glyphLine(ctx,lines[i],49,19+16*i,237);
   ctx.drawImage(arrow,221,52);el('dialog').hidden=false;el('close').focus();
 }
 var Module={canvas:el('canvas'),printErr:console.error,onAbort:reason=>el('status').textContent='Runtime stopped: '+reason,locateFile:p=>new URL(p,location.href).href};

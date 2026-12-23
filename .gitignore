@@ -44,3 +44,4 @@ public/play-preview/
 game-runtime/build/
 game-runtime/tests/*-preview.png
 game-runtime/research/__pycache__/
+game-runtime/tests/recordings/

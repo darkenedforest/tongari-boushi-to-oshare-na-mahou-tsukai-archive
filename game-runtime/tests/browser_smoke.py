@@ -8,8 +8,8 @@ s=ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Quiet,directory=str(root
 threading.Thread(target=s.serve_forever,daemon=True).start()
 errors=[]; requests=[]
 with sync_playwright() as p:
-    try: browser=p.chromium.launch(headless=True,args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
-    except Exception: browser=p.chromium.launch(channel='msedge',headless=True,args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+    try: browser=p.chromium.launch(headless=True,args=['--mute-audio','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+    except Exception: browser=p.chromium.launch(channel='msedge',headless=True,args=['--mute-audio','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
     page=browser.new_page(viewport={'width':1280,'height':720})
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.on('console',lambda m: errors.append(m.text) if m.type=='error' else None)

@@ -1,0 +1,28 @@
+# Playtest quality gate
+
+**Technical success is necessary, never sufficient.** A sequence cannot be accepted merely because code compiled, inputs returned expected values, a scene changed, or a browser test passed. Each feature must pass an ordinary player's visual, functional and experiential review against the original game. Do not advance to another feature while a visible blocking or serious defect in the current affected flow remains.
+
+## Evidence and procedure
+1. Identify the exact original game, sequence, asset and expected experience. Capture native reference footage at comparable screen aspect, movement, interactions and transition moments. Use original camera framing, art, layout, control behavior, timing, audio, animation, lighting and naming. If source fidelity is unknown, mark it unknown/WIP; do not substitute guessed art.
+2. Play using ordinary player controls at normal speed. Record from before the action through completion and subsequent idle/movement. Include desktop and representative mobile viewport/touch controls. Mute browser audio for all automated tests/recording. Separately confirm via silent decoding and routing/state tests that correct original audio loads, starts/ends at correct events, loops and switches properly, has independent mute/volume controls; audible human listening review is separate.
+3. Review the entire recording as time-ordered motion, not just a screenshot. First inspect broad, obvious issues any player would notice; then examine problematic timestamps and compare matching native footage. Inspect scene edges and background as well as the player. Use temporal samples/video analysis even when telemetry passes. Record exact timestamps and reproducible input sequences.
+4. Score the criteria below independently. FAIL blocks acceptance; UNKNOWN means not accepted. Keep a visible defect list, prioritize glaring quality issues, fix, re-record, compare before/after and retest adjacent paths and mobile. Don't hide defects behind a WIP label and declare visual pass.
+5. Deliver verified milestones only when actual visual experience improved; explain remaining failures. No production deployment until complete game and archived features pass end to end.
+
+## Mandatory criteria
+| Area | Pass means |
+|---|---|
+| Composition and camera | Original angle/framing, character proportions, field of view, scale and NPC interaction staging. Natural follow, no snapping, unintended zoom, shaking, blank gaps, tilted/skewed view or cropped important content. Compare same scene to source. |
+| Geometry and placement | Doors, paths, ramps, stairs, counters, furniture and terrain align. No floating, sunk, rotated, detached, overlapping or misplaced objects. No missing textures, wrong materials/transparency, flicker, Z-fighting, holes, seams or unintended clipping. |
+| Rendering and occlusion | Character models at correct scale/depth, moving naturally in front of and behind objects. No body parts vanishing, walls/props occluding incorrectly, floor penetration, detached shadows or visual popping. Check wide and close views. |
+| Movement | Walking, running, stopping, turning, animation cadence, feet contact, collision, ramps/stairs and click/touch steering feel right. No skating, teleport, walking in place, legitimate paths blocked, door misses, wall crossing or input lag. Test diagonals, reversal, hold/release and wall contact. |
+| Transitions | Approach, enter, source-faithful transition, arrival, controls return and reverse route work. No flashing, tearing, offscreen spawn, unnatural camera jump, long blank/loading state, repeated trigger or wrong destination. Test keyboard and touch. |
+| Dialogue and UI | Source window/font/arrow/palette, safe text margins verified against original captures; no text over art, clipping, overflow, unreadable text, exposed control codes, missing glyphs, broken choices or generic HTML chrome. Test speaker/facing and authentic interaction camera, pacing, continue/cancel and mobile. |
+| Characters | Correct appearance, expression, animation, path direction, turn/pause, dialogue interactions, spawn/despawn and speech bubble placement. No walking through walls, people, props or doors; do not claim a living town from static actors. |
+| Audio | Correct original title/ambient music, sounds and voices for each sequence; verify decode, routing, no accidental overlaps or stuck tracks. Tests muted. Audible listening and mix review separate. |
+| Gameplay and usability | Player understands purpose, next action and feedback. Authentic mechanics, appropriate challenge, manageable retries; no dead ends, impossible tasks, excessive waits, broken interactions, unclear completion or lost progress. |
+| Performance | Responsive and smooth desktop/mobile movement. Record actual load and stutter; note software-render/headless versus normal device. No recurring long stalls or crashes. |
+| State and release | New and returning accounts, both quest orders, both eligible together, one global punishment, interruption/retry/reload, guestbook, new patch version, cross-device progress, correct patches and patcher. Authorization verified separately from UI; all existing archive features tested. |
+
+## Initial failure
+First runtime pass verified movement, door and NPC interaction but not visual acceptance. User identified text overlapping decorative spiral. Original Game 3 native capture Checks/G3_Font_Display_453a82da395f445b823ebbee9cd6d52c_Step3.png and verified OAM coordinates place body text at x=49 (not x=17), window starts y=121. Native close-up interaction camera and character facing differ from the first browser screenshot, so dialogue/visual presentation remain WIP even after correcting margins.
