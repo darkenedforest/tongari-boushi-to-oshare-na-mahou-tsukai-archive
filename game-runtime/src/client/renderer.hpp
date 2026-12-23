@@ -29,7 +29,7 @@ class Renderer {
         GLuint vao{}, vertex_buffer{}, index_buffer{}, texture{};
         GLsizei count{};
         GLenum wrap_u{GL_REPEAT}, wrap_v{GL_REPEAT};
-        bool blend{}, cull{}, coplanar_decal{};
+        bool blend{}, cull{}, coplanar_decal{}, source_tint{};
         float alpha_cutoff{};
         std::array<float,2> camera_cutaway_above{10000,10001};
         std::array<float,2> camera_cutaway_z_below{-10001,-10000};

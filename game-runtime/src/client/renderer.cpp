@@ -191,7 +191,7 @@ bool Renderer::load_asset(const std::string& path,std::vector<Draw>& destination
         std::size_t vo=source.at("vertex_offset"),vc=source.at("vertex_count"),io=source.at("index_offset"),ic=source.at("index_count");
         if(!vc||!ic||vo+vc*9*sizeof(float)>geometry.size()||io+ic*sizeof(std::uint32_t)>geometry.size())throw std::runtime_error("Invalid source draw range");
         Draw draw;draw.count=static_cast<GLsizei>(ic);draw.motion_vertex_offset=motion_offset;
-        draw.interaction_id=source.value("interaction_id","");
+        draw.interaction_id=source.value("interaction_id","");draw.source_tint=source.value("source_tint",false);
         if(source.contains("camera_cutaway_above"))draw.camera_cutaway_above=source.at("camera_cutaway_above").get<std::array<float,2>>();
         if(source.contains("camera_cutaway_z_below"))draw.camera_cutaway_z_below=source.at("camera_cutaway_z_below").get<std::array<float,2>>();
         draw.field_curve=source.value("field_curve",0);if(source.contains("origin"))draw.origin=source.at("origin").get<V>();
@@ -445,7 +445,7 @@ void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,co
         if(environment&&scene==14&&cy<1.f)high=5.5f;
         if(environment&&scene==14&&cy>5.f)low=5.5f;
         glUniform1f(floor_low_,low);glUniform1f(floor_high_,high);
-        glUniform1i(character_draw_,environment?0:1);
+        glUniform1i(character_draw_,environment&&!draw.source_tint?0:1);
         glUniform1f(alpha_cutoff_,draw.alpha_cutoff);auto mvp=curve?camera:multiply(camera,transform);glUniformMatrix4fv(mvp_,1,GL_FALSE,mvp.data());
         if(draw.coplanar_decal){glEnable(GL_POLYGON_OFFSET_FILL);glPolygonOffset(-1.f,-1.f);}
         glBindVertexArray(draw.vao);glDrawElements(GL_TRIANGLES,draw.count,GL_UNSIGNED_INT,nullptr);

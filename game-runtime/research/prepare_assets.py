@@ -1,7 +1,7 @@
 """Extract already-qualified original DS dialogue artwork into the local preview.
 No screenshot art or generated logo; decode source palette and tilemap."""
 from pathlib import Path
-import argparse, hashlib, json, shutil, struct, sys
+import argparse, hashlib, json, shutil, struct, sys, subprocess
 from PIL import Image
 parser=argparse.ArgumentParser()
 parser.add_argument('online',type=Path)
@@ -12,6 +12,8 @@ repo=root.parent
 out=repo/'public/play-preview'
 out.mkdir(parents=True,exist_ok=True)
 shutil.copytree(online/'assets',root/'assets',dirs_exist_ok=True,ignore=shutil.ignore_patterns('magicians_quest_logo.png','magicians_quest_status_plate.png'))
+# Override the inherited mixed G3/G4 hall with original DS-only art.
+subprocess.run([sys.executable,str(root/'research/package_g3_hall.py'),str(online)],check=True)
 sys.path.insert(0,str(online/'Engineering/Research'))
 from probe_gateway_window_composition import parse_szl_payload,parse_reso,checked_reso_entry,payload,bg_color
 source=online/'Engineering/Source/g3/data/global.lzs'

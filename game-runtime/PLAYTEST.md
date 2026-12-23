@@ -17,6 +17,7 @@
 | Area | Pass means |
 |---|---|
 | Composition and camera | Original angle/framing, character proportions, field of view, scale and NPC interaction staging. Natural follow, no snapping, unintended zoom, shaking, blank gaps, tilted/skewed view or cropped important content. Compare same scene to source. |
+| Source asset consistency | Game 3 / DS art only in the shared playable town: no mixed Game 4 geometry or textures. Every rendered scene and character has auditable Game 3 provenance; original stock starter character-creator clothing, not the test-save appearance. Any mixed or unknown asset blocks acceptance. |
 | Geometry and placement | Doors, paths, ramps, stairs, counters, furniture and terrain align. No floating, sunk, rotated, detached, overlapping or misplaced objects. No missing textures, wrong materials/transparency, flicker, Z-fighting, holes, seams or unintended clipping. |
 | Rendering and occlusion | Character models at correct scale/depth, moving naturally in front of and behind objects. No body parts vanishing, walls/props occluding incorrectly, floor penetration, detached shadows or visual popping. Check wide and close views. |
 | Movement | Walking, running, stopping, turning, animation cadence, feet contact, collision, ramps/stairs and click/touch steering feel right. No skating, teleport, walking in place, legitimate paths blocked, door misses, wall crossing or input lag. Test diagonals, reversal, hold/release and wall contact. |
