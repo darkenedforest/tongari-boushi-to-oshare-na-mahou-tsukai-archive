@@ -1,0 +1,23 @@
+{
+  "source": "Game 3 data/global.lzs",
+  "source_sha256": "7664a41afd2ed371000010779afcdf3391482af03cff0ae4b82325b7d7e9fca9",
+  "members": [
+    29,
+    30,
+    32
+  ],
+  "nontransparent_pixels": 16419,
+  "bounds": [
+    0,
+    121,
+    256,
+    192
+  ],
+  "sha256": "47c8b40ed440df9ca71e3dac0e75006353b49f59b0e682e2f62f37fcf68baadd",
+  "font_member": 0,
+  "font_sha256": "1f465a12e60af8ec72583e765531c747d1d38996c1a7610dfd81248f95852372",
+  "arrow_members": [
+    23,
+    24
+  ]
+}

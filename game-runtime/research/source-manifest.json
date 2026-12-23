@@ -1,0 +1,703 @@
+{
+  "schema": 1,
+  "content_version": "connected-world-tulip-sale-choice-wip-1",
+  "complete_game_content": false,
+  "assets": [
+    {
+      "id": "scene.gateway_hall_world",
+      "path": "scenes/gateway_hall/scene.json",
+      "sha256": "92972c80b0b94c5cb12ca4fb063b04fbd0954eb84a9a50bc5509d5f6fc51966c",
+      "source_game": "g3+g4",
+      "source_archive": "Engineering/Source/g4/romfs/model/map/plane/map_plane_model.tarc",
+      "status": "first-world-integration"
+    },
+    {
+      "id": "scene.room22_shell",
+      "path": "scenes/pc_room_00/scene.json",
+      "sha256": "c0fd06212410984249d280ebe18bf4a1b788dadf31f85ef2bdab3d120ac84231",
+      "source_game": "g3+g4",
+      "source_archive": "Engineering/Source/g4/romfs/model/map/plane/map_plane_model.tarc",
+      "status": "source-shell-preview-without-save-specific-furniture"
+    },
+    {
+      "id": "scene.garden20",
+      "path": "scenes/ryo_garden/scene.json",
+      "sha256": "1c7143026e3bad798a845ec6771dbb0e0634678b4469431fc97213b801381318",
+      "source_game": "g3+g4",
+      "source_archive": "Engineering/Source/g4/romfs/model/map/plane/map_plane_model.tarc",
+      "status": "first-connected-garden-preview"
+    },
+    {
+      "id": "world.dorm_connections",
+      "path": "world/connected_routes.json",
+      "sha256": "923823093b92059f1474415de9accabe8540aacfcfac13ce4bdf4f3aa79b9ce9",
+      "source_game": "g3",
+      "source_archive": "Engineering/Source/g3/data/map/route/connect_edge.bin",
+      "status": "selected-source-route-roundtrips"
+    },
+    {
+      "id": "character.player.g3_pmd28_02_00",
+      "path": "characters/player/player.json",
+      "sha256": "10927d2ef5bda5aeee167555ef04ede70e9d219b664bebf162dc194977a7fd7f",
+      "source_game": "g3",
+      "source_archive": "Engineering/Source/g3/data/model/player/model/pc.ofs",
+      "status": "selected-source-player-static-pose"
+    },
+    {
+      "id": "scene.school_1",
+      "path": "scenes/classroom/scene.json",
+      "sha256": "dabc5a119f873c0414e50c1d79d16cf3e054fcc2c26580b50db06ff613b2f732",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.school_2",
+      "path": "scenes/staffroom/scene.json",
+      "sha256": "8f07cfcb36c36390226ea5e5b92857ae66a623aa526105b2f6bffa873907d490",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.school_3",
+      "path": "scenes/trophy_room/scene.json",
+      "sha256": "13b52e30a41402b88e7a08147bacaa66440e5752b214fb3ebfa00bcadc7810b2",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.school_4",
+      "path": "scenes/washroom_men/scene.json",
+      "sha256": "c1a26277cea277683829ba17b3be473defaf28398712c2546f29361146f0ff02",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.school_5",
+      "path": "scenes/washroom_women/scene.json",
+      "sha256": "cf87d951d44bb96a273098a64c205d3992d32505cc36a7c38603bf3b1e30011e",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.school_6",
+      "path": "scenes/school_passage/scene.json",
+      "sha256": "33a8fd4f1ede0a7ea8b6f515753c1d62169e3674144649f14af54e8165b479cc",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.school_7",
+      "path": "scenes/school_attic/scene.json",
+      "sha256": "ee654d52da4ecaa18c657728f209e4fe4c412c7ef589737b25e96e0034294dfa",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.school_8",
+      "path": "scenes/school_hall/scene.json",
+      "sha256": "142db68e3ad0584c77ebe1548fb8cda6923e712ed32c3c653387fcde7c7572c5",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "world.school",
+      "path": "world/school_routes.json",
+      "sha256": "129147db4d347216fedd67e209d7b9184c909f1d321e8de594ead611aa163729",
+      "source_game": "g3",
+      "status": "development-traversal"
+    },
+    {
+      "id": "scene.dorm_exterior",
+      "path": "scenes/dorm_exterior/scene.json",
+      "sha256": "9f70a6e251d45590ccfddb0f8722a3f2575d1c0b69d9b8be9685fb070870b5b0",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "world.dorm_exterior",
+      "path": "world/dorm_exterior_routes.json",
+      "sha256": "cbce08f553f5e291931f7381a065040c6c47114be4fb357e9edaf1701ae9ba03",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_51",
+      "path": "scenes/magic_shop/scene.json",
+      "sha256": "3c91c95acc66997276ca5454c7d3f7d0edadfe39c69c47fde86c2c8e322dc646",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_57",
+      "path": "scenes/bar/scene.json",
+      "sha256": "a60d42f16bee105d11b01e7312c4ee3d3640fb71a5eb4ce5fef0880bd46fc226",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_58",
+      "path": "scenes/flower_shop/scene.json",
+      "sha256": "8ce3a27cab5dd2fad679e4735e1894dd9f7077598d0f4e04b76386e0faa3ecfb",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_60",
+      "path": "scenes/hair_salon/scene.json",
+      "sha256": "8c7d8838b4004cec6128ffb34dd6066b5556be403caac001f626b13d41b972b6",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_61",
+      "path": "scenes/post_office/scene.json",
+      "sha256": "8419bf713f022bfe3231a51338bfa9764af488b4351a79a73c87bd984192c904",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_62",
+      "path": "scenes/bank/scene.json",
+      "sha256": "d2bc0ec52085850735c66de51320fa5c17d252ee0caa7ac5807c1436e30fa6d0",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_52",
+      "path": "scenes/department_store/scene.json",
+      "sha256": "67aeb928f084864dcbe420cf7809824b881fdcc45559271591eb43da8e79d192",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_55",
+      "path": "scenes/clothing_shop/scene.json",
+      "sha256": "5602e5b3943d814ca2eccd286d460bf9369cceca75b1bccb361425104883ec1a",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_9",
+      "path": "scenes/ghost_lobby/scene.json",
+      "sha256": "0c2d389fd3d3465c4dbd6371d61533aa5786938bb5e07865e85a55ab4a7daffe",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_42",
+      "path": "scenes/apartment_lobby/scene.json",
+      "sha256": "153656382518536c4e81329be3e3e76a3522b25e60e6eb172a6ba829adbcef0a",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_53",
+      "path": "scenes/tower_first/scene.json",
+      "sha256": "5daa52b6a655c52bc012e0688da70828c13cc02efc3753e43face2bfef9cc576",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_45",
+      "path": "scenes/department_wall_room/scene.json",
+      "sha256": "612095c208395fc9cc28cf3cfc0524be6696617339f1ec438c78d8be90cebc35",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_46",
+      "path": "scenes/department_goods_room/scene.json",
+      "sha256": "dfe2321b63e3469690012a693abc4ea3bb98b2dea159e9ed312c45b8656cc592",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_11",
+      "path": "scenes/ghost_room_00/scene.json",
+      "sha256": "b6ce67180d8aacc63350e2527f114af363d4cc3a8f62957c8f9f7864ba835cdc",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_15",
+      "path": "scenes/ghost_side_room/scene.json",
+      "sha256": "720188254b950520b79f98b98cb02b394af93fb3748a53441b5044e010242013",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_13",
+      "path": "scenes/ghost_basement/scene.json",
+      "sha256": "c7ef706c5addc6f93addc50c52dc4e5ea5e987887a343df9a745dc1d42456ea9",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_50",
+      "path": "scenes/apartment_corridor/scene.json",
+      "sha256": "cc395546fb4e609a86de3e7ebdbaefe2d5e0c26bfc595e1bdf7f73a39c19a650",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_26",
+      "path": "scenes/apartment_room_26/scene.json",
+      "sha256": "2f99056181b2d969e900ff8bd1778d979354d8d42f402eb4b29494a4127ea7df",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_27",
+      "path": "scenes/apartment_room_27/scene.json",
+      "sha256": "edd2cf3c75ca384a7ef347202bd4eff5db6a8ccc6724a1efa2fbcff7b950cbf8",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_28",
+      "path": "scenes/apartment_room_28/scene.json",
+      "sha256": "0847b59df2efcf848c058a0402b80f0b6ecd888a63a8bc1156030e361ecd6ced",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_29",
+      "path": "scenes/apartment_room_29/scene.json",
+      "sha256": "525c622e483a729183db7f31523c57654b95724ca538faecaeac978def2c4d37",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_54",
+      "path": "scenes/tower_second/scene.json",
+      "sha256": "d11c60626d2767d69ca0c13f78c65dad6b9aff2100526be543eae6c61f848907",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_23",
+      "path": "scenes/dorm_room23/scene.json",
+      "sha256": "4c141bf13c19023a15857423ebd973dd85415e0bc9bb96db5ca44cde26f25042",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_25",
+      "path": "scenes/dorm_room25/scene.json",
+      "sha256": "8494b1846984fb457299731ace1987eef847a997bb9104f696c660e1875dbfe4",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_19",
+      "path": "scenes/dorm_room19/scene.json",
+      "sha256": "b96e579f868e2dab42de934686aaa65bb3d0784cc99fcf81e14c1953e9c17d00",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_63",
+      "path": "scenes/cave/scene.json",
+      "sha256": "890b0854f4e96a0783562c415e89079eab87cd63de08fa3d9e8671cc1b8b2c3a",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_48",
+      "path": "scenes/cave_inner/scene.json",
+      "sha256": "201b17f941acd6ca82abf4efa991f19aaeaed1424d768f94bff2920006cbab72",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_64",
+      "path": "scenes/beach/scene.json",
+      "sha256": "b043f0f927f1c01faa63e1a001c39cb96c7dd4fbc50c6311b705e5163024a5bd",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_49",
+      "path": "scenes/cape/scene.json",
+      "sha256": "907c84abf2a4af1b7a9b24bfcdf932807655b3a1d7ba5b109e176ef753f69638",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_66",
+      "path": "scenes/forest/scene.json",
+      "sha256": "fb3a901936a07d71640acf5fc06b9f986b44f4eec6ca530f08a422ec155fcde3",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_21",
+      "path": "scenes/school_alternate_hall/scene.json",
+      "sha256": "3e0e62c8ba9f7dbd7715fb0b917016ea0314c21c5bc9ef966fbe605faedad147",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_43",
+      "path": "scenes/world_tree/scene.json",
+      "sha256": "3e4bf082af49e944d794be25af93a41cf46350f2acff9fa1856df76f74d6555c",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_195",
+      "path": "scenes/npc_shop_195/scene.json",
+      "sha256": "1f3b75d685c1d9a1e2a9fb45979a8ac69cb329aed4f4bd9c33673a15ddcacbb9",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_33",
+      "path": "scenes/npc_residence_33/scene.json",
+      "sha256": "6d997d1f4a5cf480395fc8871182564d7c1003dd44d5e39124609d204ab6841c",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_199",
+      "path": "scenes/npc_shop_199/scene.json",
+      "sha256": "408eb6462df9f34842aa7fe5254ffb8859c23de3bb45cb98d3618e1a168052c1",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_191",
+      "path": "scenes/npc_shop_191/scene.json",
+      "sha256": "62bfd21154349ca506d9cd9d5c6b43a889256c83aa1692ee84a34f8ad3c97ce9",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_194",
+      "path": "scenes/npc_shop_194/scene.json",
+      "sha256": "a49c65385600b708934c86b0f7b9654bfa7868947c0b209945cb2101ad81b657",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_200",
+      "path": "scenes/npc_shop_200/scene.json",
+      "sha256": "66d18049d568e4fbc9c69d9f94f8fafe07cfddd9a726854a00cf413aad3d552c",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_189",
+      "path": "scenes/npc_shop_189/scene.json",
+      "sha256": "4f5f1893eac117f70b2cb491a27683cecc521eaf5070b57434e43d6ff65b1f47",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_155",
+      "path": "scenes/npc_shop_155/scene.json",
+      "sha256": "0cb7215374cc692f5de5faa92b3e2825906d12e2e657629fe369d15631ea7c89",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "scene.town_88",
+      "path": "scenes/player_store_88/scene.json",
+      "sha256": "9aa573f148ae0167651feb2b2c0edf943c84fa63ee64485b92b8bf07757f984d",
+      "source_game": "g3+g4",
+      "status": "work-in-progress"
+    },
+    {
+      "id": "world.town",
+      "path": "world/town_routes.json",
+      "sha256": "84f179bba4779995017a25d0144a2a6a76fd5b43e428d07506311bbf7083e1da",
+      "source_game": "g3+g4",
+      "status": "development-traversal"
+    },
+    {
+      "id": "g3.npc2013.gateway_counter",
+      "path": "characters/npc/gateway_counter/model.json",
+      "sha256": "1b81d36f2986f26bfb5f5071983dda438505e9d6c1f0c6b0c22a19524d7e48e2",
+      "source_game": "g3",
+      "status": "selected-counter-actor-static-pose"
+    },
+    {
+      "id": "g3.gateway.counter.npc2013.quit",
+      "path": "dialogue/gateway_counter/selected_route.json",
+      "sha256": "30515917397ef822e2499e20375d6233c49562604cf8cc9c6a0488f34cf37a5d",
+      "source_game": "g3",
+      "status": "selected-talk-quit-route"
+    },
+    {
+      "id": "g3.gateway.counter.npc2013.talk8381",
+      "path": "dialogue/gateway_counter/talk_exchange.json",
+      "sha256": "a17f7716a1d85af39ab7074f8f66fcb4135753f56985c558330e5051c57cfd29",
+      "source_game": "g3",
+      "status": "selected-observed-Talk-exchange"
+    },
+    {
+      "id": "g3.npc2009.magic_shop_clerk",
+      "path": "characters/npc/magic_shop_clerk/model.json",
+      "sha256": "eb789c0c312a57bf52666d7d2967f7e5695270ebe81447b2dae35958fe42023f",
+      "source_game": "g3",
+      "status": "source-bound-static-NPC-preview"
+    },
+    {
+      "id": "g3.magic-shop.npc2009.decline",
+      "path": "dialogue/magic_shop_clerk/selected_route.json",
+      "sha256": "26cdb185bca75195b89d291e54da814d3baa5e6d8bb5e4fbf0d116fb7b43c83d",
+      "source_game": "g3",
+      "status": "selected-greeting-decline-route"
+    },
+    {
+      "id": "g3.npc2006.flower_shop_clerk",
+      "path": "characters/npc/flower_shop_clerk/model.json",
+      "sha256": "fefe232e2c1abb3fb500842fe2cfb7cf58a3dd1896621252efe700d30b600045",
+      "source_game": "g3",
+      "status": "source-bound-static-NPC-preview"
+    },
+    {
+      "id": "g3.flower-shop.npc2006.leave",
+      "path": "dialogue/flower_shop_clerk/selected_route.json",
+      "sha256": "98b1a262ce0999f3f202f9073628e704ac2e1e79de02174a390bb047c3ce1607",
+      "source_game": "g3",
+      "status": "selected-greeting-leave-route"
+    },
+    {
+      "id": "g3.bar.npc2010.standing-greeting",
+      "path": "dialogue/bar_staff/standing_greeting.json",
+      "sha256": "5ccef5c6ab20c643b0d0b8c953fddb54fc88845aa43bbef992045f01ec3ed909",
+      "source_game": "g3",
+      "status": "selected-standing-greeting"
+    },
+    {
+      "id": "g3.npc2010.bar_staff",
+      "path": "characters/npc/bar_staff/model.json",
+      "sha256": "07324fc229a8cd4ed444f0132d6529f6b8d9528be27d7e395319ef5028eaf6d7",
+      "source_game": "g3",
+      "status": "source-bound-static-NPC-preview"
+    },
+    {
+      "id": "g3.npc2008.hair_salon_staff",
+      "path": "characters/npc/hair_salon_staff/model.json",
+      "sha256": "333b3f260d51c2c48b419edeefe92fcddbbd3c871cee12caaae64e1b01188095",
+      "source_game": "g3",
+      "status": "source-bound-static-NPC-preview"
+    },
+    {
+      "id": "g3.hair-salon.npc2008.decline",
+      "path": "dialogue/hair_salon_staff/selected_route.json",
+      "sha256": "73fd61c7b6d38a6746f31548961f7b220597f5f3aef8c422027db65b8d8dc5af",
+      "source_game": "g3",
+      "status": "selected-greeting-decline-route"
+    },
+    {
+      "id": "g3.npc2012.post_office_staff",
+      "path": "characters/npc/post_office_staff/model.json",
+      "sha256": "6f6ef343183b908a224b84587be8ef30a088200ad796103f8fcfd79024175ade",
+      "source_game": "g3",
+      "status": "source-bound-static-NPC-preview"
+    },
+    {
+      "id": "g3.post-office.npc2012.decline",
+      "path": "dialogue/post_office_staff/selected_route.json",
+      "sha256": "d4c925ef8efdcc97900bee6fa609c17cae7d2d325f437c19fd60a843b19d6993",
+      "source_game": "g3",
+      "status": "selected-greeting-decline-route"
+    },
+    {
+      "id": "g3.npc2011.bank_staff",
+      "path": "characters/npc/bank_staff/model.json",
+      "sha256": "ac6b109bd0881a99b8aab7663ef6e199e25526527b034558531fe859cbb8384e",
+      "source_game": "g3",
+      "status": "source-bound-static-NPC-preview"
+    },
+    {
+      "id": "g3.bank.npc2011.decline",
+      "path": "dialogue/bank_staff/selected_route.json",
+      "sha256": "8896b6cc6814bf6634eba237964aa1171250fe0d3a3927b33f8a279e10ac7f64",
+      "source_game": "g3",
+      "status": "selected-greeting-decline-route"
+    },
+    {
+      "id": "g3.npc2007.clothing_staff",
+      "path": "characters/npc/clothing_staff/model.json",
+      "sha256": "3433dcfdc0dec17e0c8aa23818d033039ec2717d72b39f45719244ca2fdd70b8",
+      "source_game": "g3",
+      "status": "source-bound-static-NPC-preview"
+    },
+    {
+      "id": "g3.clothing.npc2007.greeting",
+      "path": "dialogue/clothing_staff/greeting.json",
+      "sha256": "e7660fe193c060ba6e7ed33077b874223856b8ae892cda8a7bf1c10adc96ae5a",
+      "source_game": "g3",
+      "status": "selected-three-page-greeting-branch"
+    },
+    {
+      "id": "g3.npc2005.department_entry_staff",
+      "path": "characters/npc/department_entry_staff/model.json",
+      "sha256": "69c4ed21b32436b9cd0f336ce6ec72bb98294ec2e150c7925937c64a64991927",
+      "source_game": "g3",
+      "status": "source-bound-static-NPC-preview"
+    },
+    {
+      "id": "g3.department_entry.npc2005.decline",
+      "path": "dialogue/department_entry_staff/selected_route.json",
+      "sha256": "66f105b9a5bb2c868767bbecad620560604ae85456ae78f1f5d03b8a8709b6ea",
+      "source_game": "g3",
+      "status": "selected-greeting-decline-route"
+    },
+    {
+      "id": "g3.department_wall.npc2005.greeting",
+      "path": "dialogue/department_wall_staff/greeting.json",
+      "sha256": "adbd9b0d822eb76107f9a3d6cdd437a9568ae6c8ba9f1fe1fa3e0d6c8ddd682f",
+      "source_game": "g3",
+      "status": "selected-six-page-greeting-branch"
+    },
+    {
+      "id": "g3.department_goods.npc2005.decline",
+      "path": "dialogue/department_goods_staff/selected_route.json",
+      "sha256": "84a58cd08c0d2612718010d6861803fc5ae73ac436af5a46a59ab796bea71703",
+      "source_game": "g3",
+      "status": "selected-greeting-decline-route"
+    },
+    {
+      "id": "g3.npc2001.staffroom_ricardo",
+      "path": "characters/npc/staffroom_ricardo/model.json",
+      "sha256": "d17f265a398bd7d0651a12c7414b3ef0de5548293b624abd5852177cdba44cc9",
+      "source_game": "g3",
+      "status": "source-bound-static-teacher-preview"
+    },
+    {
+      "id": "g3.npc2002.staffroom_druidon",
+      "path": "characters/npc/staffroom_druidon/model.json",
+      "sha256": "df570ab65ee94574af19a22d5973d567a092382d5f4225be5358b05e6ca055e2",
+      "source_game": "g3",
+      "status": "source-bound-static-teacher-preview"
+    },
+    {
+      "id": "g3.npc2003.staffroom_miss_key_key",
+      "path": "characters/npc/staffroom_miss_key_key/model.json",
+      "sha256": "85af568be77f3f1a744c93addd1bf803e4482af8e1662beb9053e6e7e2ecd06c",
+      "source_game": "g3",
+      "status": "source-bound-static-teacher-preview"
+    },
+    {
+      "id": "g3.staffroom.npc2001.leave",
+      "path": "dialogue/staffroom_ricardo/selected_route.json",
+      "sha256": "d1e17f617a693e6da6ae5f6bbd535dc209b74c3ff061599f82737a4ea978b222",
+      "source_game": "g3",
+      "status": "selected-teacher-greeting-leave"
+    },
+    {
+      "id": "g3.staffroom.npc2002.leave",
+      "path": "dialogue/staffroom_druidon/selected_route.json",
+      "sha256": "9c3c518174ef4647ed7c168926a723c8ecf814e58707807396fc15dd23d24962",
+      "source_game": "g3",
+      "status": "selected-teacher-greeting-leave"
+    },
+    {
+      "id": "g3.staffroom.npc2003.leave",
+      "path": "dialogue/staffroom_miss_key_key/selected_route.json",
+      "sha256": "5dedd70a6fe475b6b7a68d0f54b32f07fd83305c073a168d985f2c11a994818f",
+      "source_game": "g3",
+      "status": "selected-teacher-greeting-leave"
+    },
+    {
+      "id": "g3.staffroom.npc2001.talk1135",
+      "path": "dialogue/staffroom_ricardo/talk_exchange.json",
+      "sha256": "d2eba9f4196a4ac188913dd1b25e43f7eef5ac191f54990b71ef827422945b33",
+      "source_game": "g3",
+      "status": "selected-observed-Talk-exchange"
+    },
+    {
+      "id": "g3.staffroom.npc2002.talk1320",
+      "path": "dialogue/staffroom_druidon/talk_exchange.json",
+      "sha256": "c4ef34235e080248c5adcf1240ece87934d20c5ea0eeca9cd1b2e002a28c28d0",
+      "source_game": "g3",
+      "status": "selected-observed-Talk-exchange"
+    },
+    {
+      "id": "g3.staffroom.npc2003.talk1562",
+      "path": "dialogue/staffroom_miss_key_key/talk_exchange.json",
+      "sha256": "c28c21d784b712e980066b7d742eed309d3bf4f37cfc682dec82cdeb22016d4f",
+      "source_game": "g3",
+      "status": "selected-observed-Talk-exchange"
+    },
+    {
+      "id": "g3.staffroom.npc2002.timetable-information",
+      "path": "dialogue/staffroom_druidon/timetable.json",
+      "sha256": "f7d6d840d5d0c41a444d2869ff79c4e9bfb05b07c82a9d6f12cad9f8772f9f56",
+      "source_game": "g3",
+      "status": "observed-information-with-preview-close"
+    },
+    {
+      "id": "g3.staffroom.npc2002.lessons1207",
+      "path": "dialogue/staffroom_druidon/lesson_information.json",
+      "sha256": "fcb616b4f59dd05f9c27537b7abb18a24bb86027c3197b088204cd7a622d3a27",
+      "source_game": "g3",
+      "status": "observed-lesson-information"
+    },
+    {
+      "id": "g3.staffroom.npc2002.attendance-view",
+      "path": "dialogue/staffroom_druidon/attendance.json",
+      "sha256": "0c598ef2ab683c147411b9898e50e84a3ed8c0c6ad8d9e66b07d5958274516a9",
+      "source_game": "g3",
+      "status": "attendance-view-data-unavailable"
+    },
+    {
+      "id": "g3.magic-shop.npc2009.request-navigation",
+      "path": "dialogue/magic_shop_clerk/request_navigation.json",
+      "sha256": "5ed87669cd972c2c618eaf1693d65abcb7a72308003fda8534d570ec4560d9f8",
+      "source_game": "g3",
+      "status": "observed-request-navigation"
+    },
+    {
+      "id": "g3.magic-shop.npc2009.sale-draft",
+      "path": "dialogue/magic_shop_clerk/sale_draft.json",
+      "sha256": "8edcbc975beca1b9890c8a9e54668cb229c8ffc4ea0617fe36e926d9687e02c1",
+      "source_game": "g3",
+      "status": "source-bound-item-choice-sale-wip"
+    },
+    {
+      "id": "g3.magic-shop.seedling-sale-item",
+      "path": "dialogue/magic_shop_clerk/sale_item.json",
+      "sha256": "90b77ad3b000af7ee9c83310a35b13b12000d1895bcb4cc66a6261793705a2bd",
+      "source_game": "g3",
+      "status": "source-bound-single-item-sale"
+    },
+    {
+      "id": "g3.flower-shop.npc2006.seedling-purchase",
+      "path": "dialogue/flower_shop_clerk/seedling_purchase.json",
+      "sha256": "df28d295bf8bbf8fc4b962ca8e960dc1bda1b17714308d041988aea7e255a544",
+      "source_game": "g3",
+      "status": "one-source-bound-seedling-purchase-wip"
+    },
+    {
+      "id": "world.npcs",
+      "path": "world/npcs.json",
+      "sha256": "55be16c4bae047a1aec2f73dc51fefc133d3de106c7c5ba29235506d286d49b4",
+      "source_game": "g3",
+      "status": "development-NPC-instances"
+    },
+    {
+      "id": "world.field-pickups",
+      "path": "world/field_pickups.json",
+      "sha256": "91eb3fe553ab27bba1bb2304a058abbd2b6d34f0a6f6f04272c25496df396f51",
+      "source_game": "g3",
+      "status": "one-source-bound-white-tulip-pickup-wip"
+    },
+    {
+      "id": "g3.magic-shop.white-tulip-sale",
+      "path": "dialogue/magic_shop_clerk/white_tulip_sale.json",
+      "sha256": "7a3ea2362df02dde713aadd7a862df3dfefc9dacb25ef0ebbff2d02454bf7334",
+      "source_game": "g3",
+      "status": "source-bound-one-tulip20-sale"
+    }
+  ],
+  "source_units": [
+    "scene.gateway_hall_world",
+    "world.dorm_connections",
+    "world.dorm_exterior"
+  ]
+}

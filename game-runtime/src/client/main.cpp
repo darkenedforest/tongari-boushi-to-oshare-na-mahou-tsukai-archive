@@ -1,0 +1,276 @@
+#include "renderer.hpp"
+#include "tbo/protocol.hpp"
+#include "tbo/text.hpp"
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
+#include <emscripten.h>
+#include "tbo/world.hpp"
+#include <algorithm>
+#include <cmath>
+#include <fstream>
+#include <iterator>
+#include <unordered_map>
+#include <unordered_set>
+#include <utility>
+
+using tbo::Json;
+SDL_Window* window=nullptr;SDL_GLContext context=nullptr;tbo::Renderer renderer;
+tbo::World local_world;bool connected=false;std::string self_id;std::uint64_t sequence=0,last_tick=0;
+std::unordered_map<std::string,tbo::RenderCharacter> characters;Json objects=Json::array();float touch_x=0,touch_z=0;bool touch_run=false;double last_send=0;
+float camera_x=15,camera_y=0,camera_z=8;double last_frame_ms=0;
+int current_scene=14;
+Json route_asset;
+std::unordered_map<std::string,Json> npc_assets;
+bool dialogue_active=false;
+std::string dialogue_phase;
+bool pointer_consumed=false;
+EM_JS(void,notify,(const char* type,const char* data),{if(window.gameEvent)window.gameEvent(UTF8ToString(type),UTF8ToString(data));});
+void receive(Json j);
+void send(const Json& j){
+    if(!connected)return;
+    const auto type=j.value("type","");
+    if(type=="move"){
+        local_world.move("player",j.at("seq"),{j.at("x"),j.at("z")},j.value("run",false));
+        local_world.step();receive(local_world.snapshot("player",false));
+    }else if(type=="enter"){
+        local_world.enter_route("player",j.at("route"));receive(local_world.snapshot("player",true));
+    }else if(type=="interact"){
+        const auto id=j.at("object").get<std::string>();
+        if(local_world.interactable("player",id)){
+            auto& c=local_world.characters.at("player");c.dialogue_locked=true;
+            dialogue_active=true;touch_x=touch_z=0;touch_run=false;SDL_ResetKeyboard();pointer_consumed=true;
+            auto event=Json{{"id",id}};notify("interaction",event.dump().c_str());
+        }
+    }
+}
+void receive(Json j){
+    try{auto type=j.value("type","");
+        if(type=="baseline"||type=="delta"||type=="snapshot"){
+            if(j.value("protocol",0)!=tbo::protocol_version){notify("error","error.protocol");return;}
+            const auto incoming_tick=j.at("tick").get<std::uint64_t>();
+            // A forced same-tick baseline can follow a route command. Only
+            // strictly older packets are stale; neither kind may reset a walk.
+            if(incoming_tick<last_tick)return;
+            if(type=="delta"&&j.value("base",0ull)!=last_tick){return;}
+            std::unordered_set<std::string> present;
+            if(type=="delta")for(const auto& id:j.value("removed",Json::array()))characters.erase(id.get<std::string>());
+            for(const auto& row:j["characters"]){
+                auto id=row["id"].get<std::string>();present.insert(id);
+                float x=row["x"],y=row.value("y",0.f),z=row["z"],heading=row.value("heading",0.f);int scene=row.value("scene",14);
+                auto it=characters.find(id);
+                if(it==characters.end())it=characters.emplace(id,tbo::RenderCharacter{id,scene,x,y,z,x,y,z,heading,heading,row.value("style",0),row.value("gait",0)}).first;
+                auto& c=it->second;
+                if(c.scene!=scene){c.x=x;c.y=y;c.z=z;c.heading=heading;}
+                c.target_x=x;c.target_y=y;c.target_z=z;c.target_heading=heading;c.scene=scene;
+                c.style=row.value("style",c.style);c.gait=row.value("gait",c.gait);
+                const auto travel=row.value("travel",Json::array({-1,-1,0}));
+                const int route=travel[0],stage=travel[1];const float time=travel[2];
+                if(c.travel_route!=route||c.travel_stage!=stage)c.travel_time=time;
+                c.travel_route=route;c.travel_stage=stage;c.target_travel_time=time;
+            }
+            if(type!="delta")for(auto it=characters.begin();it!=characters.end();){
+                if(!present.count(it->first))it=characters.erase(it);else ++it;
+            }
+            self_id=j["self"];last_tick=j["tick"];objects=j["objects"];
+            std::vector<std::string> removed_objects;for(const auto& object:objects)if(object.value("kind","")=="pickup"&&object.value("version",0ull)>0)removed_objects.push_back(object.at("id").get<std::string>());
+            renderer.set_removed_objects(removed_objects);
+            const int scene=j.value("scene",14);
+            if(scene!=current_scene){current_scene=scene;auto self=characters.find(self_id);if(self!=characters.end()){self->second.x=self->second.target_x;self->second.y=self->second.target_y;self->second.z=self->second.target_z;camera_x=self->second.x;camera_y=self->second.y;camera_z=self->second.z;}}
+            auto summary=Json{{"online",j["online"]},{"tick",last_tick},{"visible",characters.size()},{"scene",current_scene}}; if(auto it=local_world.characters.find("player");it!=local_world.characters.end()){const auto& c=it->second;summary["checkpoint"]={c.scene,c.position.x,c.elevation,c.position.z};summary["traveling"]=c.traveling()||c.stair_phase>=0;} notify("world",summary.dump().c_str());
+        }else{
+            if(type=="dialogue"){
+                dialogue_active=j.value("active",false);dialogue_phase=j.value("phase","");
+                touch_x=touch_z=0;touch_run=false;SDL_ResetKeyboard();pointer_consumed=true;
+            }
+            notify(type.c_str(),j.dump().c_str());
+        }
+    }catch(...){notify("error","error.server_data");}
+}
+bool route_reachable(const Json& route,const tbo::RenderCharacter& c){
+    if(c.travel_route>=0||route.at("from").get<int>()!=c.scene||route.at("mode")!="interact")return false;
+    const auto& level=route.at("level");const auto& rect=route.at("rect");
+    if(c.y<level[0].get<float>()||c.y>level[1].get<float>())return false;
+    const float dx=std::max({rect[0].get<float>()-c.x,0.f,c.x-rect[1].get<float>()});
+    const float dz=std::max({rect[2].get<float>()-c.z,0.f,c.z-rect[3].get<float>()});
+    return dx*dx+dz*dz<=2.25f;
+}
+std::array<float,6> sample_camera(const Json& points,float time){
+    std::size_t right=0;while(right<points.size()&&points[right][0].get<float>()<=time)++right;
+    const auto& a=points[right?right-1:0];const auto& b=points[std::min(right,points.size()-1)];
+    const float start=a[0],end=b[0];const float mix=end>start?std::clamp((time-start)/(end-start),0.f,1.f):0;
+    std::array<float,6> result{};for(int i=0;i<6;++i)result[i]=a[i+1].get<float>()+(b[i+1].get<float>()-a[i+1].get<float>())*mix;
+    return result;
+}
+extern "C" {
+EMSCRIPTEN_KEEPALIVE int tbo_name_valid(const char* name){return name&&tbo::validate_character_name(name).valid?1:0;}
+EMSCRIPTEN_KEEPALIVE void tbo_local_start(const char* name,int style,int scene,float x,float y,float z){
+    if(!name||!tbo::validate_character_name(name).valid)return;
+    local_world.leave("player");characters.clear();self_id.clear();sequence=0;last_tick=0;last_frame_ms=0;
+    current_scene=-1;dialogue_active=false;touch_x=touch_z=0;touch_run=false;SDL_ResetKeyboard();pointer_consumed=false;
+    tbo::Character c;c.id="player";c.name=name;c.appearance=style;c.scene=scene;c.position={x,z};c.elevation=y;
+    if(!local_world.join(c)){notify("error","Could not start player");return;}
+    connected=true;receive(local_world.snapshot("player",true));
+}
+EMSCRIPTEN_KEEPALIVE void tbo_local_resume(){
+    if(auto it=local_world.characters.find("player");it!=local_world.characters.end())it->second.dialogue_locked=false;
+    dialogue_active=false;touch_x=touch_z=0;touch_run=false;SDL_ResetKeyboard();
+}
+EMSCRIPTEN_KEEPALIVE void tbo_disconnect(){connected=false;local_world.leave("player");characters.clear();}
+EMSCRIPTEN_KEEPALIVE void tbo_axis(float x,float z){touch_x=x;touch_z=z;}
+EMSCRIPTEN_KEEPALIVE void tbo_run(int pressed){touch_run=pressed!=0;}
+EMSCRIPTEN_KEEPALIVE void tbo_interact(){
+    if(dialogue_active)return;
+    auto self=characters.find(self_id);if(self==characters.end())return;float closest=10;std::string selected;
+    if(self->second.travel_route>=0)return;
+    for(const auto& route:route_asset.at("routes"))if(route_reachable(route,self->second)){
+        send({{"type","enter"},{"route",route.at("id")}});return;
+    }
+    for(const auto& o:objects){if(o.value("scene",14)!=current_scene||std::abs(self->second.y-o.value("y",0.f))>.5f||(o.value("kind","")=="pickup"&&o.value("version",0ull)>0))continue;float dx=self->second.x-o.value("x",0.f),dz=self->second.z-o.value("z",0.f);float d=dx*dx+dz*dz;const float range=o.value("range",std::sqrt(10.f));if(d<closest&&d<=range*range){closest=d;selected=o["id"];}}
+    if(selected.empty()){notify("hint","interaction.out_of_reach");return;}
+    auto request=std::to_string(SDL_GetTicksNS())+"-"+std::to_string(++sequence)+"-interaction";send({{"type","interact"},{"request",request},{"object",selected}});
+}
+
+}
+void frame(){
+    bool pointer_pressed=false;float pressed_x=0,pressed_y=0;
+    SDL_Event e;while(SDL_PollEvent(&e)){
+        if(e.type==SDL_EVENT_KEY_DOWN&&!e.key.repeat&&e.key.scancode==SDL_SCANCODE_E)tbo_interact();
+        if(e.type==SDL_EVENT_MOUSE_BUTTON_DOWN&&e.button.button==SDL_BUTTON_LEFT){pointer_pressed=true;pressed_x=e.button.x;pressed_y=e.button.y;}
+        if(e.type==SDL_EVENT_MOUSE_BUTTON_UP||e.type==SDL_EVENT_WINDOW_FOCUS_LOST)pointer_consumed=false;
+    }
+    const auto* keys=SDL_GetKeyboardState(nullptr);float x=touch_x+(keys[SDL_SCANCODE_D]||keys[SDL_SCANCODE_RIGHT])-(keys[SDL_SCANCODE_A]||keys[SDL_SCANCODE_LEFT]);float z=touch_z+(keys[SDL_SCANCODE_S]||keys[SDL_SCANCODE_DOWN])-(keys[SDL_SCANCODE_W]||keys[SDL_SCANCODE_UP]);
+    bool run=touch_run||keys[SDL_SCANCODE_B]||keys[SDL_SCANCODE_LSHIFT]||keys[SDL_SCANCODE_RSHIFT];
+    double time=emscripten_get_now();
+    const float dt=last_frame_ms>0?std::clamp(static_cast<float>((time-last_frame_ms)/1000.0),0.f,.05f):0.f;last_frame_ms=time;
+    const float actor_follow=1.f-std::exp(-dt/.085f),angle_follow=1.f-std::exp(-dt/.075f),camera_follow=1.f-std::exp(-dt/.13f);
+    std::vector<tbo::RenderCharacter> render;for(auto& [id,c]:characters){
+        const float dx=c.target_x-c.x,dy=c.target_y-c.y,dz=c.target_z-c.z;
+        if(dx*dx+dy*dy+dz*dz>16.f){c.x=c.target_x;c.y=c.target_y;c.z=c.target_z;}
+        else{c.x+=dx*actor_follow;c.y+=dy*actor_follow;c.z+=dz*actor_follow;}
+        c.heading+=std::remainder(c.target_heading-c.heading,6.283185307179586f)*angle_follow;
+        c.travel_time+=(c.target_travel_time-c.travel_time)*actor_follow;
+        render.push_back(c);
+    }
+    int w,h;SDL_GetWindowSizeInPixels(window,&w,&h);
+    auto self=characters.find(self_id);if(self!=characters.end()){
+        // Browser-viewport adaptation to the authored hall (x=0..30, front z=12).
+        // The source follow trace is retained; exact native edge clamps remain unverified.
+        // At 16:9, the lower rear wall spans about 5.05 world units from the
+        // view center to either side; scale that span with the browser aspect.
+        const float half_span=std::min(14.f,5.05f*(static_cast<float>(w)/std::max(h,1))/(16.f/9.f));
+        const float field_margin=std::min(20.f,std::max(4.f,6.f*(static_cast<float>(w)/std::max(h,1))/(16.f/9.f)));
+        float target_x=current_scene==tbo::exterior_scene?std::clamp(self->second.x,field_margin,88.f-field_margin):current_scene==14?std::clamp(self->second.x,half_span+.681640625f,30.f-half_span+.681640625f):
+            (current_scene==22||current_scene==24)?5.f:std::clamp(self->second.x,4.f,8.f);
+        float target_z=current_scene==tbo::exterior_scene?std::clamp(self->second.z,4.f,100.f):current_scene==14?std::clamp(self->second.z,1.5f,10.f):
+            (current_scene==22||current_scene==24)?std::clamp(self->second.z,4.f,10.f):std::clamp(self->second.z,4.f,15.5f);
+        if(auto target=renderer.interior_camera_target(current_scene,self->second.x,self->second.y,self->second.z,static_cast<float>(w)/std::max(h,1))){target_x=(*target)[0];target_z=(*target)[2];}
+        camera_x+=(target_x-camera_x)*camera_follow;
+        camera_y+=(self->second.y-camera_y)*camera_follow;
+        camera_z+=(target_z-camera_z)*camera_follow;
+    }
+    renderer.transition_view(false,{},{0,0,-1},0);
+    if(self!=characters.end()&&self->second.travel_route>=0){
+        const auto& c=self->second;
+        const auto& stage=route_asset.at("routes").at(c.travel_route).at("stages").at(c.travel_stage);
+        float fade=0;
+        if(stage.contains("fade")){const float a=stage["fade"][0],b=stage["fade"][1];fade=a+(b-a)*std::clamp(c.travel_time/stage.at("duration").get<float>(),0.f,1.f);}
+        std::array<float,3> eye{},forward{0,0,-1};
+        if(stage.contains("camera")){const auto sample=sample_camera(stage.at("camera"),c.travel_time);
+            eye={c.x+sample[0],c.y+sample[1],c.z+sample[2]};forward={sample[3],sample[4],sample[5]};}
+        renderer.transition_view(stage.contains("camera"),eye,forward,fade);
+    }
+    if(render.empty())render.push_back({"preview",14,15,0,8,15,0,8,0,0,0,0});
+    float mouse_x,mouse_y;const auto mouse_buttons=SDL_GetMouseState(&mouse_x,&mouse_y);
+    int logical_w,logical_h;SDL_GetWindowSize(window,&logical_w,&logical_h);
+    if(pointer_pressed&&!dialogue_active&&self!=characters.end()&&self->second.travel_route<0&&logical_w>0&&logical_h>0){
+        float nearest=140;std::string selected;
+        for(const auto& route:route_asset.at("routes")){
+            if(route.at("from").get<int>()!=current_scene||!route.contains("door_bounds"))continue;
+            const auto low=route["door_bounds"]["min"].get<std::array<float,3>>(),high=route["door_bounds"]["max"].get<std::array<float,3>>();
+            if(current_scene==14&&((camera_y<1&&low[1]>5.5f)||(camera_y>5&&high[1]<5.5f)))continue;
+            const float distance=renderer.pointer_box(current_scene,pressed_x*w/logical_w,pressed_y*h/logical_h,
+                camera_x,camera_y,camera_z,low,high,w,h,route.value("door_origin",std::array<float,3>{}));
+            if(distance>=0&&distance<nearest){nearest=distance;selected=route.at("id").get<std::string>();}
+        }
+        std::string selected_npc;
+        for(const auto& object:objects){
+            if(object.value("kind","")=="pickup"){
+                if(object.value("scene",14)!=current_scene||object.value("version",0ull)>0||std::abs(self->second.y-object.value("y",0.f))>.5f)continue;
+                const float dx=self->second.x-object.value("x",0.f),dz=self->second.z-object.value("z",0.f),range=object.value("range",0.f);
+                if(dx*dx+dz*dz>range*range)continue;
+                const auto low=object.at("bounds")[0].get<std::array<float,3>>(),high=object.at("bounds")[1].get<std::array<float,3>>();
+                const std::array<float,3> origin{object.value("x",0.f),object.value("y",0.f),object.value("z",0.f)};
+                const float distance=renderer.pointer_box(current_scene,pressed_x*w/logical_w,pressed_y*h/logical_h,camera_x,camera_y,camera_z,low,high,w,h,origin);
+                if(distance>=0&&distance<nearest){nearest=distance;selected_npc=object.at("id");}
+                continue;
+            }
+            if(object.value("kind","")!="npc"||object.value("scene",14)!=current_scene||std::abs(self->second.y-object.value("y",0.f))>.5f)continue;
+            const auto model=npc_assets.find(object.at("id").get<std::string>());if(model==npc_assets.end())continue;
+            auto low=model->second.at("bounds")[0].get<std::array<float,3>>(),high=model->second.at("bounds")[1].get<std::array<float,3>>();
+            const float angle=model->second.value("instance_heading",0.f),c=std::cos(angle),s=std::sin(angle);
+            std::array<float,3> rotated_low{1e9f,1e9f,1e9f},rotated_high{-1e9f,-1e9f,-1e9f};
+            for(int corner=0;corner<8;++corner){
+                const float px=corner&1?high[0]:low[0],py=corner&2?high[1]:low[1],pz=corner&4?high[2]:low[2];
+                const std::array<float,3> point{c*px+s*pz,py,-s*px+c*pz};
+                for(int axis=0;axis<3;++axis){rotated_low[axis]=std::min(rotated_low[axis],point[axis]);rotated_high[axis]=std::max(rotated_high[axis],point[axis]);}
+            }
+            low=rotated_low;high=rotated_high;
+            const std::array<float,3> pos{object.value("x",0.f),object.value("y",0.f),object.value("z",0.f)};
+            for(int axis=0;axis<3;++axis){low[axis]+=pos[axis];high[axis]+=pos[axis];}
+            const float distance=renderer.pointer_box(current_scene,pressed_x*w/logical_w,pressed_y*h/logical_h,camera_x,camera_y,camera_z,low,high,w,h);
+            if(distance>=0&&distance<nearest){nearest=distance;selected_npc=object.at("id");}
+        }
+        if(!selected_npc.empty()){
+            pointer_consumed=true;const auto request=std::to_string(SDL_GetTicksNS())+"-"+std::to_string(++sequence)+"-npc-click";
+            send({{"type","interact"},{"request",request},{"object",selected_npc}});
+        }else if(!selected.empty()){pointer_consumed=true;send({{"type","enter"},{"route",selected}});}
+    }
+    if(!dialogue_active&&self!=characters.end()&&self->second.travel_route<0&&!pointer_consumed&&(mouse_buttons&SDL_BUTTON_LMASK)){
+        if(logical_w>0&&logical_h>0){
+            auto point=renderer.pointer_ground(current_scene,mouse_x*w/logical_w,mouse_y*h/logical_h,
+                                                camera_x,camera_y,camera_z,self->second.y,w,h);
+            const float dx=point[0]-self->second.x,dz=point[1]-self->second.z;
+            const float length=std::hypot(dx,dz);
+            if(length>.22f){const float speed=std::min(1.f,(length-.22f)/.8f);x+=dx/length*speed;z+=dz/length*speed;}
+        }
+    }
+    if(!(mouse_buttons&SDL_BUTTON_LMASK))pointer_consumed=false;
+    if(dialogue_active){x=z=0;run=false;}
+    if(connected&&time-last_send>=50){send({{"type","move"},{"seq",++sequence},{"x",std::clamp(x,-1.f,1.f)},{"z",std::clamp(z,-1.f,1.f)},{"run",run}});last_send=time;}
+    renderer.draw(w,h,current_scene,camera_x,camera_y,camera_z,render,static_cast<float>(time/1000),self_id);SDL_GL_SwapWindow(window);
+}
+int main(int,char**){if(!SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO))return 1;SDL_SetHint(SDL_HINT_EMSCRIPTEN_KEYBOARD_ELEMENT,"#canvas");SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK,SDL_GL_CONTEXT_PROFILE_ES);SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION,3);SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION,0);SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER,1);SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE,24);
+    window=SDL_CreateWindow("Tongari Boushi Online",1280,720,SDL_WINDOW_OPENGL|SDL_WINDOW_RESIZABLE|SDL_WINDOW_HIGH_PIXEL_DENSITY);if(!window)return 2;context=SDL_GL_CreateContext(window);if(!context||!renderer.init())return 3;
+    try{std::ifstream input("assets/world/connected_routes.json");route_asset=Json::parse(input);}catch(...){return 4;}
+    try{std::ifstream input("assets/world/dorm_exterior_routes.json");const auto exterior=Json::parse(input);for(const auto& route:exterior.at("routes"))route_asset["routes"].push_back(route);}catch(...){return 4;}
+    try{std::ifstream input("assets/world/school_routes.json");const auto school=Json::parse(input);for(const auto& route:school.at("routes"))route_asset["routes"].push_back(route);}catch(...){return 4;}
+    try{std::ifstream input("assets/world/town_routes.json");const auto town=Json::parse(input);for(const auto& route:town.at("routes"))route_asset["routes"].push_back(route);}catch(...){return 4;}
+    try{std::ifstream input("assets/world/npcs.json");const auto registry=Json::parse(input);
+        for(const auto& actor:registry.at("actors")){std::ifstream model(actor.at("model").get<std::string>());auto asset=Json::parse(model);asset["instance_heading"]=actor.value("heading",0.f);npc_assets.emplace(actor.at("id").get<std::string>(),std::move(asset));}
+    }catch(...){return 4;}
+    try{
+        const auto read=[](const std::string& path){std::ifstream f(path);return Json::parse(f);};
+        if(!local_world.load_collision(read("assets/scenes/gateway_hall/collision.json")))return 5;
+        for(const auto& [scene,path]:{std::pair{22,"assets/scenes/pc_room_00/collision.json"},std::pair{20,"assets/scenes/ryo_garden/collision.json"},std::pair{tbo::exterior_scene,"assets/scenes/dorm_exterior/collision.json"}})
+            if(!local_world.load_scene_collision(scene,read(path)))return 5;
+        if(!local_world.load_routes(read("assets/world/connected_routes.json")))return 5;
+        if(!local_world.load_routes(read("assets/world/dorm_exterior_routes.json"),true))return 5;
+        for(const std::string group:{"school","town"}){
+            const auto catalogue=read("assets/world/"+group+"_scenes.json");
+            for(const auto& row:catalogue.at("scenes"))
+                if(!local_world.load_scene_collision(row.at("id"),read(row.at("collision").get<std::string>())))return 5;
+            if(!local_world.load_routes(read("assets/world/"+group+"_routes.json"),true))return 5;
+        }
+        const auto registry=read("assets/world/npcs.json");
+        for(const auto& npc:registry.at("actors")){
+            auto pos=npc.at("position").get<std::array<float,3>>();float range=3;
+            if(npc.contains("dialogue"))range=read(npc.at("dialogue").get<std::string>()).at("range_fx12").get<float>()/4096.f;
+            local_world.objects.push_back({npc.at("id"),"npc","",{pos[0],pos[2]},0,npc.at("scene"),pos[1],range});
+        }
+        const auto pickups=read("assets/world/field_pickups.json");
+        for(const auto& item:pickups.at("objects")){
+            auto pos=item.at("position").get<std::array<float,3>>();
+            local_world.objects.push_back({item.at("id"),"pickup","",{pos[0],pos[2]},0,item.at("scene"),pos[1],item.at("range")});
+        }
+    }catch(const std::exception& e){notify("error",e.what());return 5;}
+    SDL_GL_SetSwapInterval(1);notify("ready","{}");emscripten_set_main_loop(frame,0,1);return 0;}

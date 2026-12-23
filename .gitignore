@@ -38,3 +38,9 @@ tmp/
 
 # Locally staged custom ROM patch releases
 /public/3ds-master/builds/
+# Local browser preview output and converted runtime asset inputs.
+game-runtime/assets/
+public/play-preview/
+game-runtime/build/
+game-runtime/tests/*-preview.png
+game-runtime/research/__pycache__/

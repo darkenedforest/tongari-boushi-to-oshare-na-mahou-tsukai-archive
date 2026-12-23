@@ -1,0 +1,98 @@
+#pragma once
+
+#include <GLES3/gl3.h>
+#include "tbo/field.hpp"
+#include <array>
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <unordered_map>
+#include <unordered_set>
+#include <vector>
+
+namespace tbo {
+struct RenderCharacter {
+    std::string id;
+    int scene{14};
+    float x{}, y{}, z{};
+    float target_x{}, target_y{}, target_z{};
+    float heading{}, target_heading{};
+    int style{};
+    int gait{};
+    int travel_route{-1},travel_stage{-1};
+    float travel_time{},target_travel_time{};
+};
+
+class Renderer {
+    struct Draw {
+        std::string interaction_id;
+        GLuint vao{}, vertex_buffer{}, index_buffer{}, texture{};
+        GLsizei count{};
+        GLenum wrap_u{GL_REPEAT}, wrap_v{GL_REPEAT};
+        bool blend{}, cull{}, coplanar_decal{};
+        float alpha_cutoff{};
+        std::array<float,2> camera_cutaway_above{10000,10001};
+        std::array<float,2> camera_cutaway_z_below{-10001,-10000};
+        std::array<float,3> center{};
+        std::array<float,3> origin{};
+        int field_curve{};
+        int field_instance{-1};
+        float radius{};
+        std::size_t motion_vertex_offset{};
+        std::vector<float> vertices;
+    };
+    struct MotionClip {
+        std::size_t offset_floats{};
+        int sample_count{}, loop_samples{};
+        float samples_per_second{};
+    };
+    struct AnimationState {
+        std::string clip{"idle"};
+        float phase{}, blend_time{};
+        double last_time{-1};
+        std::vector<float> pose, from_pose;
+    };
+    struct FieldInstance {
+        std::array<float,3> origin{},low{1e9f,1e9f,1e9f},high{-1e9f,-1e9f,-1e9f};
+        float opacity{1};
+    };
+    GLuint program_{};
+    GLint mvp_{}, texture_{}, alpha_cutoff_{}, floor_low_{}, floor_high_{}, character_draw_{}, fade_uniform_{};
+    GLint model_uniform_{},field_mode_{},field_eye_z_{},field_origin_{},opacity_uniform_{};
+    FieldSurface field_surface_;
+    std::vector<FieldInstance> field_instances_;
+    float field_time_{-1};
+    int last_scene_{};
+    bool camera_override_{};
+    std::array<float,3> override_eye_{},override_forward_{};
+    float fade_{};
+    std::vector<Draw> world_draws_, room_draws_, garden_draws_, field_draws_, player_draws_;
+    struct SceneActor {int scene{};std::array<float,3> position{};float heading{};std::vector<Draw> draws;};
+    std::vector<SceneActor> scene_actors_;
+    std::unordered_map<int,std::vector<Draw>> indoor_draws_;
+    std::unordered_map<int,std::array<float,4>> indoor_bounds_;
+    std::unordered_map<int,std::vector<std::array<float,4>>> indoor_camera_regions_;
+    std::unordered_map<std::string,GLuint> textures_;
+    std::unordered_set<std::string> removed_objects_;
+    std::unordered_map<std::string,MotionClip> motion_clips_;
+    std::unordered_map<std::string,AnimationState> animations_;
+    std::vector<float> motion_positions_;
+    std::size_t motion_vertex_count_{};
+    float transition_seconds_{.15f};
+    bool load_asset(const std::string& path,std::vector<Draw>& destination);
+    std::vector<float> sample_pose(const MotionClip& clip,float phase) const;
+    void animate_player(const RenderCharacter& character,double time);
+public:
+    bool init();
+    void set_removed_objects(const std::vector<std::string>& ids){removed_objects_.clear();removed_objects_.insert(ids.begin(),ids.end());}
+    std::optional<std::array<float,3>> interior_camera_target(int scene,float x,float y,float z,float aspect) const;
+    void transition_view(bool enabled,std::array<float,3> eye,std::array<float,3> forward,float fade);
+    float pointer_box(int scene,float screen_x,float screen_y,float camera_x,float camera_y,float camera_z,
+                      std::array<float,3> low,std::array<float,3> high,int width,int height,
+                      std::array<float,3> origin={}) const;
+    std::array<float,2> pointer_ground(int scene,float screen_x,float screen_y,float camera_x,float camera_y,
+                                       float camera_z,float ground_y,int width,int height) const;
+    void draw(int width,int height,int scene,float camera_x,float camera_y,float camera_z,
+              const std::vector<RenderCharacter>& characters,float time,const std::string& self={});
+};
+}
