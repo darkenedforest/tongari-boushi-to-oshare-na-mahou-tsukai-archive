@@ -33,6 +33,7 @@ with sync_playwright() as p:
         page.evaluate("Module.ccall('tbo_local_start',null,['string','number','number','number','number','number'],['Apprentice',0,14,15,0,8])")
         page.locator('#canvas').focus();page.keyboard.down('s')
         page.wait_for_function("window.previewState?.scene===1000",timeout=10000);page.keyboard.up('s')
+        page.wait_for_function('window.previewState?.scene===1000 && !window.previewState.traveling',timeout=15000)
         page.wait_for_timeout(500);print('FIELD',json.dumps(page.evaluate("window.previewState")),flush=True)
         page.screenshot(path=str(root/'game-runtime/tests/field-preview.png'))
         assert not any('/world' in u or '/api/session' in u for u in requests), 'Multiplayer request detected'

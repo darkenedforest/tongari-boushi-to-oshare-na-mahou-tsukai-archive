@@ -92,6 +92,7 @@ bool World::load_routes(const Json& source,bool append){
             for(const auto& stage:row.at("stages")){
                 TravelStage parsed;parsed.scene=stage.at("scene");parsed.gait=stage.at("gait");parsed.duration=stage.at("duration");
                 parsed.dynamic_start=stage.value("dynamic_start",false);
+                if(stage.contains("heading")){parsed.heading=stage.at("heading").get<float>();if(!std::isfinite(*parsed.heading))return false;}
                 if((parsed.scene!=route.from&&parsed.scene!=route.to)||!std::isfinite(parsed.duration)||parsed.duration<=0||parsed.duration>10||parsed.gait<0||parsed.gait>1)return false;
                 for(const auto& point:stage.at("points")){
                     if(!point.is_array()||point.size()!=4)return false;
@@ -148,7 +149,8 @@ void World::step_travel(Character& c){
         if(stage.dynamic_start)p[axis]+=(c.travel_start[axis]-stage.points.front().position[axis])*(1-c.travel_time/stage.duration);
     }
     const float dx=p[0]-c.position.x,dz=p[2]-c.position.z;
-    if(std::hypot(dx,dz)>.0001f)c.heading=std::atan2(dx,dz);
+    if(stage.heading)c.heading=*stage.heading;
+    else if(std::hypot(dx,dz)>.0001f)c.heading=std::atan2(dx,dz);
     c.position={p[0],p[2]};c.elevation=p[1];
     if(c.travel_time>=stage.duration){
         if(c.travel_stage+1<static_cast<int>(route.stages.size()))start_stage(c,route,c.travel_stage+1);

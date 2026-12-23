@@ -26,10 +26,10 @@ struct RenderCharacter {
 class Renderer {
     struct Draw {
         std::string interaction_id;
-        GLuint vao{}, vertex_buffer{}, index_buffer{}, texture{};
+        GLuint vao{}, vertex_buffer{}, index_buffer{}, texture{}, texture2{};
         GLsizei count{};
         GLenum wrap_u{GL_REPEAT}, wrap_v{GL_REPEAT};
-        bool blend{}, cull{}, coplanar_decal{}, source_tint{};
+        bool blend{}, cull{}, coplanar_decal{}, source_tint{}, layered{}, dorm_door{};
         float alpha_cutoff{};
         std::array<float,2> camera_cutaway_above{10000,10001};
         std::array<float,2> camera_cutaway_z_below{-10001,-10000};
@@ -57,7 +57,7 @@ class Renderer {
         float opacity{1};
     };
     GLuint program_{};
-    GLint mvp_{}, texture_{}, alpha_cutoff_{}, floor_low_{}, floor_high_{}, character_draw_{}, fade_uniform_{};
+    GLint mvp_{}, texture_{}, texture2_{}, layered_uniform_{}, alpha_cutoff_{}, floor_low_{}, floor_high_{}, character_draw_{}, fade_uniform_{};
     GLint model_uniform_{},field_mode_{},field_eye_z_{},field_origin_{},opacity_uniform_{};
     FieldSurface field_surface_;
     std::vector<FieldInstance> field_instances_;
@@ -66,6 +66,8 @@ class Renderer {
     bool camera_override_{};
     std::array<float,3> override_eye_{},override_forward_{};
     float fade_{};
+    std::vector<std::array<float,16>> dorm_door_motion_;
+    float dorm_door_frame_{};
     std::vector<Draw> world_draws_, room_draws_, garden_draws_, field_draws_, player_draws_;
     struct SceneActor {int scene{};std::array<float,3> position{};float heading{};std::vector<Draw> draws;};
     std::vector<SceneActor> scene_actors_;
@@ -86,6 +88,7 @@ public:
     bool init();
     void set_removed_objects(const std::vector<std::string>& ids){removed_objects_.clear();removed_objects_.insert(ids.begin(),ids.end());}
     std::optional<std::array<float,3>> interior_camera_target(int scene,float x,float y,float z,float aspect) const;
+    void set_dorm_door_frame(float frame){dorm_door_frame_=frame;}
     void transition_view(bool enabled,std::array<float,3> eye,std::array<float,3> forward,float fade);
     float pointer_box(int scene,float screen_x,float screen_y,float camera_x,float camera_y,float camera_z,
                       std::array<float,3> low,std::array<float,3> high,int width,int height,

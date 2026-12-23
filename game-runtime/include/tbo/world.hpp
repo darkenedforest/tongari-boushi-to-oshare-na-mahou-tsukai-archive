@@ -3,6 +3,7 @@
 #include "field.hpp"
 #include "interior.hpp"
 #include <array>
+#include <optional>
 #include <unordered_map>
 #include <vector>
 
@@ -52,7 +53,7 @@ public:
     std::size_t collision_edges() const {return edges_.size();}
 private:
     struct TravelPoint {float time{};std::array<float,3> position{};};
-    struct TravelStage {int scene{},gait{};float duration{};bool dynamic_start{};std::vector<TravelPoint> points;};
+    struct TravelStage {int scene{},gait{};float duration{};bool dynamic_start{};std::optional<float> heading;std::vector<TravelPoint> points;};
     struct Route {std::string id, mode;int from{},to{};float min_x{},max_x{},min_z{},max_z{},min_y{},max_y{};Vec2 spawn;float spawn_y{};
         std::array<float,3> checkpoint{};std::vector<TravelStage> stages;};
     std::vector<CollisionEdge> edges_;

@@ -5,6 +5,7 @@
 #include <SDL3/SDL_main.h>
 #include <emscripten.h>
 #include "tbo/world.hpp"
+#include "tbo/dorm_exterior_routes.hpp"
 #include <algorithm>
 #include <cmath>
 #include <fstream>
@@ -19,7 +20,7 @@ tbo::World local_world;bool connected=false;std::string self_id;std::uint64_t se
 std::unordered_map<std::string,tbo::RenderCharacter> characters;Json objects=Json::array();float touch_x=0,touch_z=0;bool touch_run=false;double last_send=0;
 float camera_x=15,camera_y=0,camera_z=8;double last_frame_ms=0;
 int current_scene=14;
-Json route_asset;
+Json route_asset,exterior_routes;
 std::unordered_map<std::string,Json> npc_assets;
 bool dialogue_active=false;
 bool counter_dialogue=false;
@@ -177,7 +178,7 @@ void frame(){
         camera_y+=(self->second.y-camera_y)*camera_follow;
         camera_z+=(target_z-camera_z)*camera_follow;
     }
-    renderer.transition_view(false,{},{0,0,-1},0);
+    renderer.transition_view(false,{},{0,0,-1},0);renderer.set_dorm_door_frame(0);
     // Two native camera controllers are retained by the DS. The first is the
     // actual LOWER screen: G3_Font_Display Step19-21, stable counter dialogue.
     // The global camera held the upper screen at capture time; using it here
@@ -204,6 +205,10 @@ void frame(){
         if(stage.contains("camera")){const auto sample=sample_camera(stage.at("camera"),c.travel_time);
             eye={c.x+sample[0],c.y+sample[1],c.z+sample[2]};forward={sample[3],sample[4],sample[5]};}
         renderer.transition_view(stage.contains("camera"),eye,forward,fade);
+        if(stage.contains("door_open")){const float a=stage["door_open"][0],b=stage["door_open"][1],t=std::clamp(c.travel_time/stage.at("duration").get<float>(),0.f,1.f);
+            // Authored 3DS curve: opening frames 0–20; hold 20–35; close 35–50.
+            renderer.set_dorm_door_frame(a<b?20*t:a>b?35+15*t:a==1?20+15*t:0);}
+
     }
     if(render.empty())render.push_back({"preview",14,15,0,8,15,0,8,0,0,0,0});
     float mouse_x,mouse_y;const auto mouse_buttons=SDL_GetMouseState(&mouse_x,&mouse_y);
@@ -268,7 +273,7 @@ void frame(){
 int main(int,char**){if(!SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO))return 1;SDL_SetHint(SDL_HINT_EMSCRIPTEN_KEYBOARD_ELEMENT,"#canvas");SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK,SDL_GL_CONTEXT_PROFILE_ES);SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION,3);SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION,0);SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER,1);SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE,24);
     window=SDL_CreateWindow("Tongari Boushi Online",1280,720,SDL_WINDOW_OPENGL|SDL_WINDOW_RESIZABLE|SDL_WINDOW_HIGH_PIXEL_DENSITY);if(!window)return 2;context=SDL_GL_CreateContext(window);if(!context||!renderer.init())return 3;
     try{std::ifstream input("assets/world/connected_routes.json");route_asset=Json::parse(input);}catch(...){return 4;}
-    try{std::ifstream input("assets/world/dorm_exterior_routes.json");const auto exterior=Json::parse(input);for(const auto& route:exterior.at("routes"))route_asset["routes"].push_back(route);}catch(...){return 4;}
+    try{std::ifstream input("assets/world/dorm_exterior_routes.json");exterior_routes=tbo::stage_dorm_exterior_routes(Json::parse(input));for(const auto& route:exterior_routes.at("routes"))route_asset["routes"].push_back(route);}catch(...){return 4;}
     try{std::ifstream input("assets/world/school_routes.json");const auto school=Json::parse(input);for(const auto& route:school.at("routes"))route_asset["routes"].push_back(route);}catch(...){return 4;}
     try{std::ifstream input("assets/world/town_routes.json");const auto town=Json::parse(input);for(const auto& route:town.at("routes"))route_asset["routes"].push_back(route);}catch(...){return 4;}
     try{std::ifstream input("assets/world/npcs.json");const auto registry=Json::parse(input);
@@ -280,7 +285,7 @@ int main(int,char**){if(!SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO))return 1;SDL_Se
         for(const auto& [scene,path]:{std::pair{22,"assets/scenes/pc_room_00/collision.json"},std::pair{20,"assets/scenes/ryo_garden/collision.json"},std::pair{tbo::exterior_scene,"assets/scenes/dorm_exterior/collision.json"}})
             if(!local_world.load_scene_collision(scene,read(path)))return 5;
         if(!local_world.load_routes(read("assets/world/connected_routes.json")))return 5;
-        if(!local_world.load_routes(read("assets/world/dorm_exterior_routes.json"),true))return 5;
+        if(!local_world.load_routes(exterior_routes,true))return 5;
         for(const std::string group:{"school","town"}){
             const auto catalogue=read("assets/world/"+group+"_scenes.json");
             for(const auto& row:catalogue.at("scenes"))

@@ -189,39 +189,45 @@ bool Renderer::load_asset(const std::string& path,std::vector<Draw>& destination
     std::size_t motion_offset=0;std::map<V,int> instances;
     for(const auto& source:asset.at("draws")){
         std::size_t vo=source.at("vertex_offset"),vc=source.at("vertex_count"),io=source.at("index_offset"),ic=source.at("index_count");
-        if(!vc||!ic||vo+vc*9*sizeof(float)>geometry.size()||io+ic*sizeof(std::uint32_t)>geometry.size())throw std::runtime_error("Invalid source draw range");
+        const std::size_t stride=source.value("vertex_stride",9);
+        if((stride!=9&&stride!=14)||!vc||!ic||vo+vc*stride*sizeof(float)>geometry.size()||io+ic*sizeof(std::uint32_t)>geometry.size())throw std::runtime_error("Invalid source draw range");
         Draw draw;draw.count=static_cast<GLsizei>(ic);draw.motion_vertex_offset=motion_offset;
         draw.interaction_id=source.value("interaction_id","");draw.source_tint=source.value("source_tint",false);
         if(source.contains("camera_cutaway_above"))draw.camera_cutaway_above=source.at("camera_cutaway_above").get<std::array<float,2>>();
         if(source.contains("camera_cutaway_z_below"))draw.camera_cutaway_z_below=source.at("camera_cutaway_z_below").get<std::array<float,2>>();
         draw.field_curve=source.value("field_curve",0);if(source.contains("origin"))draw.origin=source.at("origin").get<V>();
+        draw.dorm_door=source.value("model",std::string())=="ryo00"&&source.value("mesh",std::string())=="door_11"&&draw.origin==V{76.5f,3.f,41.5f};
         if(draw.field_curve==2){
             auto [it,added]=instances.emplace(draw.origin,static_cast<int>(field_instances_.size()));
             if(added){FieldInstance instance;instance.origin=draw.origin;field_instances_.push_back(instance);}
             draw.field_instance=it->second;
         }
+        if(animated&&stride!=9)throw std::runtime_error("Unsupported animated mesh stride");
         if(animated){draw.vertices.resize(vc*9);std::memcpy(draw.vertices.data(),geometry.data()+vo,vc*9*sizeof(float));motion_offset+=vc;}
         for(std::size_t i=0;i<vc;++i){
-            float xyz[3];std::memcpy(xyz,geometry.data()+vo+i*9*sizeof(float),sizeof(xyz));
+            float xyz[3];std::memcpy(xyz,geometry.data()+vo+i*stride*sizeof(float),sizeof(xyz));
             for(int axis=0;axis<3;++axis)draw.center[axis]+=xyz[axis]/static_cast<float>(vc);
             if(draw.field_instance>=0){auto& instance=field_instances_[draw.field_instance];
                 for(int axis=0;axis<3;++axis){instance.low[axis]=std::min(instance.low[axis],xyz[axis]);instance.high[axis]=std::max(instance.high[axis],xyz[axis]);}}
         }
-        for(std::size_t i=0;i<vc;++i){float xyz[3];std::memcpy(xyz,geometry.data()+vo+i*9*sizeof(float),sizeof(xyz));draw.radius=std::max(draw.radius,std::hypot(xyz[0]-draw.center[0],xyz[2]-draw.center[2]));}
+        for(std::size_t i=0;i<vc;++i){float xyz[3];std::memcpy(xyz,geometry.data()+vo+i*stride*sizeof(float),sizeof(xyz));draw.radius=std::max(draw.radius,std::hypot(xyz[0]-draw.center[0],xyz[2]-draw.center[2]));}
         draw.wrap_u=wrapping(source.value("wrap_u",2));draw.wrap_v=wrapping(source.value("wrap_v",2));
         draw.blend=source.value("blend",false);draw.cull=source.value("cull",std::string())=="BackFace";
         draw.coplanar_decal=source.value("coplanar_decal",false);
         const auto& alpha=source.at("alpha_test_raw");draw.alpha_cutoff=!alpha.empty()&&(alpha[0].get<int>()&1)?0.5f:0.f;
         auto texture_name=source.at("texture").get<std::string>();
         draw.texture=textures_.at(asset.at("textures").at(texture_name).at("path").get<std::string>());
+        draw.layered=source.value("layered",false);
+        if(draw.layered){if(stride!=14)throw std::runtime_error("Missing G4 UV and normals");draw.texture2=textures_.at(asset.at("textures").at(source.at("texture2").get<std::string>()).at("path").get<std::string>());}
         glGenVertexArrays(1,&draw.vao);glBindVertexArray(draw.vao);
         glGenBuffers(1,&draw.vertex_buffer);glBindBuffer(GL_ARRAY_BUFFER,draw.vertex_buffer);
-        glBufferData(GL_ARRAY_BUFFER,static_cast<GLsizeiptr>(vc*9*sizeof(float)),geometry.data()+vo,animated?GL_DYNAMIC_DRAW:GL_STATIC_DRAW);
+        glBufferData(GL_ARRAY_BUFFER,static_cast<GLsizeiptr>(vc*stride*sizeof(float)),geometry.data()+vo,animated?GL_DYNAMIC_DRAW:GL_STATIC_DRAW);
         glGenBuffers(1,&draw.index_buffer);glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,draw.index_buffer);
         glBufferData(GL_ELEMENT_ARRAY_BUFFER,static_cast<GLsizeiptr>(ic*sizeof(std::uint32_t)),geometry.data()+io,GL_STATIC_DRAW);
-        glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE,9*sizeof(float),nullptr);glEnableVertexAttribArray(0);
-        glVertexAttribPointer(1,2,GL_FLOAT,GL_FALSE,9*sizeof(float),reinterpret_cast<void*>(3*sizeof(float)));glEnableVertexAttribArray(1);
-        glVertexAttribPointer(2,4,GL_FLOAT,GL_FALSE,9*sizeof(float),reinterpret_cast<void*>(5*sizeof(float)));glEnableVertexAttribArray(2);
+        glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE,stride*sizeof(float),nullptr);glEnableVertexAttribArray(0);
+        glVertexAttribPointer(1,2,GL_FLOAT,GL_FALSE,stride*sizeof(float),reinterpret_cast<void*>(3*sizeof(float)));glEnableVertexAttribArray(1);
+        glVertexAttribPointer(2,4,GL_FLOAT,GL_FALSE,stride*sizeof(float),reinterpret_cast<void*>(5*sizeof(float)));glEnableVertexAttribArray(2);
+        if(stride==14){glVertexAttribPointer(3,2,GL_FLOAT,GL_FALSE,stride*sizeof(float),reinterpret_cast<void*>(9*sizeof(float)));glEnableVertexAttribArray(3);glVertexAttribPointer(4,3,GL_FLOAT,GL_FALSE,stride*sizeof(float),reinterpret_cast<void*>(11*sizeof(float)));glEnableVertexAttribArray(4);}
         destination.push_back(draw);
     }
     if(animated&&motion_offset!=motion_vertex_count_)throw std::runtime_error("Original player motion/mesh vertex count differs");
@@ -273,22 +279,22 @@ bool Renderer::init(){
     try{
         const char* vs=R"(#version 300 es
 precision highp float;precision highp int;
-layout(location=0) in vec3 position;layout(location=1) in vec2 uv;layout(location=2) in vec4 color;
+layout(location=0) in vec3 position;layout(location=1) in vec2 uv;layout(location=2) in vec4 color;layout(location=3) in vec2 uv2;layout(location=4) in vec3 normal;
 uniform mat4 mvp;uniform mat4 model_matrix;uniform int field_mode;uniform float field_eye_z;uniform vec3 field_origin;
-out vec2 texcoord;out vec4 tint;out float source_height;out float logical_z;
+out vec2 texcoord;out vec2 secondary_uv;out vec3 surface_normal;out vec4 tint;out float source_height;out float logical_z;
 vec3 curve(vec3 p){float r=83148.0/4096.0;float center=field_eye_z+10444.0/4096.0;float a=(center-p.z)*3.141592653589793/64.0;return vec3(p.x,(r+p.y)*cos(a)-r,center-(r+p.y)*sin(a));}
 void main(){vec3 p=position;if(field_mode!=0)p=(model_matrix*vec4(p,1.0)).xyz;source_height=p.y;logical_z=p.z;
 if(field_mode==1)p=curve(p);else if(field_mode==2){vec3 d=p-field_origin;float a=-32.0*3.141592653589793/180.0;p=curve(field_origin)+vec3(d.x,cos(a)*d.y-sin(a)*d.z,sin(a)*d.y+cos(a)*d.z);}
-texcoord=uv;tint=color;gl_Position=mvp*vec4(p,1.0);})";
+texcoord=uv;secondary_uv=uv2;surface_normal=mat3(model_matrix)*normal;tint=color;gl_Position=mvp*vec4(p,1.0);})";
         const char* fs=R"(#version 300 es
-precision highp float;precision highp int;in vec2 texcoord;in vec4 tint;in float source_height;in float logical_z;
-uniform sampler2D source_texture;uniform float alpha_cutoff;uniform float floor_low;uniform float floor_high;uniform float fade;uniform float instance_opacity;uniform int character_draw;uniform int field_mode;uniform float field_eye_z;out vec4 result;
+precision highp float;precision highp int;in vec2 texcoord;in vec2 secondary_uv;in vec3 surface_normal;in vec4 tint;in float source_height;in float logical_z;
+uniform sampler2D source_texture;uniform sampler2D secondary_texture;uniform int layered;uniform float alpha_cutoff;uniform float floor_low;uniform float floor_high;uniform float fade;uniform float instance_opacity;uniform int character_draw;uniform int field_mode;uniform float field_eye_z;out vec4 result;
 void main(){if(source_height<floor_low||source_height>floor_high)discard;if(field_mode!=0&&(logical_z<field_eye_z-36.0||logical_z>field_eye_z+12.0))discard;
-vec4 texel=texture(source_texture,texcoord);vec3 rgb=character_draw!=0?texel.rgb*tint.rgb:texel.rgb;result=vec4(rgb*(1.0-fade),texel.a*tint.a);if(result.a<alpha_cutoff)discard;result.a*=instance_opacity;if(field_mode!=0&&result.a<.002)discard;})";
+vec4 texel=texture(source_texture,texcoord);if(layered!=0){vec4 skin=texture(secondary_texture,secondary_uv);texel=vec4(mix(skin.rgb,texel.rgb,texel.a),min(1.,skin.a+texel.a));float light=max(0.,dot(normalize(surface_normal),normalize(vec3(-.45,.8,.8))));texel.rgb*=.46+.62*light;}vec3 rgb=character_draw!=0?texel.rgb*tint.rgb:texel.rgb;result=vec4(rgb*(1.0-fade),texel.a*tint.a);if(result.a<alpha_cutoff)discard;result.a*=instance_opacity;if(field_mode!=0&&result.a<.002)discard;})";
         GLuint vertex=shader(GL_VERTEX_SHADER,vs),fragment=shader(GL_FRAGMENT_SHADER,fs);if(!vertex||!fragment)return false;
         program_=glCreateProgram();glAttachShader(program_,vertex);glAttachShader(program_,fragment);glLinkProgram(program_);glDeleteShader(vertex);glDeleteShader(fragment);
         GLint ok=0;glGetProgramiv(program_,GL_LINK_STATUS,&ok);if(!ok)return false;
-        mvp_=glGetUniformLocation(program_,"mvp");texture_=glGetUniformLocation(program_,"source_texture");alpha_cutoff_=glGetUniformLocation(program_,"alpha_cutoff");
+        mvp_=glGetUniformLocation(program_,"mvp");texture_=glGetUniformLocation(program_,"source_texture");texture2_=glGetUniformLocation(program_,"secondary_texture");layered_uniform_=glGetUniformLocation(program_,"layered");alpha_cutoff_=glGetUniformLocation(program_,"alpha_cutoff");
         floor_low_=glGetUniformLocation(program_,"floor_low");floor_high_=glGetUniformLocation(program_,"floor_high");
         model_uniform_=glGetUniformLocation(program_,"model_matrix");field_mode_=glGetUniformLocation(program_,"field_mode");
         field_eye_z_=glGetUniformLocation(program_,"field_eye_z");field_origin_=glGetUniformLocation(program_,"field_origin");
@@ -297,6 +303,9 @@ vec4 texel=texture(source_texture,texcoord);vec3 rgb=character_draw!=0?texel.rgb
         fade_uniform_=glGetUniformLocation(program_,"fade");
         glEnable(GL_DEPTH_TEST);glDepthFunc(GL_LESS);
         if(!field_surface_.load(Json::parse(bytes("assets/scenes/dorm_exterior/collision.json")).at("terrain")))return false;
+        const auto door_source=Json::parse(bytes("assets/scenes/dorm_exterior/door_motion.json"));
+        dorm_door_motion_=door_source.at("matrices").get<std::vector<M>>();
+        if(dorm_door_motion_.size()!=101)throw std::runtime_error("Invalid native dorm door motion");
         for(const auto* path:{"assets/world/school_scenes.json","assets/world/town_scenes.json"}){
             const auto catalogue=Json::parse(bytes(path));
             for(const auto& row:catalogue.at("scenes")){
@@ -420,7 +429,7 @@ void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,co
         field_time_=time;
     }
     last_scene_=scene;
-    glUseProgram(program_);glUniform1i(texture_,0);glUniform1f(fade_uniform_,fade_);glActiveTexture(GL_TEXTURE0);
+    glUseProgram(program_);glUniform1i(texture_,0);glUniform1i(texture2_,1);glUniform1f(fade_uniform_,fade_);glActiveTexture(GL_TEXTURE0);
     auto submit=[&](const Draw& draw,const M& transform,bool environment){
         if(environment&&!draw.interaction_id.empty()&&removed_objects_.count(draw.interaction_id))return;
         const int curve=scene==exterior_scene?(environment?draw.field_curve:2):0;
@@ -436,10 +445,14 @@ void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,co
         glUniform1i(field_mode_,curve);glUniform1f(field_eye_z_,eye[2]);
         glUniform1f(opacity_uniform_,opacity);
         const V origin=environment?draw.origin:V{transform[12],transform[13],transform[14]};glUniform3fv(field_origin_,1,origin.data());
-        glUniformMatrix4fv(model_uniform_,1,GL_FALSE,transform.data());
+        auto model_transform=transform;
+        if(draw.dorm_door&&curve==2){const float sample=std::clamp(dorm_door_frame_*2.f,0.f,100.f);const auto first=static_cast<std::size_t>(sample),next=std::min(first+1,dorm_door_motion_.size()-1);const float t=sample-first;for(int i=0;i<16;++i)model_transform[i]=dorm_door_motion_[first][i]+(dorm_door_motion_[next][i]-dorm_door_motion_[first][i])*t;}
+        glUniformMatrix4fv(model_uniform_,1,GL_FALSE,model_transform.data());
         if(draw.blend||opacity<.999f){glEnable(GL_BLEND);glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);glDepthMask(GL_FALSE);}else{glDisable(GL_BLEND);glDepthMask(GL_TRUE);}
         if(draw.cull){glEnable(GL_CULL_FACE);glCullFace(GL_BACK);}else glDisable(GL_CULL_FACE);
-        glBindTexture(GL_TEXTURE_2D,draw.texture);
+        glUniform1i(layered_uniform_,draw.layered?1:0);
+        if(draw.layered){glActiveTexture(GL_TEXTURE1);glBindTexture(GL_TEXTURE_2D,draw.texture2);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,draw.wrap_u);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,draw.wrap_v);}
+        glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,draw.texture);
         glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,draw.wrap_u);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,draw.wrap_v);
         float low=-100.f,high=100.f;
         if(environment&&scene==14&&cy<1.f)high=5.5f;
