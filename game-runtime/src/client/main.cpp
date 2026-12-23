@@ -22,6 +22,8 @@ int current_scene=14;
 Json route_asset;
 std::unordered_map<std::string,Json> npc_assets;
 bool dialogue_active=false;
+bool counter_dialogue=false;
+float counter_camera_mix=0.f;
 std::string dialogue_phase;
 bool pointer_consumed=false;
 EM_JS(void,notify,(const char* type,const char* data),{if(window.gameEvent)window.gameEvent(UTF8ToString(type),UTF8ToString(data));});
@@ -36,8 +38,15 @@ void send(const Json& j){
         local_world.enter_route("player",j.at("route"));receive(local_world.snapshot("player",true));
     }else if(type=="interact"){
         const auto id=j.at("object").get<std::string>();
-        if(local_world.interactable("player",id)){
+        if(const auto* object=local_world.interactable("player",id)){
             auto& c=local_world.characters.at("player");c.dialogue_locked=true;
+            c.input={};c.velocity={};c.running=false;
+            if(object->kind=="npc"){
+                const float dx=object->position.x-c.position.x,dz=object->position.z-c.position.z;
+                if(std::hypot(dx,dz)>.0001f)c.heading=std::atan2(dx,dz);
+            }
+            counter_dialogue=id=="gateway.counter.npc2013"&&c.scene==14;
+            receive(local_world.snapshot("player",true));
             dialogue_active=true;touch_x=touch_z=0;touch_run=false;SDL_ResetKeyboard();pointer_consumed=true;
             auto event=Json{{"id",id}};notify("interaction",event.dump().c_str());
         }
@@ -106,14 +115,14 @@ EMSCRIPTEN_KEEPALIVE int tbo_name_valid(const char* name){return name&&tbo::vali
 EMSCRIPTEN_KEEPALIVE void tbo_local_start(const char* name,int style,int scene,float x,float y,float z){
     if(!name||!tbo::validate_character_name(name).valid)return;
     local_world.leave("player");characters.clear();self_id.clear();sequence=0;last_tick=0;last_frame_ms=0;
-    current_scene=-1;dialogue_active=false;touch_x=touch_z=0;touch_run=false;SDL_ResetKeyboard();pointer_consumed=false;
+    current_scene=-1;dialogue_active=false;counter_dialogue=false;counter_camera_mix=0.f;touch_x=touch_z=0;touch_run=false;SDL_ResetKeyboard();pointer_consumed=false;
     tbo::Character c;c.id="player";c.name=name;c.appearance=style;c.scene=scene;c.position={x,z};c.elevation=y;
     if(!local_world.join(c)){notify("error","Could not start player");return;}
     connected=true;receive(local_world.snapshot("player",true));
 }
 EMSCRIPTEN_KEEPALIVE void tbo_local_resume(){
     if(auto it=local_world.characters.find("player");it!=local_world.characters.end())it->second.dialogue_locked=false;
-    dialogue_active=false;touch_x=touch_z=0;touch_run=false;SDL_ResetKeyboard();
+    dialogue_active=false;counter_dialogue=false;touch_x=touch_z=0;touch_run=false;SDL_ResetKeyboard();
 }
 EMSCRIPTEN_KEEPALIVE void tbo_disconnect(){connected=false;local_world.leave("player");characters.clear();}
 EMSCRIPTEN_KEEPALIVE void tbo_axis(float x,float z){touch_x=x;touch_z=z;}
@@ -169,6 +178,23 @@ void frame(){
         camera_z+=(target_z-camera_z)*camera_follow;
     }
     renderer.transition_view(false,{},{0,0,-1},0);
+    // Two native camera controllers are retained by the DS. The first is the
+    // actual LOWER screen: G3_Font_Display Step19-21, stable counter dialogue.
+    // The global camera held the upper screen at capture time; using it here
+    // would wrongly look at the upper floor rather than Reginald.
+    const float desired_mix=counter_dialogue&&current_scene==14?1.f:0.f;
+    counter_camera_mix+=(desired_mix-counter_camera_mix)*(1.f-std::exp(-dt/.14f));
+    if(current_scene!=14)counter_camera_mix=0.f;
+    if(counter_camera_mix>.001f&&current_scene==14){
+        const float t=counter_camera_mix;
+        const std::array<float,3> normal_eye{camera_x-.681640625f,camera_y+5.14697265625f,camera_z+8.218017578125f};
+        const std::array<float,3> normal_forward{0,-.41357421875f,-.910400390625f};
+        const std::array<float,3> conversation_eye{61440.f/4096,22446.f/4096,56284.f/4096};
+        const std::array<float,3> conversation_forward{0,-2122.f/4096,-3504.f/4096};
+        std::array<float,3> eye{},forward{};
+        for(int i=0;i<3;++i){eye[i]=normal_eye[i]+(conversation_eye[i]-normal_eye[i])*t;forward[i]=normal_forward[i]+(conversation_forward[i]-normal_forward[i])*t;}
+        renderer.transition_view(true,eye,forward,0);
+    }
     if(self!=characters.end()&&self->second.travel_route>=0){
         const auto& c=self->second;
         const auto& stage=route_asset.at("routes").at(c.travel_route).at("stages").at(c.travel_stage);

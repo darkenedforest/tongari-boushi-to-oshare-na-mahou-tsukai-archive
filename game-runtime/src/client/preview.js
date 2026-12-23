@@ -25,7 +25,7 @@ function renderDialogue(g){
   const ctx=el('dialogArt').getContext('2d');ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,256,71);ctx.drawImage(art,0,0);
   ctx.fillStyle='#f80048';const nameWidth=[...name].reduce((sum,ch)=>sum+((font.glyphs[ch]||font.glyphs['?'])?.advance||5),0);glyphLine(ctx,name,Math.max(3,Math.floor((96-nameWidth)/2)),1,94);ctx.fillStyle='#187088';
   const lines=wrap(speech);for(let i=0;i<Math.min(3,lines.length);i++)glyphLine(ctx,lines[i],49,19+16*i,237);
-  ctx.drawImage(arrow,221,52);el('dialog').hidden=false;el('close').focus();
+  ctx.drawImage(arrow,221,52);el('dialog').hidden=false;el('dialog').focus();
 }
 var Module={canvas:el('canvas'),printErr:console.error,onAbort:reason=>el('status').textContent='Runtime stopped: '+reason,locateFile:p=>new URL(p,location.href).href};
 function call(name,types=[],args=[]){if(ready)Module.ccall(name,null,types,args)}
@@ -38,7 +38,7 @@ window.gameEvent=(event,raw)=>{
     window.previewState=data;el('status').textContent='Development preview • Scene '+data.scene+' • WASD / arrows / E';
   }else if(event==='interaction'){
     dialogueAssets.then(()=>renderDialogue(greetings[data.id])).catch(console.error);
-    el('dialog').hidden=false;el('close').focus();
+    el('dialog').hidden=false;el('status').hidden=true;el('touch').hidden=true;el('interact').hidden=true;el('dialog').focus();
   }else if(event==='hint'){
     el('status').textContent='Move closer to a character or doorway.';
   }else if(event==='error'){
@@ -46,7 +46,8 @@ window.gameEvent=(event,raw)=>{
   }
 };
 el('interact').onclick=()=>call('tbo_interact');
-el('close').onclick=()=>{el('dialog').hidden=true;call('tbo_local_resume');el('canvas').focus()};
+el('close').onclick=()=>{el('dialog').hidden=true;el('status').hidden=false;el('touch').hidden=false;el('interact').hidden=false;call('tbo_local_resume');el('canvas').focus()};
+el('dialog').addEventListener('keydown', e=>{if(!e.repeat&&['Enter',' ','e','E'].includes(e.key)&&e.target===el('dialog')){e.preventDefault();el('close').click()}});
 for(const button of document.querySelectorAll('[data-axis]')){
   const axis=button.dataset.axis.split(',').map(Number);
   button.addEventListener('pointerdown',e=>{e.preventDefault();button.setPointerCapture(e.pointerId);call('tbo_axis',['number','number'],axis)});
