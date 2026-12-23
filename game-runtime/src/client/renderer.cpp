@@ -232,6 +232,7 @@ bool Renderer::load_asset(const std::string& path,std::vector<Draw>& destination
         draw.blend=source.value("blend",false);draw.cull=source.value("cull",std::string())=="BackFace";
         draw.coplanar_decal=source.value("coplanar_decal",false);
         draw.contact_shadow=source.value("contact_shadow",false);
+        draw.sky_background=source.value("sky_background",false);
         const auto& alpha=source.at("alpha_test_raw");draw.alpha_cutoff=!alpha.empty()&&(alpha[0].get<int>()&1)?0.5f:0.f;
         auto texture_name=source.at("texture").get<std::string>();
         draw.texture=textures_.at(asset.at("textures").at(texture_name).at("path").get<std::string>());
@@ -370,7 +371,8 @@ vec4 texel=texture(source_texture,texcoord);if(layered!=0){vec4 skin=texture(sec
                load_asset("assets/scenes/ryo_garden/scene.json",garden_draws_)&&
                load_asset("assets/scenes/dorm_exterior/scene.json",field_draws_)&&
                load_asset("assets/characters/player/player.json",player_draws_)&&
-               load_asset("assets/characters/shadow/shadow.json",shadow_draws_);
+               load_asset("assets/characters/shadow/shadow.json",shadow_draws_)&&
+               load_asset("assets/scenes/dorm_exterior/sky/sky.json",sky_draws_);
     }catch(const std::exception& e){std::cerr<<"Original-world renderer: "<<e.what()<<'\n';return false;}
 }
 
@@ -478,7 +480,7 @@ void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,co
     glUseProgram(program_);glUniform1i(texture_,0);glUniform1i(texture2_,1);glUniform1f(fade_uniform_,fade_);glActiveTexture(GL_TEXTURE0);
     auto submit=[&](const Draw& draw,const M& transform,bool environment){
         if(environment&&!draw.interaction_id.empty()&&removed_objects_.count(draw.interaction_id))return;
-        const int curve=scene==exterior_scene?(environment?draw.field_curve:draw.contact_shadow?1:2):0;
+        const int curve=scene==exterior_scene&&!draw.sky_background?(environment?draw.field_curve:draw.contact_shadow?1:2):0;
         float opacity=curve&&environment&&draw.field_instance>=0?field_instances_[draw.field_instance].opacity:1.f;
         if(environment&&focus){
             const auto& cutaway=draw.camera_cutaway_above;
@@ -498,7 +500,7 @@ void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,co
         glUniformMatrix4fv(model_uniform_,1,GL_FALSE,model_transform.data());
         if(draw.blend||opacity<.999f){glEnable(GL_BLEND);glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);glDepthMask(GL_FALSE);}else{glDisable(GL_BLEND);glDepthMask(GL_TRUE);}
         // Keep the source-colored backing behind the actor without carving the actor at its flat plane.
-        if(draw.dorm_glow)glDepthMask(GL_FALSE);
+        if(draw.dorm_glow||draw.sky_background)glDepthMask(GL_FALSE);
         if(draw.cull){glEnable(GL_CULL_FACE);glCullFace(GL_BACK);}else glDisable(GL_CULL_FACE);
         glUniform1i(layered_uniform_,draw.layered?1:0);
         if(draw.layered){glActiveTexture(GL_TEXTURE1);glBindTexture(GL_TEXTURE_2D,draw.texture2);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,draw.wrap_u);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,draw.wrap_v);}
@@ -514,6 +516,14 @@ void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,co
         glBindVertexArray(draw.vao);glDrawElements(GL_TRIANGLES,draw.count,GL_UNSIGNED_INT,nullptr);
         if(draw.coplanar_decal)glDisable(GL_POLYGON_OFFSET_FILL);
     };
+    // Original hemisphere at the camera, beyond the curved town. No depth writes.
+    // Its sky mask is colored from the selected source environment profile.
+    if(scene==exterior_scene){
+        M sky=placement(eye[0],eye[1],eye[2],0.f);sky[0]=sky[5]=sky[10]=80.f;
+        glDisable(GL_DEPTH_TEST);
+        for(const auto& draw:sky_draws_)submit(draw,sky,false);
+        glDepthMask(GL_TRUE);glEnable(GL_DEPTH_TEST);
+    }
     const M identity=placement(0,0,0,0);
     const auto& scene_draws=indoor_draws_.count(scene)?indoor_draws_.at(scene):(scene==22||scene==24)?room_draws_:scene==20?garden_draws_:scene==exterior_scene?field_draws_:world_draws_;
     auto translucent_draw=[&](const Draw& draw){return draw.blend||(focus&&focus->z<draw.camera_cutaway_z_below[1])||(scene==exterior_scene&&draw.field_instance>=0&&field_instances_[draw.field_instance].opacity<.999f);};

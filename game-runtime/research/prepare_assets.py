@@ -17,6 +17,7 @@ subprocess.run([sys.executable,str(root/'research/package_g4_npcs.py'),str(onlin
 subprocess.run([sys.executable,str(root/'research/package_g4_player.py'),str(online)],check=True)
 subprocess.run([sys.executable,str(root/'research/package_g4_dorm_door.py'),str(online)],check=True)
 subprocess.run([sys.executable,str(root/'research/package_g4_shadow.py'),str(online)],check=True)
+subprocess.run([sys.executable,str(root/'research/package_g4_sky.py'),str(online)],check=True)
 sys.path.insert(0,str(online/'Engineering/Research'))
 from probe_gateway_window_composition import parse_szl_payload,parse_reso,checked_reso_entry,payload,bg_color
 source=online/'Engineering/Source/g3/data/global.lzs'
