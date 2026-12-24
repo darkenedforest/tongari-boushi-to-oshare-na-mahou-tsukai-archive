@@ -7,7 +7,7 @@ import json, hashlib
 from PIL import Image,ImageOps
 import numpy as np
 
-def main():
+def main(female=False):
     root=Path(__file__).resolve().parents[1];base=root/'tests/recordings/g4-enrollment-ui'
     layout=json.loads((base/'source-layouts.json').read_text(encoding='utf8'))
     arc=layout['menu_charmake.tarc'];l=arc['layouts']['charmake_under_bg.bclyt'];folder=base/'menu_charmake'
@@ -49,19 +49,19 @@ def main():
             else:assert p['name'] in ('Win_00','Win_01','Win_02');paste(frame('frame_00',w,h,True),x,y)
         elif p['name'].startswith('Pos_'):
             positions[p['name']]={'x':x,'y':y,'width':w,'height':h}
-    canvas.save(base/'creator-lower-shell.png')
+    canvas.save(base/('creator-female-lower-shell.png' if female else 'creator-lower-shell.png'))
     # Each actual selection uses an authored button texture, not drawn iconography.
     controls={}
-    for group,pre,selected in [('hair','hair_b','face_hair_pink'),('face','face_b','face_hair_pink'),('hcolor','haircolor','color_pink'),('fcolor','facecolor','color_pink'),('song','song','song_pink')]:
+    for group,pre,selected in [('hair','hair_g' if female else 'hair_b','face_hair_pink'),('face','face_g' if female else 'face_b','face_hair_pink'),('hcolor','haircolor','color_pink'),('fcolor','facecolor','color_pink'),('song','song','song_pink')]:
         group_pos={n:p for n,p in positions.items() if n.startswith('Pos_'+group+'_')}
         for n,p in group_pos.items():
             number=int(n.rsplit('_',1)[1]);name=f'{pre}_{number:02d}';piece=tex(name);assert piece.size==(32,32)
             paste(piece,p['x'],p['y'])
             if number==0:paste(tex(selected),p['x'],p['y'])
             controls[n]={'texture':name,'selected':selected,**p}
-    canvas.save(base/'creator-lower-native-art.png')
-    (base/'creator-lower-controls.json').write_text(json.dumps(controls,indent=2),encoding='utf8')
-    native=Image.open(base/'native-creator/10-NONE-120.png').convert('RGB').crop((40,240,360,480))
+    canvas.save(base/('creator-female-lower-native-art.png' if female else 'creator-lower-native-art.png'))
+    (base/('creator-female-lower-controls.json' if female else 'creator-lower-controls.json')).write_text(json.dumps(controls,indent=2),encoding='utf8')
+    native=Image.open(base/('native-creator-female/18-NONE-120.png' if female else 'native-creator/10-NONE-120.png')).convert('RGB').crop((40,240,360,480))
     a=np.array(canvas.convert('RGB'));b=np.array(native);mask=np.zeros((240,320),bool)
     for n,p in controls.items():
         if n.endswith('_00'):continue
@@ -71,4 +71,6 @@ def main():
     exact=float((a[mask]==b[mask]).all(1).mean());assert exact>.999
     print('opaque source icon pixels exact native match:',int(mask.sum()),round(exact*100,4),'percent')
     print('controls',len(controls),'source-derived only; text, cursor, confirmation not included')
-if __name__=='__main__':main()
+if __name__=='__main__':
+    import argparse
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--female',action='store_true');main(p.parse_args().female)

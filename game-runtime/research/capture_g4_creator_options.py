@@ -9,14 +9,14 @@ import zstandard as zstd
 
 sha=lambda b:hashlib.sha256(b).hexdigest()
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('online',type=Path);p.add_argument('--groups',default='hair,face,haircolor,skin,song');a=p.parse_args();online=a.online.resolve()
-    root=Path(__file__).resolve().parents[1];base=root/'tests/recordings/g4-enrollment-ui';out=base/'native-creator-options';out.mkdir(parents=True,exist_ok=True)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('online',type=Path);p.add_argument('--groups',default='hair,face,haircolor,skin,song');p.add_argument('--female',action='store_true');a=p.parse_args();online=a.online.resolve()
+    root=Path(__file__).resolve().parents[1];base=root/'tests/recordings/g4-enrollment-ui';out=base/('native-creator-female-options' if a.female else 'native-creator-options');out.mkdir(parents=True,exist_ok=True)
     sys.path.insert(0,str(online/'Engineering/Research'))
     from probe_g4_runtime import Frontend,GameInfo,inventory
     from probe_gateway_crosswalk import G4,tbaf_members,member,decompress_lz11
     from workflow import hash_file
-    r=json.loads((online/'Checks/G4_Runtime_8701feb461e449b2b9f5f12c9438f9b0.json').read_text(encoding='utf8'))
-    state=base/'native-creator/creator.state';assert hash_file(state)=='5055e472995bf95a981e4a6c977d5dc1a4e68750f74ccabbde151f25fa5f5fb9'
+    r=json.loads((online/('Checks/G4_Runtime_ae452ef7540648a098a0d6abbc1612ba.json' if a.female else 'Checks/G4_Runtime_8701feb461e449b2b9f5f12c9438f9b0.json')).read_text(encoding='utf8'))
+    state=base/('native-creator-female/creator.state' if a.female else 'native-creator/creator.state');expected_state=json.loads((state.parent/'source-hashes.json').read_text(encoding='utf8'))['creator_state_sha256'] if a.female else '5055e472995bf95a981e4a6c977d5dc1a4e68750f74ccabbde151f25fa5f5fb9';assert hash_file(state)==expected_state
     archive=online/r['user_after_archive']['path'];assert hash_file(archive)==r['user_after_archive']['sha256']
     rom=Path(r['source']['location']);assert hash_file(rom)==r['source']['digest']
     core=next(e for e in r['emulator']['files'] if e['path'].endswith('.dll'));dll=Path(core['path']);assert hash_file(dll)==core['sha256']
@@ -99,5 +99,5 @@ def main():
             if loaded:front.dll.retro_unload_game()
             if initialized:front.dll.retro_deinit()
             if front.gl:front.gl.close()
-    assert hash_file(rom)==r['source']['digest'] and hash_file(state)=='5055e472995bf95a981e4a6c977d5dc1a4e68750f74ccabbde151f25fa5f5fb9'
+    assert hash_file(rom)==r['source']['digest'] and hash_file(state)==expected_state
 if __name__=='__main__':main()
