@@ -19,5 +19,21 @@ def main():
    t=j['textures'][key];textures[key]={**save(t['path'],(SRC/t['path']).read_bytes()),'width':t['width'],'height':t['height']}
   draws.append({**d,'vertex_offset':vo,'index_offset':io})
  scene={'schema':2,'source_game':'g4','source_camera':j['native_camera'],'geometry':save('geometry.bin',bytes(blob)),'textures':textures,'draws':draws,'camera_mvp_matrices':j['camera_mvp_matrices'],'shaders':{k:save(k+'.glsl',(SRC/(k+'.glsl')).read_bytes()) for k in ('vs','fs')},'logo':save('logo.png',(SRC/'title-source-overlay.png').read_bytes()),'sky_gradient':['#1d3165','#5b79aa'],'scope':'Original G4 title camera, terrain and object positions. Calibrated sky and object lighting; dynamic classmates and native star animation still pending.'}
+ # The red-hatted native actor was positively identified from matching resident model
+ # names, source texture and repeated native world matrices (three identical copies).
+ trace=ROOT/'tests/recordings/g4-enrollment-ui/title-camera/native-actor-trace/capture-report.json'
+ if trace.exists():
+  report=json.loads(trace.read_text());assert report['source_rom_unchanged'];frames=report['frames'];assert list(map(int,frames))==[1]+list(range(120,3601,120))
+  path=[]
+  for n,row in frames.items():
+   a=row['matrices']['-495016'];assert a==row['matrices']['-494952']==row['matrices']['-494904']
+   if a[3]==0:continue
+   assert 'npc1155.bcmdl' in row['models'] and a[7]>3 and a[7]<3.1
+   assert a[0:3]==[1,0,0] and a[4:7]==[0,1,0] and a[8:11]==[0,0,1]
+   path.append([int(n),a[3],a[7],a[11]])
+  assert len(path)==21 and path[0][0]==1200 and path[-1][0]==3600
+  actor=OUT/'actors/npc1155/model.json';model=json.loads(actor.read_text());assert model['id']=='g4.npc1155'
+  spec={'model':{'path':actor.relative_to(ROOT).as_posix(),'bytes':actor.stat().st_size,'sha256':hashlib.sha256(actor.read_bytes()).hexdigest()},'positions':path,'cycle_frames':3600,'native_fps':60,'source_state':report['original_state_sha256'],'scope':'Original native positions sampled every 120 frames; interpolated gait/heading use source 002 relative motion, not native traced joint transforms. Other actors not yet traced.'}
+  scene['actor']=spec;scene['scope']+=' Original native npc1155 position trace included; approximate animated heading.'
  (OUT/'scene.json').write_text(json.dumps(scene,indent=2),encoding='utf8');print('title pack',len(draws),'visible candidate draws;',len(blob),'geometry bytes;',sum(x['bytes'] for x in textures.values()),'texture bytes')
 if __name__=='__main__':main()

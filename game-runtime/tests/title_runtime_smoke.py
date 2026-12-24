@@ -22,6 +22,14 @@ def main():
     if name=='native':
      raw=np.asarray(Image.open(OUT/'native-top.png').convert('RGB'));native=np.asarray(Image.open(ROOT/'game-runtime/tests/recordings/g4-enrollment-ui/title-camera/native-cycle/native-001.png').convert('RGB'))[:240];assert raw.shape==native.shape
      diff=np.abs(raw.astype(float)-native.astype(float));assert float(diff[196:240].mean())<15,float(diff[196:240].mean());results['floor_rgb_mae']=float(diff[196:240].mean())
+    if page.evaluate('window.previewTitle.actorSource==='npc1155'') and name=='native':
+     page.wait_for_function('window.previewTitle.nativeFrame>1')
+     for frame in (1680,2160,2400,2520,3600):
+      actor=page.evaluate('(n)=>{window.previewTitle.setNativeFrame(n);return window.previewTitle.actor}',frame)
+      assert actor['source']=='npc1155' and actor['gait'] in ('walk','idle'),actor
+      page.locator('#titleTop').screenshot(path=str(OUT/f'native-actor-{frame}.png'))
+     page.evaluate('window.previewTitle.setNativeFrame(1)')
+     assert page.evaluate('window.previewTitle.actor') is None
     button=page.locator('#titleStart');button.tap() if mobile else button.click()
     page.wait_for_function('Module.ccall("tbo_opening_elapsed","number",[],[])>0.7',timeout=45000)
     assert page.locator('#titlePreview').is_hidden() and not page.evaluate('Boolean(window.previewState)');assert page.evaluate('window.previewTitle.ready') is False

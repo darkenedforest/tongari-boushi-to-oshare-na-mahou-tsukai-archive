@@ -12,10 +12,11 @@ from package_g4_player import matrix,norm
 from package_g4_npcs import retarget
 
 RESIDENTS=(1015,1122,1141,1144,1156,1157,1159)
+TITLE_RESIDENTS=(1101,1124,1155)
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('online',type=Path);args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('online',type=Path);parser.add_argument('--title',action='store_true');args=parser.parse_args()
     online=args.online.resolve();root=Path(__file__).resolve().parents[1]
     sys.path[:0]=[str(online/'Engineering/Research'),str(online/'Engineering/Convert')]
     from probe_gateway_crosswalk import G4,tbaf_members,member,decompress_lz11
@@ -39,8 +40,8 @@ def main():
     for gait,num in [('idle','001'),('walk','002')]:
         data,source=read('char_motion.tarc',num+'.bcskla');cg=CharacterAnimationCgfx(data);a=cg.animation(cg.dictionary(cg.ptr(32+9*8))[0]);tracks={t['name']:t for t in a['tracks']};end=int(a['frame_endpoint']);assert a['frame_endpoint']==end and set(tracks)<=set(refs);clips[gait]=(tracks,end,source)
     scale=json.loads((root/'assets/characters/player/player.json').read_text(encoding='utf8'))['source_world_scale'];assert .5<scale<2
-    for i in RESIDENTS:
-        name=f'npc{i}';out=root/'assets/characters/residents'/name;out.mkdir(parents=True,exist_ok=True);folder=work/name
+    for i in (TITLE_RESIDENTS if args.title else RESIDENTS):
+        name=f'npc{i}';out=(root/'assets/title/actors' if args.title else root/'assets/characters/residents')/name;out.mkdir(parents=True,exist_ok=True);folder=work/name
         data,modelsrc=read('npc_model_base.tarc',name+'.bcmdl');report=inspect(data,folder);m=report['models'][0];assert m['Name']==name
         bones={b['Index']:b for b in m['bones']};assert sorted(bones)==list(range(25));mt=matrix(m['transform']['local']);bn={b['Name'] for b in bones.values()}
         assert all(set(tracks)<=bn for tracks,_,_ in clips.values())
