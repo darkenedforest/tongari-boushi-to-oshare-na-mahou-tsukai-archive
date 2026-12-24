@@ -33,6 +33,7 @@ if (out/'mall-source-inspection/scene.json').is_file():
     plaza=root/'tests/recordings/g4-enrollment-ui/title-camera/plaza-webgl'
     if (plaza/'scene.json').is_file():subprocess.run([sys.executable,str(root/'research/stage_g4_mall_plaza.py'),str(plaza)],check=True)
     subprocess.run([sys.executable,str(root/'research/package_g4_mall_door.py'),str(online)],check=True)
+    subprocess.run([sys.executable,str(root/'research/stage_g4_pastry_room.py'),str(online)],check=True)
 sys.path.insert(0,str(online/'Engineering/Research'))
 from probe_gateway_window_composition import parse_szl_payload,parse_reso,checked_reso_entry,payload,bg_color
 source=online/'Engineering/Source/g3/data/global.lzs'

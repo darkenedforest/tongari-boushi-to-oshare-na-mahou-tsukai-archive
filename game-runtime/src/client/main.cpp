@@ -219,7 +219,7 @@ void frame(){
         camera_y+=(self->second.y-camera_y)*camera_follow;
         camera_z+=(target_z-camera_z)*camera_follow;
     }
-    renderer.transition_view(false,{},{0,0,-1},0);renderer.set_dorm_door_frame(0);renderer.set_school_door_frame(0);renderer.set_magic_door_frame(0);renderer.set_bank_post_door(-1,0);renderer.set_mall_door_frame(0);
+    renderer.transition_view(false,{},{0,0,-1},0);renderer.set_dorm_door_frame(0);renderer.set_school_door_frame(0);renderer.set_magic_door_frame(0);renderer.set_bank_post_door(-1,0);renderer.set_mall_door_frame(0);renderer.set_pastry_door_frame(0);
     // Two native camera controllers are retained by the DS. The first is the
     // actual LOWER screen: G3_Font_Display Step19-21, stable counter dialogue.
     // The global camera held the upper screen at capture time; using it here
@@ -252,6 +252,7 @@ void frame(){
         if(stage.contains("magic_door_frames")){const float a=stage["magic_door_frames"][0],b=stage["magic_door_frames"][1],t=std::clamp(c.travel_time/stage.at("duration").get<float>(),0.f,1.f);renderer.set_magic_door_frame(a+(b-a)*t);}
         if(stage.contains("school_door_frames")){const float a=stage["school_door_frames"][0],b=stage["school_door_frames"][1],t=std::clamp(c.travel_time/stage.at("duration").get<float>(),0.f,1.f);renderer.set_school_door_frame(a+(b-a)*t);}
         if(stage.contains("mall_door_frames")){const float a=stage["mall_door_frames"][0],b=stage["mall_door_frames"][1],t=std::clamp(c.travel_time/stage.at("duration").get<float>(),0.f,1.f);renderer.set_mall_door_frame(a+(b-a)*t);}
+        if(stage.contains("pastry_door_frames")){const float a=stage["pastry_door_frames"][0],b=stage["pastry_door_frames"][1],t=std::clamp(c.travel_time/stage.at("duration").get<float>(),0.f,1.f);renderer.set_pastry_door_frame(a+(b-a)*t);}
         if(stage.contains("bank_post_door")){const auto& d=stage["bank_post_door"];const float a=d[1],b=d[2],t=std::clamp(c.travel_time/stage.at("duration").get<float>(),0.f,1.f);renderer.set_bank_post_door(d[0],a+(b-a)*t);}
 
     }
@@ -347,6 +348,7 @@ int main(int,char**){if(!SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO))return 1;SDL_Se
         if(!local_world.load_residents(read("assets/world/residents.json"))){notify("error","Invalid resident routes");return 5;}
         const auto registry=read("assets/world/npcs.json");
         for(const auto& npc:registry.at("actors")){
+            if(npc.value("ambient_only",false))continue;
             auto pos=npc.at("position").get<std::array<float,3>>();float range=3;
             if(npc.contains("dialogue"))range=read(npc.at("dialogue").get<std::string>()).at("range_fx12").get<float>()/4096.f;
             local_world.objects.push_back({npc.at("id"),"npc","",{pos[0],pos[2]},0,npc.at("scene"),pos[1],range});

@@ -40,6 +40,7 @@ class Renderer {
         int school_door_leaf{-1};
         bool magic_door{};
         int bank_post_door{-1},mall_door_leaf{-1};
+        bool pastry_door{};
         float radius{};
         std::size_t motion_vertex_offset{},vertex_stride{9};
         std::vector<float> vertices;
@@ -80,6 +81,7 @@ class Renderer {
     int bank_post_door_id_{-1};float bank_post_door_frame_{};
     std::array<std::vector<std::array<float,16>>,2> mall_door_motion_;
     float mall_door_frame_{};
+    std::vector<std::array<float,16>> pastry_door_motion_;float pastry_door_frame_{};
     static constexpr int opening_scene_=-100;
     std::vector<std::array<float,16>> opening_camera_;
     float opening_elapsed_{};
@@ -118,6 +120,7 @@ public:
     void set_dorm_door_frame(float frame){dorm_door_frame_=frame;}
     void set_school_door_frame(float frame){school_door_frame_=frame;}
     void set_magic_door_frame(float frame){magic_door_frame_=frame;}
+    void set_pastry_door_frame(float frame){pastry_door_frame_=frame;}
     void set_mall_door_frame(float frame){mall_door_frame_=frame;}
     void set_bank_post_door(int id,float frame){bank_post_door_id_=id;bank_post_door_frame_=frame;}
     void transition_view(bool enabled,std::array<float,3> eye,std::array<float,3> forward,float fade);

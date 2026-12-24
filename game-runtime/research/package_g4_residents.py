@@ -13,10 +13,11 @@ from package_g4_npcs import retarget
 
 RESIDENTS=(1015,1122,1141,1144,1156,1157,1159,1035,1101,1103,1115,1124,1031,1120,1109,1049,1061,1155)
 TITLE_RESIDENTS=(1101,1124,1155)
+SPECIAL_ACTORS=(2018,2033,)
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('online',type=Path);parser.add_argument('--title',action='store_true');parser.add_argument('--ids',nargs='+',type=int);args=parser.parse_args();assert not (args.title and args.ids);assert not args.ids or set(args.ids)<=set(RESIDENTS)
+    parser=argparse.ArgumentParser();parser.add_argument('online',type=Path);parser.add_argument('--title',action='store_true');parser.add_argument('--ids',nargs='+',type=int);args=parser.parse_args();assert not (args.title and args.ids);assert not args.ids or set(args.ids)<=set(RESIDENTS+SPECIAL_ACTORS)
     online=args.online.resolve();root=Path(__file__).resolve().parents[1]
     sys.path[:0]=[str(online/'Engineering/Research'),str(online/'Engineering/Convert')]
     from probe_gateway_crosswalk import G4,tbaf_members,member,decompress_lz11
@@ -39,8 +40,11 @@ def main():
     clips={}
     for gait,num in [('idle','001'),('walk','002')]:
         data,source=read('char_motion.tarc',num+'.bcskla');cg=CharacterAnimationCgfx(data);a=cg.animation(cg.dictionary(cg.ptr(32+9*8))[0]);tracks={t['name']:t for t in a['tracks']};end=int(a['frame_endpoint']);assert a['frame_endpoint']==end and set(tracks)<=set(refs);clips[gait]=(tracks,end,source)
-    scale=json.loads((root/'assets/characters/player/player.json').read_text(encoding='utf8'))['source_world_scale'];assert .5<scale<2
-    for i in (TITLE_RESIDENTS if args.title else (args.ids or RESIDENTS)):
+    base_scale=json.loads((root/'assets/characters/player/player.json').read_text(encoding='utf8'))['source_world_scale'];assert .5<base_scale<2
+    for i in (TITLE_RESIDENTS if args.title else (args.ids or RESIDENTS+SPECIAL_ACTORS)):
+        # Original cat world matrix has uniform scale .6298877000808716, witnessed
+        # repeatedly at x5,z7 in the native pastry room, distinct from students.
+        scale=base_scale*(.6298877000808716 if i==2018 else 1.)
         name=f'npc{i}';out=(root/'assets/title/actors' if args.title else root/'assets/characters/residents')/name;out.mkdir(parents=True,exist_ok=True);folder=work/name
         data,modelsrc=read('npc_model_base.tarc',name+'.bcmdl');report=inspect(data,folder);m=report['models'][0];assert m['Name']==name
         bones={b['Index']:b for b in m['bones']};assert sorted(bones)==list(range(25));mt=matrix(m['transform']['local']);bn={b['Name'] for b in bones.values()}
@@ -49,6 +53,7 @@ def main():
         def keep(name,pic):textures[name]={**write(out/(name+'.rgba'),pic.tobytes()),'width':pic.width,'height':pic.height}
         embedded={t['Name']:picture(t) for t in report['textures']};keep('c02_skin',embedded['c02_skin'])
         for key,archive,member_name in [('c01_cloth','npc_model_clothtex.tarc',name+'c01_cloth.bctex'),('c00_face00','npc_model_facetex.tarc',f'faceSetNPC{i}.bctex')]:
+            if i in SPECIAL_ACTORS and key=='c01_cloth':continue # These original actors use a single face/skin mesh.
             data,tex_sources[key]=read(archive,member_name);t=next(t for t in inspect(data,folder/key,True)['textures'] if t['Name']==key);pic=picture(t)
             if key=='c00_face00':
                 assert pic.size==embedded[key].size

@@ -60,6 +60,10 @@ CameraProfile camera_profile(int scene,float cx,float cy,float cz,bool interior=
         // dorm camera climbing through the mall's upper floors.
         return {{cx,cy+1.5f,cz+8.f},unit({0,-.04f,-1.f}),1/std::tan(12.5f*pi/180)};
     }
+    if(scene==1002){
+        // Observed G4 store normal camera before the clerk dialogue.
+        return {{5.f,4.925f,14.66f},unit({0,-.5284975f,-.8489347f}),1/std::tan(pi/12)};
+    }
     if(scene==61){
         // Normal post-office controller from retained original arrival/exit
         // states. The generic dorm-room view looks over the counter beam.
@@ -220,7 +224,7 @@ bool Renderer::load_asset(const std::string& path,std::vector<Draw>& destination
         const std::size_t stride=source.value("vertex_stride",9);
         if((stride!=9&&stride!=14)||!vc||!ic||vo+vc*stride*sizeof(float)>geometry.size()||io+ic*sizeof(std::uint32_t)>geometry.size())throw std::runtime_error("Invalid source draw range");
         Draw draw;draw.count=static_cast<GLsizei>(ic);draw.motion_vertex_offset=motion_offset;
-        draw.interaction_id=source.value("interaction_id","");draw.source_tint=source.value("source_tint",false);draw.source_unlit=source.value("source_unlit",false);
+        draw.interaction_id=source.value("interaction_id","");draw.source_tint=source.value("source_tint",false);draw.source_unlit=source.value("source_unlit",false);draw.pastry_door=source.value("pastry_door",false);
         if(source.contains("camera_cutaway_above"))draw.camera_cutaway_above=source.at("camera_cutaway_above").get<std::array<float,2>>();
         if(source.contains("camera_cutaway_z_below"))draw.camera_cutaway_z_below=source.at("camera_cutaway_z_below").get<std::array<float,2>>();
         draw.field_curve=source.value("field_curve",0);if(source.contains("origin"))draw.origin=source.at("origin").get<V>();
@@ -385,6 +389,9 @@ vec4 texel=texture(source_texture,texcoord);if(layered!=0){vec4 skin=texture(sec
         if(std::ifstream("assets/scenes/dorm_exterior/mall_door_motion.json")){
             const auto mall=Json::parse(bytes("assets/scenes/dorm_exterior/mall_door_motion.json"));
             for(int i=0;i<2;++i){mall_door_motion_[i]=mall.at("leaves").at(i==0?"L_1":"R_1").at("matrices").get<std::vector<M>>();if(mall_door_motion_[i].size()!=211)throw std::runtime_error("Invalid native mall door motion");}
+        }
+        if(std::ifstream("assets/scenes/shopping_mall/pastry_door_motion.json")){
+            const auto source=Json::parse(bytes("assets/scenes/shopping_mall/pastry_door_motion.json"));pastry_door_motion_=source.at("samples").get<std::vector<M>>();if(pastry_door_motion_.size()!=62)throw std::runtime_error("Invalid native pastry door motion");
         }
         const auto school_source=Json::parse(bytes("assets/scenes/dorm_exterior/school_door_motion.json"));
         for(int leaf=0;leaf<2;++leaf){school_door_motion_[leaf]=school_source.at("leaves").at(leaf==0?"door_l":"door_r").at("matrices").get<std::vector<M>>();if(school_door_motion_[leaf].size()!=101)throw std::runtime_error("Invalid native school door motion");}
@@ -559,7 +566,7 @@ void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,co
         glViewport((width-view_w)/2,(height-view_h)/2,view_w,view_h);
         glClearColor(0,0,0,1);
     }else glViewport(0,0,width,height);
-    if(opening){}else if(scene==1001)glClearColor(.20f*(1-fade_),.32f*(1-fade_),.49f*(1-fade_),1);else if(scene==exterior_scene)glClearColor(.025f*(1-fade_),.035f*(1-fade_),.12f*(1-fade_),1);else glClearColor(.16f*(1-fade_),.155f*(1-fade_),.17f*(1-fade_),1);
+    if(opening){}else if(scene==1002)glClearColor(0,0,0,1);else if(scene==1001)glClearColor(.20f*(1-fade_),.32f*(1-fade_),.49f*(1-fade_),1);else if(scene==exterior_scene)glClearColor(.025f*(1-fade_),.035f*(1-fade_),.12f*(1-fade_),1);else glClearColor(.16f*(1-fade_),.155f*(1-fade_),.17f*(1-fade_),1);
     glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
     // Source eye/forward from the selected G3 field follow capture at actor (15,0,8).
     const auto profile=camera_override_?CameraProfile{override_eye_,override_forward_,1/std::tan(pi/12)}:camera_profile(scene,cx,cy,cz,indoor_draws_.count(scene)!=0);
@@ -616,6 +623,9 @@ void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,co
         if(draw.mall_door_leaf>=0&&curve==2&&!mall_door_motion_[draw.mall_door_leaf].empty()){
             const auto& motion=mall_door_motion_[draw.mall_door_leaf];const float sample=std::clamp(mall_door_frame_*2.f,0.f,210.f);const auto first=static_cast<std::size_t>(sample),next=std::min(first+1,motion.size()-1);const float t=sample-first;for(int i=0;i<16;++i)model_transform[i]=motion[first][i]+(motion[next][i]-motion[first][i])*t;
         }
+        if(draw.pastry_door&&scene==1001&&!pastry_door_motion_.empty()){
+            const float sample=std::clamp(pastry_door_frame_,0.f,61.f);const auto first=static_cast<std::size_t>(sample),next=std::min(first+1,pastry_door_motion_.size()-1);const float t=sample-first;for(int i=0;i<16;++i)model_transform[i]=pastry_door_motion_[first][i]+(pastry_door_motion_[next][i]-pastry_door_motion_[first][i])*t;
+        }
         if(draw.school_door_leaf>=0&&curve==1){const auto& motion=school_door_motion_.at(draw.school_door_leaf);const float sample=std::clamp(school_door_frame_*2.f,0.f,100.f);const auto first=static_cast<std::size_t>(sample),next=std::min(first+1,motion.size()-1);const float t=sample-first;for(int i=0;i<16;++i)model_transform[i]=motion[first][i]+(motion[next][i]-motion[first][i])*t;}
         glUniformMatrix4fv(model_uniform_,1,GL_FALSE,model_transform.data());
         if(draw.blend||opacity<.999f){glEnable(GL_BLEND);glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);glDepthMask(GL_FALSE);}else{glDisable(GL_BLEND);glDepthMask(GL_TRUE);}
@@ -633,7 +643,7 @@ void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,co
         if(environment&&scene==14&&cy>5.f)low=5.5f;
         glUniform1f(floor_low_,low);glUniform1f(floor_high_,high);
         glUniform1i(character_draw_,environment&&!draw.source_tint?0:1);
-        glUniform1f(alpha_cutoff_,draw.alpha_cutoff);auto mvp=curve?camera:multiply(camera,transform);glUniformMatrix4fv(mvp_,1,GL_FALSE,mvp.data());
+        glUniform1f(alpha_cutoff_,draw.alpha_cutoff);auto mvp=curve?camera:multiply(camera,model_transform);glUniformMatrix4fv(mvp_,1,GL_FALSE,mvp.data());
         if(draw.coplanar_decal){glEnable(GL_POLYGON_OFFSET_FILL);glPolygonOffset(-1.f,-1.f);}
         glBindVertexArray(draw.vao);glDrawElements(GL_TRIANGLES,draw.count,GL_UNSIGNED_INT,nullptr);
         if(draw.coplanar_decal)glDisable(GL_POLYGON_OFFSET_FILL);
