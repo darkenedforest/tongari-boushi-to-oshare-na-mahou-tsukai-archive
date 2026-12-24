@@ -33,7 +33,7 @@ struct WorldObject {
     int scene{14};
     float elevation{}, interaction_range{3};
 };
-struct CollisionEdge { Vec2 a,b;int group{};int mask{}; };
+struct CollisionEdge { Vec2 a,b;int group{};int mask{};float min_y{-1e6f},max_y{1e6f}; };
 class World {
 public:
     std::unordered_map<std::string,Character> characters;

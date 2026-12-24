@@ -52,7 +52,7 @@ bool World::load_scene_collision(int scene,const Json& source){
         if(!a.is_array()||a.size()!=2||!b.is_array()||b.size()!=2)return false;
         CollisionEdge edge{{a[0].get<float>(),a[1].get<float>()},{b[0].get<float>(),b[1].get<float>()},row.at("group").get<int>()};
         if(!std::isfinite(edge.a.x)||!std::isfinite(edge.a.z)||!std::isfinite(edge.b.x)||!std::isfinite(edge.b.z))return false;
-        edge.mask=row.value("mask",0);selected.push_back(edge);
+        edge.mask=row.value("mask",0);if(row.contains("level")){const auto level=row.at("level");if(!level.is_array()||level.size()!=2)return false;edge.min_y=level[0];edge.max_y=level[1];if(!std::isfinite(edge.min_y)||!std::isfinite(edge.max_y)||edge.min_y>edge.max_y)return false;}selected.push_back(edge);
     }
     if((scene!=exterior_scene&&!interior&&selected.size()!=10)||selected.empty()||!std::isfinite(source.value("radius",0.f))||
        std::abs(source.value("radius",0.f)-collision_radius_)>.001f)return false;
@@ -225,7 +225,7 @@ Vec2 World::resolve_contact(int scene,Vec2 from,Vec2 candidate,float elevation) 
     // executing the original event program. Full contact modes remain separate.
     const bool on_steps=surface!=interiors_.end()&&(elevation>.1f||surface->second.near_step(candidate.x,candidate.z,elevation));
     for(int pass=0;pass<2;++pass)for(const auto& edge:edges){
-        if(on_steps)continue;
+        if((scene!=1001&&on_steps)||elevation<edge.min_y||elevation>edge.max_y)continue;
         if(scene==exterior_scene&&edge.mask==2&&field_.near_stairs(candidate.x,candidate.z))continue;
         Vec2 ab{edge.b.x-edge.a.x,edge.b.z-edge.a.z};float span=ab.x*ab.x+ab.z*ab.z;
         if(span<1e-8f)continue;
