@@ -578,7 +578,14 @@ void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,co
     // Render the original common ground decal before character bodies. Outdoors
     // it follows the curved floor, never the rigid standing-object transform.
     auto shadow_at=[&](V p){
-        if(scene==exterior_scene){const float h=field_surface_.height(p[0],p[2]);if(std::abs(h-p[1])>.25f)return;p[1]=h;}
+        if(scene==exterior_scene){
+            const float h=field_surface_.height(p[0],p[2]);if(std::abs(h-p[1])>.25f)return;p[1]=h;
+            // Native shopping overlays are up to y=3.04146 while collision is
+            // y=3. The source 1x1 shadow chord must clear the sampled surface.
+            // Preserve original shadow artwork/shape; only lift its draw over
+            // the five curved paving blocks, never change actor or collision.
+            if(std::abs(h-3.f)<.03f&&p[0]>=51.5f&&p[0]<=84.5f&&p[2]>=-4.5f&&p[2]<=28.5f)p[1]+=0.05f;
+        }
         const M transform=placement(p[0],p[1],p[2],0.f);
         for(const auto& draw:shadow_draws_)submit(draw,transform,false);
     };
