@@ -29,11 +29,13 @@ GLenum wrapping(int value){return value==0?GL_CLAMP_TO_EDGE:value==3?GL_MIRRORED
 struct CameraProfile {V eye,forward;float focal;};
 CameraProfile camera_profile(int scene,float cx,float cy,float cz,bool interior=false){
     if(scene==exterior_scene){
-        const float h=std::clamp(cy/3.f,0.f,1.f);
-        const float y=(19258+(35645-19258)*h)/4096.f;
-        const float z=((51855-22050)+((36151-22049)-(51855-22050))*h)/4096.f;
-        float pitch=(-159522+(-261152+159522)*h)/4096.f*pi/180;
-        float half_fov=pi/12;
+        // The native G4 dorm exterior capture uses a steep overhead view. Keep that established framing relative to the player across the lower terrain; the G3 low-elevation view hid the route behind foreground objects. This is a preview adaptation, not a traced G4 controller.
+        const float y=35645.f/4096.f;
+        const float z=(36151.f-22049.f)/4096.f;
+        float pitch=-261152.f/4096.f*pi/180;
+        // The 400x240 G4 capture frames the player at roughly one quarter of
+        // screen height. Adapt the single browser viewport to retain that scale.
+        float half_fov=18.f*pi/180;
         // The original lower-screen view crops the tall developed plot on a
         // wide single viewport. Smoothly frame its upper structure and player
         // together near this observed plot; projection and picking share this.
