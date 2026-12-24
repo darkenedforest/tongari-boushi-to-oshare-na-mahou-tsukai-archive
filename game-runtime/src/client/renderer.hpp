@@ -38,6 +38,7 @@ class Renderer {
         int field_curve{};
         int field_instance{-1};
         int school_door_leaf{-1};
+        bool magic_door{};
         float radius{};
         std::size_t motion_vertex_offset{},vertex_stride{9};
         std::vector<float> vertices;
@@ -71,6 +72,8 @@ class Renderer {
     float dorm_door_frame_{};
     std::array<std::vector<std::array<float,16>>,2> school_door_motion_;
     float school_door_frame_{};
+    std::vector<std::array<float,16>> magic_door_motion_;
+    float magic_door_frame_{};
     std::vector<Draw> world_draws_, room_draws_, garden_draws_, field_draws_, player_draws_, shadow_draws_, sky_draws_;
     struct ActorIdle {std::vector<float> samples;std::size_t vertex_count{};int sample_count{};float rate{};};
     struct SceneActor {std::string id,model;int scene{};std::array<float,3> position{},target{};float heading{},target_heading{};std::vector<Draw> draws;ActorIdle idle,walk;bool resident{},active{true};int gait{};};
@@ -101,6 +104,7 @@ public:
     std::optional<std::array<float,3>> interior_camera_target(int scene,float x,float y,float z,float aspect) const;
     void set_dorm_door_frame(float frame){dorm_door_frame_=frame;}
     void set_school_door_frame(float frame){school_door_frame_=frame;}
+    void set_magic_door_frame(float frame){magic_door_frame_=frame;}
     void transition_view(bool enabled,std::array<float,3> eye,std::array<float,3> forward,float fade);
     float pointer_box(int scene,float screen_x,float screen_y,float camera_x,float camera_y,float camera_z,
                       std::array<float,3> low,std::array<float,3> high,int width,int height,

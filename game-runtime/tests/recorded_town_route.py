@@ -10,7 +10,8 @@ args=['--mute-audio','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle
 # through the reviewed script/map, not use this QA-only path or injected positions.
 school_only="--school-only" in sys.argv
 school_pointer="--school-pointer" in sys.argv
-mobile="--school-mobile" in sys.argv
+magic_only="--magic-only" in sys.argv or "--magic-mobile" in sys.argv
+mobile="--school-mobile" in sys.argv or "--magic-mobile" in sys.argv
 DORM_TO_MAGIC=[(76.5,61.5),(73.75,61.25),(68.75,58.25),(67.25,56.25),(66.25,53.75),(45.25,44.75),(44.25,42.25),(44.25,35.25),(47.25,33.75),(49.75,33.75),(65.25,24.25),(68.75,24.25),(74.25,20.75),(75.25,19.25),(74.25,17.25),(68.25,11.25),(66.75,11.25),(62.75,7.75),(61.25,7.75)]
 MAGIC_TO_SCHOOL=[(63.25,7.75),(69.25,13.25),(73.25,15.75),(75.25,18.75),(74.75,20.25),(72.75,21.75),(68.25,24.25),(50.25,27.25),(44.5,24.8)]
 with sync_playwright() as p:
@@ -96,11 +97,17 @@ with sync_playwright() as p:
         else:
             route(DORM_TO_MAGIC)
             enter(51,'magic-shop')
-            page.locator('#canvas').focus();page.keyboard.down('s')
-            page.wait_for_function('window.previewState?.scene===1000',timeout=12000);page.keyboard.up('s')
+            if mobile:touch_hold('s',0,'window.previewState?.scene===1000')
+            else:
+                page.locator('#canvas').focus();page.keyboard.down('s')
+                try:page.wait_for_function('window.previewState?.scene===1000',timeout=12000)
+                finally:page.keyboard.up('s')
             page.wait_for_function('!window.previewState.traveling',timeout=15000);mark('magic shop exit')
-            route(MAGIC_TO_SCHOOL)
-        enter(6,'school')
+            if not magic_only:route(MAGIC_TO_SCHOOL)
+            else:
+                page.wait_for_timeout(500);page.screenshot(path=str(out/'town-route-magic-return.png'))
+                route([(63.25,7.75)])
+        if not magic_only:enter(6,'school')
         if school_only:
             if mobile:touch_hold('s',0,'window.previewState?.scene===1000')
             else:

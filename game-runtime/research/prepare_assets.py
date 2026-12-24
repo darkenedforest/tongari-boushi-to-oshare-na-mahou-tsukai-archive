@@ -18,6 +18,7 @@ subprocess.run([sys.executable,str(root/'research/package_g4_npcs.py'),str(onlin
 subprocess.run([sys.executable,str(root/'research/package_g4_player.py'),str(online)],check=True)
 subprocess.run([sys.executable,str(root/'research/package_g4_dorm_door.py'),str(online)],check=True)
 subprocess.run([sys.executable,str(root/'research/package_g4_school_door.py'),str(online)],check=True)
+subprocess.run([sys.executable,str(root/'research/package_g4_magic_door.py'),str(online)],check=True)
 subprocess.run([sys.executable,str(root/'research/package_g4_shadow.py'),str(online)],check=True)
 subprocess.run([sys.executable,str(root/'research/package_g4_sky.py'),str(online)],check=True)
 subprocess.run([sys.executable,str(root/'research/package_g4_residents.py'),str(online)],check=True)
