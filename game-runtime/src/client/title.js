@@ -108,10 +108,21 @@ window.installTitlePreview=async function(Module,glyphLine){
   }
   const onButton=()=>drawButton(true),offButton=()=>drawButton(false);
   button.addEventListener('pointerenter',onButton);button.addEventListener('pointerleave',offButton);button.addEventListener('focus',onButton);button.addEventListener('blur',offButton);drawButton();
+  let titleAudio=null,audioUrl=null;
+  if(a.audio){
+    audioUrl=URL.createObjectURL(new Blob([read(a.audio)],{type:a.audio.mime}));titleAudio=new Audio(audioUrl);titleAudio.preload='auto';
+    // Browsers can disallow sound until user interaction. Never bypass that
+    // policy or invent additional gameplay. The original source excerpt is
+    // finite until a native loop boundary is established.
+    titleAudio.muted=new URLSearchParams(location.search).has('mute');
+  }
+  const startSound=()=>{if(titleAudio&&titleAudio.paused&&!titleAudio.ended)titleAudio.play().catch(()=>{});};
+  const activateAudio=e=>{if(!button.contains(e.target))startSound();};
+  window.addEventListener('pointerdown',activateAudio);window.addEventListener('keydown',activateAudio);startSound();
   let active=true,requested=null,prior=-1,raf=0;const began=performance.now();
-  window.previewTitle={draws:draws.length,camera:a.source_camera.camera_pose_row,source:'g4',ready:true,nativeFrame:1,actorSource:actor?'npc1155':null,actor:null,setNativeFrame:frame=>{if(!Number.isFinite(frame)||frame<1||frame>3600)throw Error('Invalid native frame');requested=frame;window.previewTitle.actor=render(frame);window.previewTitle.nativeFrame=frame}};
+  window.previewTitle={draws:draws.length,camera:a.source_camera.camera_pose_row,source:'g4',ready:true,nativeFrame:1,actorSource:actor?'npc1155':null,audioSource:a.audio?{duration:a.audio.source_duration_seconds,sha256:a.audio.sha256}:null,audioElement:titleAudio,actor:null,setNativeFrame:frame=>{if(!Number.isFinite(frame)||frame<1||frame>3600)throw Error('Invalid native frame');requested=frame;window.previewTitle.actor=render(frame);window.previewTitle.nativeFrame=frame}};
   function tick(t){if(!active)return;const frame=requested===null?1+Math.floor((t-began)*.06)%3600:requested;if(requested===null&&actor&&(prior<0||frame<prior||frame-prior>=2)){const had=window.previewTitle.actor!==null;const potentiallyVisible=frame>=1200&&frame<=3120;if(potentiallyVisible||had)window.previewTitle.actor=render(frame);window.previewTitle.nativeFrame=frame;prior=frame}raf=requestAnimationFrame(tick);}
   if(actor)raf=requestAnimationFrame(tick);
-  return ()=>{active=false;cancelAnimationFrame(raf);button.removeEventListener('pointerenter',onButton);button.removeEventListener('pointerleave',offButton);button.removeEventListener('focus',onButton);button.removeEventListener('blur',offButton);normalButton.close();highlightButton.close();for(const {vao,vb,ib} of resources){gl.deleteVertexArray(vao);gl.deleteBuffer(vb);gl.deleteBuffer(ib)}for(const t of textures.values())gl.deleteTexture(t);gl.deleteProgram(program);window.previewTitle.ready=false};
+  return ()=>{active=false;cancelAnimationFrame(raf);button.removeEventListener('pointerenter',onButton);button.removeEventListener('pointerleave',offButton);button.removeEventListener('focus',onButton);button.removeEventListener('blur',offButton);normalButton.close();highlightButton.close();window.removeEventListener('pointerdown',activateAudio);window.removeEventListener('keydown',activateAudio);if(titleAudio){titleAudio.pause();titleAudio.removeAttribute('src');titleAudio.load();URL.revokeObjectURL(audioUrl)}for(const {vao,vb,ib} of resources){gl.deleteVertexArray(vao);gl.deleteBuffer(vb);gl.deleteBuffer(ib)}for(const t of textures.values())gl.deleteTexture(t);gl.deleteProgram(program);window.previewTitle.ready=false};
 };
 

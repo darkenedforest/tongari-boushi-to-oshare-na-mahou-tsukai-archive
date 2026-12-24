@@ -37,5 +37,7 @@ def main():
   scene['actor']=spec;scene['scope']+=' Original native npc1155 position trace included; approximate animated heading.'
  button=OUT/'menu-button.json'
  if button.is_file():scene['menu_button']=json.loads(button.read_text(encoding='utf8'))
+ audio=OUT/'native-title-audio.json'
+ if audio.is_file():scene['audio']=json.loads(audio.read_text(encoding='utf8'))
  (OUT/'scene.json').write_text(json.dumps(scene,indent=2),encoding='utf8');print('title pack',len(draws),'visible candidate draws;',len(blob),'geometry bytes;',sum(x['bytes'] for x in textures.values()),'texture bytes')
 if __name__=='__main__':main()

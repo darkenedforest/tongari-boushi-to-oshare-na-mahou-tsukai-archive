@@ -15,8 +15,12 @@ def main():
    b=pw.chromium.launch(channel='msedge',headless=True,args=['--mute-audio','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
    for name,viewport,mobile in [('native',{'width':400,'height':500},False),('desktop',{'width':1280,'height':720},False),('mobile',{'width':390,'height':844},True)]:
     ctx=b.new_context(viewport=viewport,device_scale_factor=1,is_mobile=mobile,has_touch=mobile);page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
-    page.goto(f'http://127.0.0.1:{srv.server_port}/?title');page.wait_for_function('window.previewTitle?.ready===true',timeout=45000);page.locator('#titleStart').wait_for(state='visible');assert page.locator('#interact').is_hidden() and not page.evaluate('Boolean(window.previewState)')
+    page.goto(f'http://127.0.0.1:{srv.server_port}/?title&mute');page.wait_for_function('window.previewTitle?.ready===true',timeout=45000);page.locator('#titleStart').wait_for(state='visible');assert page.locator('#interact').is_hidden() and not page.evaluate('Boolean(window.previewState)')
     assert page.locator('#titleLabel').get_attribute('width')=='256' and page.locator('#titleLabel').get_attribute('height')=='64'
+    if page.evaluate('window.previewTitle.audioSource!==null'):
+     page.wait_for_function('window.previewTitle.audioElement.readyState>=2',timeout=15000);assert page.evaluate('window.previewTitle.audioElement.muted');assert page.evaluate('window.previewTitle.audioElement.duration')>50
+     page.locator('#titleTop').tap() if mobile else page.locator('#titleTop').click()
+     page.wait_for_function('window.previewTitle.audioElement.currentTime>0.05 && !window.previewTitle.audioElement.paused',timeout=15000)
     before=page.evaluate('window.previewDownloads.groups');assert set(before)=={'boot','title'},before
     assert page.locator('#titleStart').bounding_box()['y']>page.locator('#titleTop').bounding_box()['height']+page.locator('#titleTop').bounding_box()['y']
     page.screenshot(path=str(OUT/f'{name}-title.png'));page.locator('#titleTop').screenshot(path=str(OUT/f'{name}-top.png'))
@@ -35,6 +39,7 @@ def main():
     page.wait_for_function('Module.ccall("tbo_opening_elapsed","number",[],[])>0.7',timeout=45000)
     assert page.locator('#titlePreview').is_hidden() and not page.evaluate('Boolean(window.previewState)');assert page.evaluate('window.previewTitle.ready') is False
     page.screenshot(path=str(OUT/f'{name}-sol.png'));after=page.evaluate('window.previewDownloads.groups');assert set(after)=={'boot','title','opening'},after
+    if page.evaluate('window.previewTitle.audioSource!==null'):assert page.evaluate('window.previewTitle.audioElement.paused')
     assert not errors,errors
     results[name]={'before':before,'after':after,'errors':errors};ctx.close()
    b.close()
