@@ -100,7 +100,7 @@ window.gameEvent=(event,raw)=>{
     // fabricate either or force incomplete enrollment on the town preview.
     if(wantsCreator){
       openingActive=true;el('interact').hidden=true;el('touch').hidden=true;el('status').textContent='Loading original character creator.';
-      Promise.all([loadPack('creator-ui'),dialogueAssets]).then(()=>window.installCreatorControls(Module,glyphLine)).then(()=>{el('status').hidden=true;el('creatorPreview').hidden=false}).catch(loadingFailed);
+      Promise.all([loadPack('creator-ui'),loadPack('creator-appearance'),dialogueAssets]).then(()=>window.installCreatorControls(Module,glyphLine)).then(()=>{el('status').hidden=true;el('creatorPreview').hidden=false}).catch(loadingFailed);
     }else if(wantsOpening){
       openingActive=true;el('interact').hidden=true;el('touch').hidden=true;
       el('status').textContent='Loading original opening room.';

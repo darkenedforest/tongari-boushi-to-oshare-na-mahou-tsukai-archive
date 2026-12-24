@@ -7,13 +7,13 @@ from tempfile import TemporaryDirectory
 import argparse,hashlib,json,struct,subprocess,shutil,sys
 import numpy as np
 from PIL import Image,ImageOps
-import render_g4_creator_lower
+import render_g4_creator_lower, render_g4_creator_upper
 from package_g4_skill_ui import parse_layout
 sha=lambda b:hashlib.sha256(b).hexdigest()
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('online',type=Path);a=p.parse_args();on=a.online.resolve()
     root=Path(__file__).resolve().parents[1];base=root/'tests/recordings/g4-enrollment-ui';out=root/'assets/creator';out.mkdir(exist_ok=True)
-    render_g4_creator_lower.main()
+    render_g4_creator_lower.main();render_g4_creator_upper.main()
     controls=json.loads((base/'creator-lower-controls.json').read_text(encoding='utf8'));mapping=json.loads((base/'creator-male-source-options.json').read_text(encoding='utf8'))
     layouts=json.loads((base/'source-layouts.json').read_text(encoding='utf8'));arc=layouts['menu_charmake.tarc']
     source_art={}
@@ -68,7 +68,7 @@ def main():
     def write(path,im):
         im.save(path,optimize=True);return {'path':path.relative_to(root).as_posix(),'sha256':sha(path.read_bytes()),'width':im.width,'height':im.height}
     shell=Image.open(base/'creator-lower-shell.png').convert('RGBA')
-    meta={'schema':1,'native_size':[320,240],'shell':write(out/'shell.png',shell),'atlas':write(out/'atlas.png',atlas),'sprites':sprites,'controls':list(controls.values()),'confirm':{'x':285,'y':222,'normal':['button_yel','button_yel_txt_00'],'highlight':['button_yel_high','button_yel_txt_01']},'cursor':{'sprite':'win_cursol_00','offset':[dx,dy],'source_layout_sha256':cursor_layout['sha256'],'native_opaque_match':score},'source_layout_sha256':arc['layouts']['charmake_under_bg.bclyt']['sha256'],'source_common_layout_sha256':button['sha256'],'source_art_sha256':source_art}
+    meta={'schema':1,'native_size':[320,240],'shell':write(out/'shell.png',shell),'upper':write(out/'upper.png',Image.open(base/'creator-upper-shell.png').convert('RGBA')),'upper_anchors':json.loads((base/'creator-upper-anchors.json').read_text(encoding='utf8')),'atlas':write(out/'atlas.png',atlas),'sprites':sprites,'controls':list(controls.values()),'confirm':{'x':285,'y':222,'normal':['button_yel','button_yel_txt_00'],'highlight':['button_yel_high','button_yel_txt_01']},'cursor':{'sprite':'win_cursol_00','offset':[dx,dy],'source_layout_sha256':cursor_layout['sha256'],'native_opaque_match':score},'source_layout_sha256':arc['layouts']['charmake_under_bg.bclyt']['sha256'],'source_common_layout_sha256':button['sha256'],'source_art_sha256':source_art}
     (out/'ui.json').write_text(json.dumps(meta,indent=2),encoding='utf8')
     # Verify native confirmation button art with the actual recorded creator.
     button_image=Image.new('RGBA',(64,32));button_image.alpha_composite(pieces['button_yel']);button_image.alpha_composite(pieces['button_yel_txt_00'],(16,7))

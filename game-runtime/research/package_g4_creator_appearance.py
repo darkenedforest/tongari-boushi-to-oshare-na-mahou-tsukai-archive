@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import argparse,hashlib,json,shutil,struct,subprocess,sys
 import numpy as np
+import fit_g4_creator_projection
 from PIL import Image
 sha=lambda b:hashlib.sha256(b).hexdigest()
 def main():
@@ -64,7 +65,8 @@ def main():
                 subset=np.frombuffer(motion,dtype='<f4',count=n*len(offsets)*6,offset=c['offset_bytes']).reshape(n,len(offsets),6)
                 assert np.array_equal(full[:,offsets,:],subset),gait
         hair_refs[name]={'path':path.relative_to(root).as_posix(),'sha256':sha(path.read_bytes()),'vertices':meta['motion']['vertex_count'],'triangles':meta['counts']['triangles']}
-    manifest={'schema':1,'hair':hair_refs,'textures':textures,'body_scale':player['source_world_scale'],'skin_atlas':{'size':[64,64],'hair_patch':[32,32,32,32]},'voice_controller':'not implemented; UI selection only'}
+    fit_g4_creator_projection.main();projection=json.loads((base/'creator-projection-fit.json').read_text(encoding='utf8'))
+    manifest={'schema':1,'projection':projection,'hair':hair_refs,'textures':textures,'body_scale':player['source_world_scale'],'skin_atlas':{'size':[64,64],'hair_patch':[32,32,32,32]},'voice_controller':'not implemented; UI selection only'}
     (out/'appearance.json').write_text(json.dumps(manifest,indent=2),encoding='utf8')
     print('PASS: independent',len(hair_refs),'hairstyles',sum(len(v) for v in textures.values()),'textures; default geometry and all gait frames identical, default face/skin bytes identical')
 if __name__=='__main__':main()
