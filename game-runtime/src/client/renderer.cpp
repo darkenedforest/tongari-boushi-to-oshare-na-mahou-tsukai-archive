@@ -31,8 +31,11 @@ CameraProfile camera_profile(int scene,float cx,float cy,float cz,bool interior=
     if(scene==exterior_scene){
         // The native G4 dorm exterior capture uses a steep overhead view. Keep that established framing relative to the player across the lower terrain; the G3 low-elevation view hid the route behind foreground objects. This is a preview adaptation, not a traced G4 controller.
         const float y=35645.f/4096.f;
-        const float z=(36151.f-22049.f)/4096.f;
-        float pitch=-261152.f/4096.f*pi/180;
+        // Curved terrain can leave the viewport at wide angles. Keep the original
+        // ground rather than inventing fill meshes; an overhead eye offset adapts
+        // it to this viewport while retaining the player near the center.
+        const float z=2.f-.5f*std::clamp(cy/3.f,0.f,1.f);
+        float pitch=-70.f*pi/180;
         // The 400x240 G4 capture frames the player at roughly one quarter of
         // screen height. Adapt the single browser viewport to retain that scale.
         float half_fov=18.f*pi/180;
