@@ -64,7 +64,7 @@ private:
     FieldSurface field_;
     std::unordered_map<int,InteriorSurface> interiors_;
     std::vector<Route> routes_;
-    struct Resident {std::string id,name;int scene{};Vec2 position{};float elevation{},heading{},speed{},wait_seconds{},wait{};int gait{};std::size_t next{1};std::vector<Vec2> path;};
+    struct Resident {std::string id,name;int scene{};Vec2 position{};float elevation{},heading{},speed{},wait_seconds{},wait{};int gait{};std::size_t next{1};std::vector<Vec2> path;std::vector<float> waypoint_waits;};
     std::vector<Resident> residents_;
     void step_residents();
     Vec2 resident_contact(const Character& c,Vec2 candidate) const;

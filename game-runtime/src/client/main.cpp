@@ -219,7 +219,7 @@ void frame(){
         camera_y+=(self->second.y-camera_y)*camera_follow;
         camera_z+=(target_z-camera_z)*camera_follow;
     }
-    renderer.transition_view(false,{},{0,0,-1},0);renderer.set_dorm_door_frame(0);renderer.set_school_door_frame(0);renderer.set_magic_door_frame(0);
+    renderer.transition_view(false,{},{0,0,-1},0);renderer.set_dorm_door_frame(0);renderer.set_school_door_frame(0);renderer.set_magic_door_frame(0);renderer.set_bank_post_door(-1,0);
     // Two native camera controllers are retained by the DS. The first is the
     // actual LOWER screen: G3_Font_Display Step19-21, stable counter dialogue.
     // The global camera held the upper screen at capture time; using it here
@@ -251,6 +251,7 @@ void frame(){
             renderer.set_dorm_door_frame(a<b?20*t:a>b?35+15*t:a==1?20+15*t:0);}
         if(stage.contains("magic_door_frames")){const float a=stage["magic_door_frames"][0],b=stage["magic_door_frames"][1],t=std::clamp(c.travel_time/stage.at("duration").get<float>(),0.f,1.f);renderer.set_magic_door_frame(a+(b-a)*t);}
         if(stage.contains("school_door_frames")){const float a=stage["school_door_frames"][0],b=stage["school_door_frames"][1],t=std::clamp(c.travel_time/stage.at("duration").get<float>(),0.f,1.f);renderer.set_school_door_frame(a+(b-a)*t);}
+        if(stage.contains("bank_post_door")){const auto& d=stage["bank_post_door"];const float a=d[1],b=d[2],t=std::clamp(c.travel_time/stage.at("duration").get<float>(),0.f,1.f);renderer.set_bank_post_door(d[0],a+(b-a)*t);}
 
     }
     if(singing_preview&&current_scene==8){

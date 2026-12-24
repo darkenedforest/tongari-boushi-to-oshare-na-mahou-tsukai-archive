@@ -15,6 +15,8 @@ shutil.copytree(online/'assets',root/'assets',dirs_exist_ok=True,ignore=shutil.i
 subprocess.run([sys.executable,str(root/'research/resolve_g4_school_apron.py')],check=True)
 subprocess.run([sys.executable,str(root/'research/resolve_g4_shopping_layers.py')],check=True)
 subprocess.run([sys.executable,str(root/'research/conform_g4_flat_ground_edges.py')],check=True)
+subprocess.run([sys.executable,str(root/'research/resolve_g4_bank_post_placement.py'),str(online)],check=True)
+subprocess.run([sys.executable,str(root/'research/package_g4_bank_post_doors.py'),str(online)],check=True)
 # Reuse the source G4 hall and convert the existing staff to original G4 models.
 subprocess.run([sys.executable,str(root/'research/package_g4_npcs.py'),str(online)],check=True)
 subprocess.run([sys.executable,str(root/'research/package_g4_player.py'),str(online)],check=True)

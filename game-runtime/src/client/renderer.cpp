@@ -215,6 +215,8 @@ bool Renderer::load_asset(const std::string& path,std::vector<Draw>& destination
         draw.field_curve=source.value("field_curve",0);if(source.contains("origin"))draw.origin=source.at("origin").get<V>();
         if(source.value("model",std::string())=="school_door"&&draw.field_curve==1){const auto mesh=source.value("mesh",std::string());draw.school_door_leaf=mesh=="door_l"?0:mesh=="door_r"?1:-1;}
         draw.magic_door=source.value("model",std::string())=="shop_magic"&&source.value("mesh",std::string())=="door_05"&&draw.origin==V{61.5f,3.f,5.5f};
+        if(source.value("model",std::string())=="shop_bank"&&source.value("mesh",std::string())=="door05")draw.bank_post_door=0;
+        if(source.value("model",std::string())=="shop_post"&&source.value("mesh",std::string())=="door08_09")draw.bank_post_door=1;
         draw.dorm_door=source.value("model",std::string())=="ryo00"&&source.value("mesh",std::string())=="door_11"&&draw.origin==V{76.5f,3.f,41.5f};
         draw.dorm_glow=source.value("model",std::string())=="ryo00"&&source.value("mesh",std::string())=="yami_oku_obj_00"&&source.value("material",std::string())=="mat_win"&&draw.origin==V{76.5f,3.f,41.5f};
         if(draw.field_curve==2){
@@ -366,6 +368,8 @@ vec4 texel=texture(source_texture,texcoord);if(layered!=0){vec4 skin=texture(sec
         const auto magic_source=Json::parse(bytes("assets/scenes/dorm_exterior/magic_door_motion.json"));
         magic_door_motion_=magic_source.at("matrices").get<std::vector<M>>();
         if(magic_door_motion_.size()!=149)throw std::runtime_error("Invalid native magic-shop door motion");
+        const auto civic=Json::parse(bytes("assets/scenes/dorm_exterior/bank_post_door_motion.json"));
+        for(int i=0;i<2;++i){bank_post_door_motion_[i]=civic.at("doors").at(i).at("matrices").get<std::vector<M>>();if(bank_post_door_motion_[i].size()!=101)throw std::runtime_error("Invalid native civic door motion");}
         const auto school_source=Json::parse(bytes("assets/scenes/dorm_exterior/school_door_motion.json"));
         for(int leaf=0;leaf<2;++leaf){school_door_motion_[leaf]=school_source.at("leaves").at(leaf==0?"door_l":"door_r").at("matrices").get<std::vector<M>>();if(school_door_motion_[leaf].size()!=101)throw std::runtime_error("Invalid native school door motion");}
         for(const auto* path:{"assets/world/school_scenes.json","assets/world/town_scenes.json"}){
@@ -591,6 +595,7 @@ void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,co
         auto model_transform=transform;
         if(draw.dorm_door&&curve==2){const float sample=std::clamp(dorm_door_frame_*2.f,0.f,100.f);const auto first=static_cast<std::size_t>(sample),next=std::min(first+1,dorm_door_motion_.size()-1);const float t=sample-first;for(int i=0;i<16;++i)model_transform[i]=dorm_door_motion_[first][i]+(dorm_door_motion_[next][i]-dorm_door_motion_[first][i])*t;}
         if(draw.magic_door&&curve==2){const float sample=std::clamp(magic_door_frame_*2.f,0.f,148.f);const auto first=static_cast<std::size_t>(sample),next=std::min(first+1,magic_door_motion_.size()-1);const float t=sample-first;for(int i=0;i<16;++i)model_transform[i]=magic_door_motion_[first][i]+(magic_door_motion_[next][i]-magic_door_motion_[first][i])*t;}
+        if(draw.bank_post_door>=0&&draw.bank_post_door==bank_post_door_id_&&curve==2){const auto& samples=bank_post_door_motion_[draw.bank_post_door];const float sample=std::clamp(bank_post_door_frame_*2.f,0.f,100.f);const auto first=static_cast<std::size_t>(sample),next=std::min(first+1,samples.size()-1);const float t=sample-first;for(int i=0;i<16;++i)model_transform[i]=samples[first][i]+(samples[next][i]-samples[first][i])*t;}
         if(draw.school_door_leaf>=0&&curve==1){const auto& motion=school_door_motion_.at(draw.school_door_leaf);const float sample=std::clamp(school_door_frame_*2.f,0.f,100.f);const auto first=static_cast<std::size_t>(sample),next=std::min(first+1,motion.size()-1);const float t=sample-first;for(int i=0;i<16;++i)model_transform[i]=motion[first][i]+(motion[next][i]-motion[first][i])*t;}
         glUniformMatrix4fv(model_uniform_,1,GL_FALSE,model_transform.data());
         if(draw.blend||opacity<.999f){glEnable(GL_BLEND);glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);glDepthMask(GL_FALSE);}else{glDisable(GL_BLEND);glDepthMask(GL_TRUE);}

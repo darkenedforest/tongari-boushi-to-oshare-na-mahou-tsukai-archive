@@ -258,6 +258,8 @@ bool World::load_residents(const Json& source){
         if(r.scene!=exterior_scene||r.id.empty()||r.name.empty()||!(r.speed>0&&r.speed<=4.1f)||!(r.wait_seconds>=0&&r.wait_seconds<=10))return false;
         for(const auto& q:row.at("route")){auto pt=q.get<std::array<float,2>>();r.path.push_back({pt[0],pt[1]});}
         if(r.path.size()<2||r.path.size()>20||distance2(r.position,r.path.front())>.0001f)return false;
+        r.waypoint_waits=row.value("waypoint_waits",std::vector<float>(r.path.size(),r.wait_seconds));
+        if(r.waypoint_waits.size()!=r.path.size()||std::any_of(r.waypoint_waits.begin(),r.waypoint_waits.end(),[](float v){return !std::isfinite(v)||v<0||v>10;}))return false;
         // Validate every short segment against real field height and collision, not a drawn path.
         for(std::size_t i=0;i<r.path.size();++i){const auto a=r.path[i],b=r.path[(i+1)%r.path.size()];
             const auto n=static_cast<int>(std::ceil(std::sqrt(distance2(a,b))/.1f));if(n<1||n>2000)return false;
@@ -274,7 +276,7 @@ void World::step_residents(){
     for(auto& r:residents_){
         r.gait=0;if(r.wait>0){r.wait=std::max(0.f,r.wait-tick_seconds);continue;}
         const auto goal=r.path[r.next];Vec2 delta{goal.x-r.position.x,goal.z-r.position.z};const float d=length(delta);
-        if(d<.001f){r.next=(r.next+1)%r.path.size();r.wait=r.wait_seconds;continue;}
+        if(d<.001f){r.wait=r.waypoint_waits[r.next];r.next=(r.next+1)%r.path.size();continue;}
         float step=std::min(d,r.speed*tick_seconds);Vec2 next{r.position.x+delta.x/d*step,r.position.z+delta.z/d*step};
         auto blocked=[&](Vec2 other,float y,int scene){return scene==r.scene&&std::abs(y-r.elevation)<.5f&&distance2(next,other)<.81f&&distance2(next,other)<distance2(r.position,other);};
         bool stop=false;for(const auto& [id,c]:characters)if(!c.traveling()&&blocked(c.position,c.elevation,c.scene))stop=true;

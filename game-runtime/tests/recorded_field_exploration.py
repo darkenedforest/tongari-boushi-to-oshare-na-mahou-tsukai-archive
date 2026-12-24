@@ -5,8 +5,7 @@ import json,time,sys,math
 root=Path(__file__).resolve().parents[2];out=root/'game-runtime/tests/recordings';out.mkdir(exist_ok=True)
 args=['--mute-audio','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']
 with sync_playwright() as p:
-    try: browser=p.chromium.launch(headless=True,args=args)
-    except Exception: browser=p.chromium.launch(channel='msedge',headless=True,args=args)
+    browser=p.chromium.launch(channel="chrome",headless=True,args=args)
     ctx=browser.new_context(viewport={'width':1280,'height':720},record_video_dir=str(out),record_video_size={'width':1280,'height':720})
     page=ctx.new_page();errors=[];steps=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
@@ -40,13 +39,16 @@ with sync_playwright() as p:
         residents=s['residents'];assert {r['id'] for r in residents}==set(routes)
         for r in residents:
             rule=routes[r['id']];assert r['name']==rule['name'] and abs(r['y']-rule['position'][1])<.01
-            a,b=rule['route'];dx,dz=b[0]-a[0],b[1]-a[1]
-            t=((r['x']-a[0])*dx+(r['z']-a[1])*dz)/(dx*dx+dz*dz)
-            assert -.01<=t<=1.01 and math.hypot(r['x']-a[0]-t*dx,r['z']-a[1]-t*dz)<.02
+            points=rule['route'];distances=[]
+            for a,b in zip(points,points[1:]+points[:1]):
+                dx,dz=b[0]-a[0],b[1]-a[1];t=max(0,min(1,((r['x']-a[0])*dx+(r['z']-a[1])*dz)/(dx*dx+dz*dz)))
+                distances.append(math.hypot(r['x']-a[0]-t*dx,r['z']-a[1]-t*dz))
+            assert min(distances)<.02,(r,distances)
             gait[r['id']].add(r['gait']);locations[r['id']].add((round(r['x'],2),round(r['z'],2)))
             _,x,y,z=s['checkpoint']
             if abs(y-r['y'])<.5:min_clearance=min(min_clearance,math.hypot(x-r['x'],z-r['z']))
     assert len(samples)>100 and all(len(v)>3 for v in locations.values())
+    assert all(max(p[0] for p in v)-min(p[0] for p in v)>1 and max(p[1] for p in v)-min(p[1] for p in v)>1 for v in locations.values()),locations
     assert all(v=={0,1} for v in gait.values())
     assert min_clearance>=.87, min_clearance
     if stairs:
