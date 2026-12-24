@@ -1,0 +1,34 @@
+"""Actual title-to-Sol local browser journey; no enrollment or public release."""
+from pathlib import Path
+import functools,http.server,threading,json
+from playwright.sync_api import sync_playwright
+from PIL import Image
+import numpy as np
+ROOT=Path(__file__).resolve().parents[2]
+OUT=ROOT/'game-runtime/tests/recordings/g4-title-runtime';OUT.mkdir(parents=True,exist_ok=True)
+class Quiet(http.server.SimpleHTTPRequestHandler):
+ def log_message(self,*a):pass
+def main():
+ srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(ROOT/'public/play-preview')));threading.Thread(target=srv.serve_forever,daemon=True).start();results={}
+ try:
+  with sync_playwright() as pw:
+   b=pw.chromium.launch(channel='msedge',headless=True,args=['--mute-audio','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+   for name,viewport,mobile in [('native',{'width':400,'height':500},False),('desktop',{'width':1280,'height':720},False),('mobile',{'width':390,'height':844},True)]:
+    ctx=b.new_context(viewport=viewport,device_scale_factor=1,is_mobile=mobile,has_touch=mobile);page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
+    page.goto(f'http://127.0.0.1:{srv.server_port}/?title');page.wait_for_function('window.previewTitle?.ready===true',timeout=45000);page.locator('#titleStart').wait_for(state='visible');assert page.locator('#interact').is_hidden() and not page.evaluate('Boolean(window.previewState)')
+    before=page.evaluate('window.previewDownloads.groups');assert set(before)=={'boot','title'},before
+    assert page.locator('#titleStart').bounding_box()['y']>page.locator('#titleTop').bounding_box()['height']+page.locator('#titleTop').bounding_box()['y']
+    page.screenshot(path=str(OUT/f'{name}-title.png'));page.locator('#titleTop').screenshot(path=str(OUT/f'{name}-top.png'))
+    if name=='native':
+     raw=np.asarray(Image.open(OUT/'native-top.png').convert('RGB'));native=np.asarray(Image.open(ROOT/'game-runtime/tests/recordings/g4-enrollment-ui/title-camera/native-cycle/native-001.png').convert('RGB'))[:240];assert raw.shape==native.shape
+     diff=np.abs(raw.astype(float)-native.astype(float));assert float(diff[196:240].mean())<15,float(diff[196:240].mean());results['floor_rgb_mae']=float(diff[196:240].mean())
+    button=page.locator('#titleStart');button.tap() if mobile else button.click()
+    page.wait_for_function('Module.ccall("tbo_opening_elapsed","number",[],[])>0.7',timeout=45000)
+    assert page.locator('#titlePreview').is_hidden() and not page.evaluate('Boolean(window.previewState)');assert page.evaluate('window.previewTitle.ready') is False
+    page.screenshot(path=str(OUT/f'{name}-sol.png'));after=page.evaluate('window.previewDownloads.groups');assert set(after)=={'boot','title','opening'},after
+    assert not errors,errors
+    results[name]={'before':before,'after':after,'errors':errors};ctx.close()
+   b.close()
+ finally:srv.shutdown()
+ (OUT/'result.json').write_text(json.dumps(results,indent=2),encoding='utf8');print(json.dumps(results,indent=2))
+if __name__=='__main__':main()

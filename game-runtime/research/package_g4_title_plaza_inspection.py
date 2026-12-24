@@ -1,6 +1,5 @@
-"""Calibrate the actual source mall and foreground models against title landmarks.
-The original active camera transform is not yet recovered. This is a visual
-placement diagnostic only; no backdrop screenshot or invented object artwork.
+"""Reconstruct the title plaza using repeated exact resident native matrices and grid.
+Source lighting and object type assignments still require visual verification.
 """
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -14,19 +13,14 @@ def main():
  from cgfx_bind_geometry import geometry
  rt=Path(__file__).resolve().parents[1];root=rt/'tests/recordings/g4-enrollment-ui/title-camera';old=root/'terrain-webgl';out=root/'plaza-webgl';out.mkdir(exist_ok=True);sha=lambda b:hashlib.sha256(b).hexdigest()
  scene=json.loads((old/'scene.json').read_text());blob=bytearray((old/'geometry.bin').read_bytes());textures=scene['textures'];draws=scene['draws'];fit=json.loads((root/'mall-camera-fit.json').read_text())['fit'];pose=np.array(json.loads((root/'camera-source.json').read_text())['CamU.bcres']['animations']['title_cam00u']['samples'][-1]).reshape(4,4)
- # Original area0's mall plaza was found by rendering all seven camera candidates and
- # then comparing nine placements over the actual pink tiled courtyard.
- shift=np.array([76.8-pose[3,0],3-fit['origin'][1],28.2-pose[3,2]]);pose[3,:3]+=shift
+ native=json.loads((root/'title-native-placement.json').read_text());pose=np.array(native['camera_pose_row']).reshape(4,4)
+ shift=np.array(native['mall_origin'])-np.array(fit['origin'])
  for draw in draws[:11]:
   v=np.frombuffer(blob,dtype='<f4',count=draw['vertex_count']*9,offset=draw['vertex_offset']).reshape(-1,9);v[:,:3]+=shift;del v
  for f in ('vs.glsl','fs.glsl'):shutil.copyfile(old/f,out/f)
  for t in textures.values():shutil.copyfile(old/t['path'],out/t['path'])
- f=1/math.tan(math.radians(fit['fov']/2));n=.05;far=140.;proj=np.array([[f/(400/240),0,0,0],[0,f,0,0],[0,0,(far+n)/(n-far),-1],[0,0,2*far*n/(n-far),0]])
+ f=native['projection_fy'];n=1.;far=256.;proj=np.array([[native['projection_fx'],0,0,0],[0,f,0,0],[0,0,(far+n)/(n-far),-1],[0,0,2*far*n/(n-far),0]])
  view=np.linalg.inv(pose);mvp=(view@proj).astype('<f4').ravel().tolist()
- def base(x,y):
-  ray=np.array([(x-200)/(120*f), -(y-120)/(120*f),-1.])@pose[:3,:3];return pose[3,:3]+ray*((3-pose[3,1])/ray[1])
- def project(v):
-  q=np.append(v,1)@view;return [200+120*f*q[0]/-q[2],120-120*f*q[1]/-q[2]]
  def put(name,data):
   (out/name).write_bytes(data);return {'path':name,'sha256':sha(data),'bytes':len(data)}
  def add(d,origin,scale,model):
@@ -39,21 +33,20 @@ def main():
  sources={};instances=[]
  with TemporaryDirectory(prefix='g4-title-plaza-') as tmp:
   work=Path(tmp);tex=read('model/map/object/season/map_field_object_tex.tarc','04_autumn_day.bctex');path=work/'autumn_object.bctex';path.write_bytes(tex);rep=work/'autumn_object.json';subprocess.run([str(on/'Checks/InspectCgfxTextures.exe'),str(path),str(rep)],check=True,stdout=subprocess.DEVNULL);t=json.loads(rep.read_text(encoding='utf-8-sig'));assert t['source_sha256']==sha(tex);texrefs={x['Name']:dict(x,decoded_path=x['levels'][0]['decoded_path']) for x in t['textures']};models={}
-  # Both trees and the pillar are original named field props, fitted to visible
-  # landmarks rather than asserted as native world-position traces.
-  for name,x,y,top in [('tree_mall',7,198,82),('tree_mall',383,198,90),('obj_poll_00',305,224,148)]:
+  # Object placement comes directly from both matching native title grids.
+  # Type 4's original mapping is obj_light00. Other G4 mall replacements are
+  # assigned by native source asset witnesses and verified visually.
+  names={69:'tree_mall',70:'obj_poll_00',4:'obj_light00'}
+  for inst in native['object_grid_positions']:
+   if inst['type'] not in names:continue
+   name=names[inst['type']]
    if name not in models:
     source=read('model/map/object/season/map_field_object_model.tarc',name+'.bcmdl');p=work/(name+'.bcmdl');p.write_bytes(source);r=work/(name+'.json');subprocess.run([str(on/'Checks/InspectCgfx.exe'),str(p),str(r)],check=True,stdout=subprocess.DEVNULL);m=json.loads(r.read_text(encoding='utf-8-sig'));assert m['source_sha256']==sha(source)
     needed={x['TextureReference']['ReferenceName'] for m0 in m['models'][0]['materials'] for x in m0['TextureMappers'] if x};local={x['Name']:x for x in m['textures']};local.update({n:texrefs[n] for n in needed if n in texrefs});assert needed<=set(local),(name,needed-set(local));m['textures']=list(local.values());models[name]=source_room(m,geometry);sources[name]=sha(source)
-   orig=base(x,y);height=max(float(d['vertices'][:,1].max()) for d in models[name]);low,high=.1,4.
-   for i in range(32):
-    mid=(low+high)/2
-    if project(orig+[0,height*mid,0])[1]>top:low=mid
-    else:high=mid
-   scale=(low+high)/2
+   orig=np.array(inst['origin']);scale=1.
    for d in models[name]:add(d,orig,scale,name)
-   instances.append({'name':name,'origin':orig.tolist(),'scale':scale,'screen_base':[x,y],'screen_top':top})
- scene.update(id='title.plaza.inspection.g4',geometry=put('geometry.bin',bytes(blob)),textures=textures,draws=draws,camera_mvp_matrices=[mvp],source_prop_models=sources,prop_instances=instances,scope='visual fit: original mall, plaza and foreground source objects; sky gradient calibrated from native title colors, not exact native camera or lighting.')
+   instances.append({'name':name,'origin':orig.tolist(),'scale':scale,'native_grid_type':inst['type']})
+ scene.update(id='title.plaza.inspection.g4',geometry=put('geometry.bin',bytes(blob)),textures=textures,draws=draws,camera_mvp_matrices=[mvp],source_prop_models=sources,prop_instances=instances,native_camera=native,scope='Exact native resident camera and plaza placements, source mall and props. Sky gradient calibrated, original material lighting still under review.')
  (out/'scene.json').write_text(json.dumps(scene,indent=2),encoding='utf8')
  # Match the native observed title sky color gradient as a calibrated backdrop,
  # not a bitmap from the original screenshot or a new painted scene.
