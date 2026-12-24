@@ -95,11 +95,23 @@ window.installTitlePreview=async function(Module,glyphLine){
   canvas.style.background='linear-gradient('+a.sky_gradient.join(',')+')';
   const logo=await createImageBitmap(new Blob([read(a.logo)],{type:'image/png'}));if(logo.width!==400||logo.height!==240)throw Error('Title artwork extent mismatch');
   const overlay=document.getElementById('titleLogo').getContext('2d');overlay.imageSmoothingEnabled=false;overlay.drawImage(logo,0,0);logo.close();
-  const label=document.getElementById('titleLabel').getContext('2d');label.imageSmoothingEnabled=false;label.fillStyle='#f6f9ff';const width=glyphLine(label,'Get the Patch',0,5,114);label.clearRect(0,0,114,22);glyphLine(label,'Get the Patch',Math.floor((114-width)/2),5,114);
+  const label=document.getElementById('titleLabel').getContext('2d'),button=document.getElementById('titleStart');
+  if(!a.menu_button)throw Error('Original main menu button asset required');
+  const normalButton=await createImageBitmap(new Blob([read(a.menu_button.source_artwork.normal)],{type:'image/png'})),highlightButton=await createImageBitmap(new Blob([read(a.menu_button.source_artwork.highlight)],{type:'image/png'}));
+  for(const art of [normalButton,highlightButton])if(art.width!==256||art.height!==64)throw Error('Original menu button extent mismatch');
+  function drawButton(selected=false){
+    label.imageSmoothingEnabled=false;label.clearRect(0,0,256,64);label.drawImage(selected?highlightButton:normalButton,0,0);
+    label.save();label.scale(2,2);const txt='Get the Patch';label.fillStyle='#fff';const width=glyphLine(label,txt,0,100,128);const x=Math.floor((128-width)/2),y=8;
+    // Source main menu labels use dark blue glyphs edged with white at the native scale.
+    for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]])glyphLine(label,txt,x+dx,y+dy,124);
+    label.fillStyle=selected?'#367eac':'#07588e';glyphLine(label,txt,x,y,124);label.restore();
+  }
+  const onButton=()=>drawButton(true),offButton=()=>drawButton(false);
+  button.addEventListener('pointerenter',onButton);button.addEventListener('pointerleave',offButton);button.addEventListener('focus',onButton);button.addEventListener('blur',offButton);drawButton();
   let active=true,requested=null,prior=-1,raf=0;const began=performance.now();
   window.previewTitle={draws:draws.length,camera:a.source_camera.camera_pose_row,source:'g4',ready:true,nativeFrame:1,actorSource:actor?'npc1155':null,actor:null,setNativeFrame:frame=>{if(!Number.isFinite(frame)||frame<1||frame>3600)throw Error('Invalid native frame');requested=frame;window.previewTitle.actor=render(frame);window.previewTitle.nativeFrame=frame}};
   function tick(t){if(!active)return;const frame=requested===null?1+Math.floor((t-began)*.06)%3600:requested;if(requested===null&&actor&&(prior<0||frame<prior||frame-prior>=2)){const had=window.previewTitle.actor!==null;const potentiallyVisible=frame>=1200&&frame<=3120;if(potentiallyVisible||had)window.previewTitle.actor=render(frame);window.previewTitle.nativeFrame=frame;prior=frame}raf=requestAnimationFrame(tick);}
   if(actor)raf=requestAnimationFrame(tick);
-  return ()=>{active=false;cancelAnimationFrame(raf);for(const {vao,vb,ib} of resources){gl.deleteVertexArray(vao);gl.deleteBuffer(vb);gl.deleteBuffer(ib)}for(const t of textures.values())gl.deleteTexture(t);gl.deleteProgram(program);window.previewTitle.ready=false};
+  return ()=>{active=false;cancelAnimationFrame(raf);button.removeEventListener('pointerenter',onButton);button.removeEventListener('pointerleave',offButton);button.removeEventListener('focus',onButton);button.removeEventListener('blur',offButton);normalButton.close();highlightButton.close();for(const {vao,vb,ib} of resources){gl.deleteVertexArray(vao);gl.deleteBuffer(vb);gl.deleteBuffer(ib)}for(const t of textures.values())gl.deleteTexture(t);gl.deleteProgram(program);window.previewTitle.ready=false};
 };
 

@@ -16,13 +16,14 @@ def main():
    for name,viewport,mobile in [('native',{'width':400,'height':500},False),('desktop',{'width':1280,'height':720},False),('mobile',{'width':390,'height':844},True)]:
     ctx=b.new_context(viewport=viewport,device_scale_factor=1,is_mobile=mobile,has_touch=mobile);page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
     page.goto(f'http://127.0.0.1:{srv.server_port}/?title');page.wait_for_function('window.previewTitle?.ready===true',timeout=45000);page.locator('#titleStart').wait_for(state='visible');assert page.locator('#interact').is_hidden() and not page.evaluate('Boolean(window.previewState)')
+    assert page.locator('#titleLabel').get_attribute('width')=='256' and page.locator('#titleLabel').get_attribute('height')=='64'
     before=page.evaluate('window.previewDownloads.groups');assert set(before)=={'boot','title'},before
     assert page.locator('#titleStart').bounding_box()['y']>page.locator('#titleTop').bounding_box()['height']+page.locator('#titleTop').bounding_box()['y']
     page.screenshot(path=str(OUT/f'{name}-title.png'));page.locator('#titleTop').screenshot(path=str(OUT/f'{name}-top.png'))
     if name=='native':
      raw=np.asarray(Image.open(OUT/'native-top.png').convert('RGB'));native=np.asarray(Image.open(ROOT/'game-runtime/tests/recordings/g4-enrollment-ui/title-camera/native-cycle/native-001.png').convert('RGB'))[:240];assert raw.shape==native.shape
      diff=np.abs(raw.astype(float)-native.astype(float));assert float(diff[196:240].mean())<15,float(diff[196:240].mean());results['floor_rgb_mae']=float(diff[196:240].mean())
-    if page.evaluate('window.previewTitle.actorSource==='npc1155'') and name=='native':
+    if page.evaluate("window.previewTitle.actorSource==='npc1155'") and name=='native':
      page.wait_for_function('window.previewTitle.nativeFrame>1')
      for frame in (1680,2160,2400,2520,3600):
       actor=page.evaluate('(n)=>{window.previewTitle.setNativeFrame(n);return window.previewTitle.actor}',frame)

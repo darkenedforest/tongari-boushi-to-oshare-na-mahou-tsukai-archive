@@ -35,5 +35,7 @@ def main():
   actor=OUT/'actors/npc1155/model.json';model=json.loads(actor.read_text());assert model['id']=='g4.npc1155'
   spec={'model':{'path':actor.relative_to(ROOT).as_posix(),'bytes':actor.stat().st_size,'sha256':hashlib.sha256(actor.read_bytes()).hexdigest()},'positions':path,'cycle_frames':3600,'native_fps':60,'source_state':report['original_state_sha256'],'scope':'Original native positions sampled every 120 frames; interpolated gait/heading use source 002 relative motion, not native traced joint transforms. Other actors not yet traced.'}
   scene['actor']=spec;scene['scope']+=' Original native npc1155 position trace included; approximate animated heading.'
+ button=OUT/'menu-button.json'
+ if button.is_file():scene['menu_button']=json.loads(button.read_text(encoding='utf8'))
  (OUT/'scene.json').write_text(json.dumps(scene,indent=2),encoding='utf8');print('title pack',len(draws),'visible candidate draws;',len(blob),'geometry bytes;',sum(x['bytes'] for x in textures.values()),'texture bytes')
 if __name__=='__main__':main()
