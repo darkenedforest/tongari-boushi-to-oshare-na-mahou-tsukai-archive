@@ -2,12 +2,12 @@
    position/UV/color/normal layout, source skin/cloth layer equation and baked
    gait samples; the separate transparent canvas leaves the town renderer alone.
    Camera is calibrated against native creator bounds, not a traced controller. */
-window.createCreatorAvatar=function(Module,canvas){
+window.createCreatorAvatar=function(Module,canvas,female=false){
   const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:false,antialias:false,preserveDrawingBuffer:true});
   if(!gl)throw Error('WebGL2 needed for creator');
   const read=ref=>Module.FS.readFile('/'+(typeof ref==='string'?ref:ref.path));
   const json=ref=>JSON.parse(new TextDecoder('utf8',{fatal:true}).decode(read(ref)));
-  const manifest=json('assets/creator/appearance.json'),base=json('assets/characters/player/player.json');
+  const manifest=json(female?'assets/creator/female-appearance.json':'assets/creator/appearance.json'),base=json(female?manifest.body:'assets/characters/player/player.json');
   if(manifest.schema!==1||manifest.body_scale!==base.source_world_scale)throw Error('Creator appearance manifest invalid');
   function shader(type,source){
     const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;
@@ -27,7 +27,7 @@ void main(){vec4 f=texture(primary,a),skin=texture(secondary,b);vec4 mixed=vec4(
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.deleteShader(vs);gl.deleteShader(fs);
   gl.useProgram(program);gl.uniform1i(gl.getUniformLocation(program,'primary'),0);gl.uniform1i(gl.getUniformLocation(program,'secondary'),1);
   const yawLocation=gl.getUniformLocation(program,'yaw'),camera=manifest.projection;
-  if(!camera||camera.fit_iou<.93)throw Error('Missing source creator projection calibration');
+  if(!camera||camera.fit_iou<(female?.91:.93))throw Error('Missing source creator projection calibration');
   gl.uniform4f(gl.getUniformLocation(program,'projection'),camera.scale,camera.pitch,camera.inverse_distance,camera.yaw);
   gl.uniform2f(gl.getUniformLocation(program,'center'),camera.cx,camera.cy);
   function texture(w,h,data){

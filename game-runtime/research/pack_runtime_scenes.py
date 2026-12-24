@@ -86,6 +86,21 @@ def asset_groups(root: Path):
         groups["creator-appearance"].update(dependencies(appearance))
         for row in read(appearance)["hair"].values():
             groups["creator-appearance"].update(dependencies(row["path"]))
+    if (assets/"creator/female-appearance.json").is_file():
+        appearance="assets/creator/female-appearance.json"
+        directory=read(appearance)
+        group=groups["creator-female-appearance"]
+        group.update(dependencies(appearance))
+        group.update(dependencies(directory["body"]["path"]))
+        for row in directory["hair"].values():
+            group.update(dependencies(row["path"]))
+        # Only the creator loads the shared palette/face textures. Leave
+        # common stock actor assets in boot, and move only the creator-only
+        # overlaps into its already-required UI pack.
+        male=groups["creator-appearance"]
+        shared=(male & group)-boot
+        groups["creator-ui"].update(shared)
+        male.difference_update(shared);group.difference_update(shared)
     # Shared files are loaded once with boot. Their original bytes/paths remain intact.
     memberships = defaultdict(set)
     for group, files in groups.items():

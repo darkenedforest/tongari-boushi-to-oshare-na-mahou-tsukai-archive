@@ -1,4 +1,4 @@
-"""Pack independent source-native appearance assets for the male creator.
+"""Pack independent source-native appearance assets for the source creator.
 A selected hair geometry is combined with existing stock body meshes; independent
 faces, skin and hair color textures avoid multiplying full avatar combinations.
 """
@@ -10,9 +10,9 @@ import fit_g4_creator_projection
 from PIL import Image
 sha=lambda b:hashlib.sha256(b).hexdigest()
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('online',type=Path);a=p.parse_args();on=a.online.resolve()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('online',type=Path);p.add_argument('--female',action='store_true');a=p.parse_args();on=a.online.resolve()
     root=Path(__file__).resolve().parents[1];base=root/'tests/recordings/g4-enrollment-ui';out=root/'assets/creator';folder=out/'textures';folder.mkdir(parents=True,exist_ok=True)
-    mapping=json.loads((base/'creator-male-source-options.json').read_text(encoding='utf8'));player=json.loads((root/'assets/characters/player/player.json').read_text(encoding='utf8'))
+    mapping=json.loads((base/('creator-female-source-options.json' if a.female else 'creator-male-source-options.json')).read_text(encoding='utf8'));player_path=root/('assets/creator/female-body/player.json' if a.female else 'assets/characters/player/player.json');player=json.loads(player_path.read_text(encoding='utf8'));default_hair='hair_03_00' if a.female else 'hair_02_00'
     sys.path.insert(0,str(on/'Engineering/Research'))
     from probe_gateway_crosswalk import G4,tbaf_members,member,decompress_lz11
     archives={}
@@ -48,7 +48,7 @@ def main():
             ref=player['motion']['clips'][clip]
             assert all(c[k]==ref[k] for k in ('source_sha256','sample_count','loop_samples','new_runtime_samples_per_second')) and c['source_endpoint_error']==0
         geom=data(meta['geometry']);motion=data(meta['motion']);assert len(motion)==sum(c['sample_count'] for c in meta['motion']['clips'].values())*meta['motion']['sample_stride_bytes']
-        if name=='hair_02_00':
+        if name==default_hair:
             # Verify every default hair vertex/index and every gait sample
             # exactly against the already shipped-in-preview stock avatar.
             old_geom=data(player['geometry']);old_motion=data(player['motion']);offsets=[];offset=0;old_draw=[]
@@ -65,8 +65,31 @@ def main():
                 subset=np.frombuffer(motion,dtype='<f4',count=n*len(offsets)*6,offset=c['offset_bytes']).reshape(n,len(offsets),6)
                 assert np.array_equal(full[:,offsets,:],subset),gait
         hair_refs[name]={'path':path.relative_to(root).as_posix(),'sha256':sha(path.read_bytes()),'vertices':meta['motion']['vertex_count'],'triangles':meta['counts']['triangles']}
-    fit_g4_creator_projection.main();projection=json.loads((base/'creator-projection-fit.json').read_text(encoding='utf8'))
+    fit_g4_creator_projection.main(a.female);projection=json.loads((base/('creator-female-projection-fit.json' if a.female else 'creator-projection-fit.json')).read_text(encoding='utf8'))
     manifest={'schema':1,'projection':projection,'hair':hair_refs,'textures':textures,'body_scale':player['source_world_scale'],'skin_atlas':{'size':[64,64],'hair_patch':[32,32,32,32]},'voice_controller':'not implemented; UI selection only'}
-    (out/'appearance.json').write_text(json.dumps(manifest,indent=2),encoding='utf8')
+    if a.female:
+        # The default hair is already an independent source model; avoid packing
+        # its same geometry and gait samples a second time in the female base.
+        import copy
+        body=copy.deepcopy(player);geometry=bytearray();indices=[];offset=0;draws=[];old_geom=data(player['geometry']);old_motion=data(player['motion'])
+        for d in player['draws']:
+            n=d['vertex_count'];
+            if not d['mesh'].startswith('hair_'):
+                indices.extend(range(offset,offset+n));new=copy.deepcopy(d);new['vertex_offset']=len(geometry);geometry.extend(old_geom[d['vertex_offset']:d['vertex_offset']+n*d['vertex_stride']*4]);new['index_offset']=len(geometry);geometry.extend(old_geom[d['index_offset']:d['index_offset']+d['index_count']*4]);draws.append(new)
+            offset+=n
+        motions=bytearray();body['draws']=draws;body['counts']['meshes']=len(draws);body['counts']['triangles']=sum(d['index_count']//3 for d in draws)
+        for gait,c in body['motion']['clips'].items():
+            ref=player['motion']['clips'][gait];n=c['sample_count'];full=np.frombuffer(old_motion,dtype='<f4',count=n*player['motion']['vertex_count']*6,offset=ref['offset_bytes']).reshape(n,player['motion']['vertex_count'],6);subset=full[:,indices,:].copy();c['offset_bytes']=len(motions);motions.extend(subset.tobytes())
+        def store(name,b):
+            path=out/'female-body'/name;path.write_bytes(b);return {'path':path.relative_to(root).as_posix(),'sha256':sha(b),'bytes':len(b)}
+        body['geometry']=store('runtime-geometry.bin',bytes(geometry));body['motion'].update(store('runtime-motion.bin',bytes(motions)),vertex_count=len(indices),sample_stride_bytes=len(indices)*6*4)
+        # Base face/skin are byte-identical to the already packaged male stock;
+        # retain source-cloth only as distinct female asset.
+        stock=json.loads((root/'assets/characters/player/player.json').read_text(encoding='utf8'))
+        for name in ('face','skin'):
+            assert data(stock['textures'][name])==data(player['textures'][name]);body['textures'][name]=stock['textures'][name]
+        path=out/'female-body/runtime.json';path.write_text(json.dumps(body,indent=2),encoding='utf8');manifest['body']={'path':path.relative_to(root).as_posix(),'sha256':sha(path.read_bytes())};assert len(indices)<player['motion']['vertex_count']
+        print('Female body excluding duplicate hair:',len(indices),'vertices',len(motions),'motion bytes')
+    (out/('female-appearance.json' if a.female else 'appearance.json')).write_text(json.dumps(manifest,indent=2),encoding='utf8')
     print('PASS: independent',len(hair_refs),'hairstyles',sum(len(v) for v in textures.values()),'textures; default geometry and all gait frames identical, default face/skin bytes identical')
 if __name__=='__main__':main()

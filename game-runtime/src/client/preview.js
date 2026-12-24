@@ -1,7 +1,7 @@
 /* Technical preview ONLY: no production sign-in, quests, title assets, or downloads. */
 const el=id=>document.getElementById(id);
 let ready=false,openingActive=false;
-const query=new URLSearchParams(location.search),wantsCreator=query.has("creator"),wantsOpening=!wantsCreator&&query.has("opening");
+const query=new URLSearchParams(location.search),wantsCreator=query.has("creator"),femaleCreator=wantsCreator&&query.has("female"),wantsOpening=!wantsCreator&&query.has("opening");
 if(wantsOpening||wantsCreator)el("canvas").style.visibility="hidden";let greetings={},font={glyphs:{}};
 const art=new Image(),arrow=new Image();
 art.src='original-dialogue.png';arrow.src='original-arrow.png';
@@ -100,7 +100,7 @@ window.gameEvent=(event,raw)=>{
     // fabricate either or force incomplete enrollment on the town preview.
     if(wantsCreator){
       openingActive=true;el('interact').hidden=true;el('touch').hidden=true;el('status').textContent='Loading original character creator.';
-      Promise.all([loadPack('creator-ui'),loadPack('creator-appearance'),dialogueAssets]).then(()=>window.installCreatorControls(Module,glyphLine)).then(()=>{el('status').hidden=true;el('creatorPreview').hidden=false}).catch(loadingFailed);
+      Promise.all([loadPack('creator-ui'),loadPack(femaleCreator?'creator-female-appearance':'creator-appearance'),dialogueAssets]).then(()=>window.installCreatorControls(Module,glyphLine,femaleCreator)).then(()=>{el('status').hidden=true;el('creatorPreview').hidden=false}).catch(loadingFailed);
     }else if(wantsOpening){
       openingActive=true;el('interact').hidden=true;el('touch').hidden=true;
       el('status').textContent='Loading original opening room.';
