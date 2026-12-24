@@ -119,7 +119,7 @@ window.gameEvent=(event,raw)=>{
       }).catch(loadingFailed);
     }else if(wantsSinging){
       document.body.classList.add("singing");
-      Module.ccall("tbo_singing_start",null,[],[]);
+      Module.ccall("tbo_singing_start",null,["number"],[matchMedia("(max-aspect-ratio: 1/1)").matches?1:0]);
       loadPack("singing").then(()=>window.installSingingPreview(Module)).then(()=>{el("singingPreview").hidden=false;el("singingArt").focus()}).catch(loadingFailed);
     }else if(wantsOpening){
       startOpeningPreview();
