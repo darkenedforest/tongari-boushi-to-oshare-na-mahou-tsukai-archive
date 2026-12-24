@@ -9,8 +9,8 @@ import argparse, ctypes as C, hashlib, json, shutil, sys, zipfile
 from PIL import Image
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('online',type=Path);a=p.parse_args();online=a.online.resolve()
-    out=Path(__file__).resolve().parents[1]/'tests/recordings/g4-enrollment-ui/room-camera/native-motion';out.mkdir(parents=True,exist_ok=True)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('online',type=Path);p.add_argument('--dense',action='store_true');a=p.parse_args();online=a.online.resolve()
+    out=Path(__file__).resolve().parents[1]/'tests/recordings/g4-enrollment-ui/room-camera'/('native-dense' if a.dense else 'native-motion');out.mkdir(parents=True,exist_ok=True)
     sys.path.insert(0,str(online/'Engineering/Research'))
     from probe_g4_runtime import Frontend, GameInfo, inventory
     from workflow import hash_file
@@ -20,7 +20,7 @@ def main():
     archive=online/r['user_before_archive']['path'];assert hash_file(archive)==r['user_before_archive']['sha256']
     rom=Path(r['source']['location']);assert hash_file(rom)==r['source']['digest']
     core=next(e for e in r['emulator']['files'] if e['path'].endswith('.dll'));dll=Path(core['path']);assert hash_file(dll)==core['sha256']
-    frames=list(range(45,241,5));states={100,140,180,210,240};captures={}
+    frames=list(range(85,421)) if a.dense else list(range(45,241,5));states=set() if a.dense else {100,140,180,210,240};captures={}
     with TemporaryDirectory(prefix='tbo-room-native-motion-') as tmp:
         work=Path(tmp);user=work/'user';user.mkdir()
         with zipfile.ZipFile(archive) as z:

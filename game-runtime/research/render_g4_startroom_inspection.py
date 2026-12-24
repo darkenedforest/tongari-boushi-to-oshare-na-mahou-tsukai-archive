@@ -73,7 +73,7 @@ def source_room(report,geometry):
         uv*=np.array([coord['Scale']['X'],coord['Scale']['Y']]);angle=coord['Rotation']
         if angle:uv=uv@np.array([[math.cos(angle),math.sin(angle)],[-math.sin(angle),math.cos(angle)]])
         uv+=[coord['Translation']['X'],coord['Translation']['Y']];color[:,3]*=mat['MaterialColor']['DiffuseF']['A'];parm=map_['SourcePicaCommands'][5]
-        out.append({'name':mat['Name'],'vertices':np.column_stack([points,uv,color]),'indices':indices,'tex':textures[map_['TextureReference']['ReferenceName']],'wrap_u':(parm>>12)&3,'wrap_v':(parm>>8)&3,'blend':mat['FragmentOperation']['BlendMode']['symbol']=='Blend','alpha_test':bool(mat['FragmentShader']['AlphaTestRawCommands'][0]&1),'cull':mat['Rasterization']['FaceCulling']['symbol']})
+        out.append({'name':mat['Name'],'mesh_node':mesh['MeshNodeName'],'vertices':np.column_stack([points,uv,color]),'indices':indices,'tex':textures[map_['TextureReference']['ReferenceName']],'wrap_u':(parm>>12)&3,'wrap_v':(parm>>8)&3,'blend':mat['FragmentOperation']['BlendMode']['symbol']=='Blend','alpha_test':bool(mat['FragmentShader']['AlphaTestRawCommands'][0]&1),'cull':mat['Rasterization']['FaceCulling']['symbol']})
     return out
 
 

@@ -30,11 +30,18 @@ def main():
                 page.keyboard.press('ArrowRight')
                 assert not page.evaluate('Boolean(window.previewState)')
                 captures=[]
-                for t in (0.7,2.5,3.9,4.7):
+                for t in (0.7,2.5,3.15,3.68,3.9,4.7):
                     page.wait_for_function('(t)=>Module.ccall("tbo_opening_elapsed","number",[],[])>=t',arg=t,timeout=10000)
                     tm=page.evaluate('Module.ccall("tbo_opening_elapsed","number",[],[])')
                     path=OUT/f'{label}-{str(t).replace(".","_")}.png';page.screenshot(path=str(path),animations='disabled')
                     captures.append({'elapsed_before_capture':tm,'path':path.name})
+                if label=='native':
+                    # Native closure windows are explicitly captured from the
+                    # original game; visible blue eyes vanish on both blinks.
+                    def blue(t):
+                        im=np.asarray(Image.open(OUT/f'native-{str(t).replace(".","_")}.png').convert('RGB'))[30:140,:300].astype(float)
+                        return int(((im[:,:,2]>im[:,:,0]*1.4)&(im[:,:,2]>75)&(im[:,:,1]>30)).sum())
+                    assert blue(3.15)<20 and blue(3.68)<20 and blue(3.9)>100,(blue(3.15),blue(3.68),blue(3.9))
                 page.locator('#openingContinue').wait_for(state='visible',timeout=10000);assert not page.evaluate('Boolean(window.previewState)')
                 assert page.locator('#interact').is_hidden()
                 before=page.evaluate('window.previewDownloads.groups')

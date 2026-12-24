@@ -246,6 +246,7 @@ bool Renderer::load_asset(const std::string& path,std::vector<Draw>& destination
         const auto& alpha=source.at("alpha_test_raw");draw.alpha_cutoff=!alpha.empty()&&(alpha[0].get<int>()&1)?0.5f:0.f;
         auto texture_name=source.at("texture").get<std::string>();
         draw.texture=textures_.at(asset.at("textures").at(texture_name).at("path").get<std::string>());
+        if(source.contains("opening_closed_face"))draw.opening_closed_face=textures_.at(asset.at("textures").at(source.at("opening_closed_face").get<std::string>()).at("path").get<std::string>());
         draw.layered=source.value("layered",false);
         if(draw.layered){if(stride!=14)throw std::runtime_error("Missing G4 UV and normals");draw.texture2=textures_.at(asset.at("textures").at(source.at("texture2").get<std::string>()).at("path").get<std::string>());}
         glGenVertexArrays(1,&draw.vao);glBindVertexArray(draw.vao);
@@ -425,13 +426,16 @@ bool Renderer::load_opening(){
         auto camera=table.at("mvp_matrices").get<std::vector<M>>();
         if(camera.size()!=301||table.at("sample_count")!=301||table.at("samples_per_second")!=60||table.at("aspect")!=Json::array({5,3}))return false;
         for(const auto& sample:camera)for(float v:sample)if(!std::isfinite(v))return false;
+        const auto source=Json::parse(bytes("assets/scenes/opening_room/sol.json"));
+        auto blink=source.at("opening_blink_frames").get<std::vector<std::array<int,2>>>();
+        int end=0;for(const auto& span:blink){if(span[0]<end||span[1]<=span[0])return false;end=span[1];}
         SceneActor sol;sol.id="opening.sol";sol.scene=opening_scene_;
         std::vector<Draw> room;
         if(!load_asset("assets/scenes/opening_room/room.json",room)||
            !load_asset("assets/scenes/opening_room/sol.json",sol.draws,&sol.idle))return false;
         if(sol.idle.sample_count!=61||sol.idle.rate!=60||sol.idle.vertex_count!=946)return false;
         indoor_draws_[opening_scene_]=std::move(room);scene_actors_.push_back(std::move(sol));
-        opening_camera_=std::move(camera);return true;
+        opening_camera_=std::move(camera);opening_blinks_=std::move(blink);return true;
     }catch(const std::exception& e){std::cerr<<"Original opening assets: "<<e.what()<<'\n';return false;}
 }
 void Renderer::draw_opening(int width,int height,float elapsed){
@@ -582,7 +586,9 @@ void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,co
         if(draw.cull){glEnable(GL_CULL_FACE);glCullFace(GL_BACK);}else glDisable(GL_CULL_FACE);
         glUniform1i(layered_uniform_,draw.layered?1:0);glUniform1i(source_unlit_,draw.source_unlit?1:0);
         if(draw.layered){glActiveTexture(GL_TEXTURE1);glBindTexture(GL_TEXTURE_2D,draw.texture2);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,draw.wrap_u);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,draw.wrap_v);}
-        glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,draw.texture);
+        const auto blink_frame=static_cast<int>(opening_elapsed_*60.f);
+        const bool blink=opening&&draw.opening_closed_face&&std::any_of(opening_blinks_.begin(),opening_blinks_.end(),[blink_frame](const auto& s){return blink_frame>=s[0]&&blink_frame<s[1];});
+        glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,blink?draw.opening_closed_face:draw.texture);
         glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,draw.wrap_u);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,draw.wrap_v);
         float low=-100.f,high=100.f;
         if(environment&&scene==14&&cy<1.f)high=5.5f;

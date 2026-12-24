@@ -38,7 +38,7 @@ def main():
         if key not in textures:textures[key]={**put(key+'.rgba',b),'width':w,'height':h}
         vo=len(vertices);v=d['vertices'].astype('<f4');assert v.shape[1]==9
         vertices+=v.tobytes();io=len(vertices);indices=np.asarray(d['indices'],dtype='<u4');assert indices.max()<len(v)
-        vertices+=indices.tobytes();manifest_draws.append({'material':d['name'],'texture':key,'vertex_stride':9,'vertex_offset':vo,'vertex_count':len(v),'index_offset':io,'index_count':indices.size,'source_tint':True,'wrap_u':d['wrap_u'],'wrap_v':d['wrap_v'],'blend':d['blend'],'cull':d['cull'],'alpha_test_raw':[int(d['alpha_test'])]})
+        vertices+=indices.tobytes();manifest_draws.append({'material':d['name'],'mesh':d['mesh_node'],'texture':key,'vertex_stride':9,'vertex_offset':vo,'vertex_count':len(v),'index_offset':io,'index_count':indices.size,'source_tint':True,'wrap_u':d['wrap_u'],'wrap_v':d['wrap_v'],'blend':d['blend'],'cull':d['cull'],'alpha_test_raw':[int(d['alpha_test'])]})
     proof=json.loads((out.parent/'verification.json').read_text());assert proof['room_sha256']==sha(room)
     actor_motion=None
     if a.sol:
@@ -64,10 +64,10 @@ def main():
             mr=inspect('npc4032.bcmdl',model,'InspectCgfx.exe');fr=inspect('faceSetNPC4032.bctex',face,'InspectCgfxTextures.exe')
             m=mr['models'][0];mesh=m['meshes'][0];mat=m['materials'][mesh['MaterialId']];assert not mat['IsFragmentLightEnabled'] and not mat['IsVertexLightEnabled'] and not mat['IsHemiSphereLightEnabled'];assert len(m['meshes'])==1 and len(mesh['submeshes'])==1 and len(m['bones'])==25
             skin=next(t for t in mr['textures'] if t['Name']=='c02_skin')
-            ft=fr['textures'][0];assert ft['Name']=='c00_face00'
+            ft=fr['textures'][0];assert ft['Name']=='c00_face00';closed=next(t for t in fr['textures'] if t['Name']=='c00_face12')
             assert sha(Path(ft['levels'][0]['native_path']).read_bytes())==proof['source_sol']['witnesses']['face_mip0']['sha256']
             names=[]
-            for t,path in [(ft,ft['levels'][0]['decoded_path']),(skin,skin['decoded_path'])]:
+            for t,path in [(ft,ft['levels'][0]['decoded_path']),(skin,skin['decoded_path']),(closed,closed['levels'][0]['decoded_path'])]:
                 pic=Image.frombytes('RGBA',(t['Width'],t['Height']),Path(path).read_bytes(),'raw','BGRA');b=pic.tobytes();key=sha(b)
                 textures[key]={**put(key+'.rgba',b),'width':pic.width,'height':pic.height};names.append(key)
             vs=mesh['decoded_interleaved_vertices'];sub=mesh['submeshes'][0];palette=sub['bone_indices'];assert sub['skinning']['symbol']=='Smooth'
@@ -90,7 +90,7 @@ def main():
             assert np.max(np.abs(samples[0]-samples[-1]))<1e-5
             start=len(vertices);vertices+=samples[0].tobytes();io=len(vertices);indices=np.array([i for f in sub['faces'] for i in f['indices']],dtype='<u4');vertices+=indices.tobytes()
             motion=put('sol-motion.bin',np.stack(samples).tobytes());actor_motion={**motion,'frames':61,'vertex_count':len(vs),'stride_bytes':len(vs)*14*4,'source_model_sha256':sha(model),'source_face_sha256':sha(face),'source_clip_sha256':sha(clip),'source_world_root':[root['tx'],root['ty'],root['tz']]}
-            manifest_draws.append({'material':'Sol original source face','texture':names[0],'texture2':names[1],'layered':True,'source_unlit':True,'actor_motion':True,'vertex_stride':14,'vertex_offset':start,'vertex_count':len(vs),'index_offset':io,'index_count':len(indices),'source_tint':True,'wrap_u':2,'wrap_v':2,'blend':False,'cull':'BackFace','alpha_test_raw':[0]})
+            manifest_draws.append({'material':'Sol original source face','texture':names[0],'texture2':names[1],'opening_closed_face':names[2],'layered':True,'source_unlit':True,'actor_motion':True,'vertex_stride':14,'vertex_offset':start,'vertex_count':len(vs),'index_offset':io,'index_count':len(indices),'source_tint':True,'wrap_u':2,'wrap_v':2,'blend':False,'cull':'BackFace','alpha_test_raw':[0]})
     # The source stores row-vector camera pose matrices. Invert it in row
     # convention, multiply by row-vector perspective, serialize row-major;
     # WebGL interprets those exact floats as the equivalent column matrix.

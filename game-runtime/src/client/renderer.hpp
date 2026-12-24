@@ -26,7 +26,7 @@ struct RenderCharacter {
 class Renderer {
     struct Draw {
         std::string interaction_id;
-        GLuint vao{}, vertex_buffer{}, index_buffer{}, texture{}, texture2{};
+        GLuint vao{}, vertex_buffer{}, index_buffer{}, texture{}, texture2{}, opening_closed_face{};
         GLsizei count{};
         GLenum wrap_u{GL_REPEAT}, wrap_v{GL_REPEAT};
         bool blend{}, cull{}, coplanar_decal{}, source_tint{}, source_unlit{}, layered{}, dorm_door{}, dorm_glow{}, contact_shadow{}, sky_background{};
@@ -78,6 +78,7 @@ class Renderer {
     static constexpr int opening_scene_=-100;
     std::vector<std::array<float,16>> opening_camera_;
     float opening_elapsed_{};
+    std::vector<std::array<int,2>> opening_blinks_;
     std::vector<Draw> world_draws_, room_draws_, garden_draws_, field_draws_, player_draws_, shadow_draws_, sky_draws_;
     struct ActorIdle {std::vector<float> samples;std::size_t vertex_count{};int sample_count{};float rate{};};
     struct SceneActor {std::string id,model;int scene{};std::array<float,3> position{},target{};float heading{},target_heading{};std::vector<Draw> draws;ActorIdle idle,walk;bool resident{},active{true};int gait{};};
