@@ -451,8 +451,8 @@ void Renderer::draw_opening(int width,int height,float elapsed){
     }
     draw(width,height,opening_scene_,9.f,2.f,9.f,{},opening_elapsed_);
 }
-void Renderer::transition_view(bool enabled,V eye,V forward,float fade,float focal){
-    camera_override_=enabled;override_eye_=eye;override_forward_=unit(forward);override_focal_=focal;fade_=std::clamp(fade,0.f,1.f);
+void Renderer::transition_view(bool enabled,V eye,V forward,float fade){
+    camera_override_=enabled;override_eye_=eye;override_forward_=unit(forward);fade_=std::clamp(fade,0.f,1.f);
 }
 std::optional<V> Renderer::interior_camera_target(int scene,float x,float y,float z,float aspect) const {
     const auto it=indoor_bounds_.find(scene);if(it==indoor_bounds_.end())return {};
@@ -471,7 +471,7 @@ std::optional<V> Renderer::interior_camera_target(int scene,float x,float y,floa
 
 float Renderer::pointer_box(int scene,float sx,float sy,float cx,float cy,float cz,V low,V high,int width,int height,V origin,bool surface_curve) const{
     if(width<=0||height<=0)return -1;
-    const auto profile=camera_override_?CameraProfile{override_eye_,override_forward_,override_focal_}:camera_profile(scene,cx,cy,cz,indoor_draws_.count(scene)!=0);
+    const auto profile=camera_override_?CameraProfile{override_eye_,override_forward_,1/std::tan(pi/12)}:camera_profile(scene,cx,cy,cz,indoor_draws_.count(scene)!=0);
     if(scene==exterior_scene){
         V lo{1e9f,1e9f,1e9f},hi{-1e9f,-1e9f,-1e9f};
         for(int i=0;i<8;++i){const V point{i&1?high[0]:low[0],i&2?high[1]:low[1],i&4?high[2]:low[2]};const auto p=surface_curve?curve_point(point,profile.eye[2]):curve_object(point,origin,profile.eye[2]);
@@ -493,7 +493,7 @@ std::array<float,2> Renderer::pointer_ground(int scene,float screen_x,float scre
     if(width<=0||height<=0)return {cx,cz};
     // Cast through the same fixed source-camera view used by draw(). The pointer
     // is an input target on the actor's floor, not a client-side position update.
-    const auto profile=camera_override_?CameraProfile{override_eye_,override_forward_,override_focal_}:camera_profile(scene,cx,cy,cz,indoor_draws_.count(scene)!=0);
+    const auto profile=camera_override_?CameraProfile{override_eye_,override_forward_,1/std::tan(pi/12)}:camera_profile(scene,cx,cy,cz,indoor_draws_.count(scene)!=0);
     V eye=profile.eye;
     const auto ray=screen_ray(profile,screen_x,screen_y,width,height);
     if(scene==exterior_scene){
@@ -528,7 +528,7 @@ void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,co
     if(opening){}else if(scene==exterior_scene)glClearColor(.025f*(1-fade_),.035f*(1-fade_),.12f*(1-fade_),1);else glClearColor(.16f*(1-fade_),.155f*(1-fade_),.17f*(1-fade_),1);
     glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
     // Source eye/forward from the selected G3 field follow capture at actor (15,0,8).
-    const auto profile=camera_override_?CameraProfile{override_eye_,override_forward_,override_focal_}:camera_profile(scene,cx,cy,cz,indoor_draws_.count(scene)!=0);
+    const auto profile=camera_override_?CameraProfile{override_eye_,override_forward_,1/std::tan(pi/12)}:camera_profile(scene,cx,cy,cz,indoor_draws_.count(scene)!=0);
     V eye=profile.eye;
     V target{eye[0]+profile.forward[0],eye[1]+profile.forward[1],eye[2]+profile.forward[2]};
     const float aspect=static_cast<float>(width)/height,near=scene==exterior_scene?1.f:.05f,far=140.f,f=profile.focal;

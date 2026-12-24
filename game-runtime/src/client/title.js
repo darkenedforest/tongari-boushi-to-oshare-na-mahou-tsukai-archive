@@ -94,7 +94,11 @@ window.installTitlePreview=async function(Module,glyphLine){
   render(1);gl.finish();
   canvas.style.background='linear-gradient('+a.sky_gradient.join(',')+')';
   const logo=await createImageBitmap(new Blob([read(a.logo)],{type:'image/png'}));if(logo.width!==400||logo.height!==240)throw Error('Title artwork extent mismatch');
-  const overlay=document.getElementById('titleLogo').getContext('2d');overlay.imageSmoothingEnabled=false;overlay.drawImage(logo,0,0);logo.close();
+  const overlay=document.getElementById('titleLogo').getContext('2d');overlay.imageSmoothingEnabled=false;
+  // One screen: retain original logo/copyright pixels, but resize only the logo
+  // body to give the source menu button its own clear row over the live plaza.
+  overlay.drawImage(logo,0,0,400,216,30,0,340,184);
+  overlay.drawImage(logo,0,216,400,24,0,216,400,24);logo.close();
   const label=document.getElementById('titleLabel').getContext('2d'),button=document.getElementById('titleStart');
   if(!a.menu_button)throw Error('Original main menu button asset required');
   const normalButton=await createImageBitmap(new Blob([read(a.menu_button.source_artwork.normal)],{type:'image/png'})),highlightButton=await createImageBitmap(new Blob([read(a.menu_button.source_artwork.highlight)],{type:'image/png'}));

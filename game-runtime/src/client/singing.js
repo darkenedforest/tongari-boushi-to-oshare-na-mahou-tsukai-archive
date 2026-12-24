@@ -19,6 +19,16 @@ window.installSingingPreview=async function(Module){
   for(let i=0;i<chart.length;i+=8){const lane=view.getUint32(i,true),length=view.getUint16(i+4,true),gap=view.getUint16(i+6,true);if(!gap){if(i!==chart.length-8)throw Error('Early native end');break}if(lane>4||!length)throw Error('Invalid native event');notes.push({lane,length,start:tick,hit:0,seen:0});tick+=length+gap}
   if(notes.length!==136)throw Error('Incomplete native source events');
   let lane=0,pressed=false,manual=null,previous=-1,started=performance.now(),running=true,pointerId=null;
+  let audio=null,audioUrl=null;
+  if(source.audio){
+    audioUrl=URL.createObjectURL(new Blob([read(source.audio)],{type:source.audio.mime}));
+    audio=new Audio(audioUrl);audio.preload='auto';audio.loop=false;audio.muted=new URLSearchParams(location.search).has('mute');
+    // The source performance has 75 ms of preserved native silence before its onset.
+    // Sync the exact local source event clock to the actual media time, never a generated track.
+    audio.play().catch(()=>{});
+  }
+  function resumeAudio(){if(audio&&audio.paused&&!audio.ended)audio.play().catch(()=>{})}
+
   const pixelsPerTick=1,rate=source.tempo*source.ticks_per_beat/60,line=42;
   const draw=(n,x,y)=>{const t=images.get(n);if(!t)throw Error('Missing native sprite '+n);ctx.drawImage(t,x,y)};
   function drawCursor(prefix){draw('sing_cursor_'+prefix,0,lane*48-8);draw('sing_cursor_'+String(Number(prefix)+1).padStart(2,'0'),256,lane*48-8)}
@@ -44,13 +54,13 @@ window.installSingingPreview=async function(Module){
   // The source lower screen retains the selected lane on release. Explicit
   // pointer capture preserves the held-drag behavior beyond the canvas boundary.
   const setLane=e=>{const r=canvas.getBoundingClientRect();lane=Math.max(0,Math.min(4,Math.floor((e.clientY-r.top)*240/r.height/48)))};
-  canvas.addEventListener('pointerdown',e=>{if(pointerId!==null)return;e.preventDefault();pointerId=e.pointerId;canvas.setPointerCapture(pointerId);pressed=true;setLane(e)});
+  canvas.addEventListener('pointerdown',e=>{if(pointerId!==null)return;e.preventDefault();pointerId=e.pointerId;canvas.setPointerCapture(pointerId);pressed=true;setLane(e);resumeAudio()});
   canvas.addEventListener('pointermove',e=>{if(e.pointerId===pointerId)setLane(e)});
   for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{if(e.pointerId===pointerId){pressed=false;pointerId=null}});
-  canvas.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();lane=Math.max(0,Math.min(4,lane+(e.key==='ArrowUp'?-1:1)));pressed=true}});
+  canvas.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();resumeAudio();lane=Math.max(0,Math.min(4,lane+(e.key==='ArrowUp'?-1:1)));pressed=true}});
   canvas.addEventListener('keyup',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown')pressed=false});canvas.addEventListener('blur',()=>{pressed=false;pointerId=null});
-  window.previewSinging={ready:true,nativeEvents:notes.length,source:'sound01.dat',lane,pressed:false,sourceTick:0,hitCount:0,visible:0,finished:false,setTickForTest(t){manual=t;previous=-1;render(t)},advanceTicksForTest(t){if(manual===null||t<manual)throw Error("Invalid test clock");manual=t;render(t)}};
-  function frame(){if(!running)return;render(manual===null?(performance.now()-started)*rate/1000:manual);requestAnimationFrame(frame)}
+  window.previewSinging={ready:true,nativeEvents:notes.length,source:'sound01.dat',audioElement:audio,lane,pressed:false,sourceTick:0,hitCount:0,visible:0,finished:false,setTickForTest(t){manual=t;previous=-1;render(t)},advanceTicksForTest(t){if(manual===null||t<manual)throw Error("Invalid test clock");manual=t;render(t)}};
+  function frame(){if(!running)return;render(manual===null?(audio?Math.max(0,audio.currentTime-source.audio.chart_zero_seconds)*rate:(performance.now()-started)*rate/1000):manual);requestAnimationFrame(frame)}
   frame();
-  return ()=>{running=false};
+  return ()=>{running=false;if(audio){audio.pause();audio.removeAttribute("src");audio.load();URL.revokeObjectURL(audioUrl)}};
 };

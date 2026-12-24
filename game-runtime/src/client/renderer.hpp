@@ -68,7 +68,7 @@ class Renderer {
     int last_scene_{};
     bool camera_override_{};
     std::array<float,3> override_eye_{},override_forward_{};
-    float fade_{},override_focal_{3.7320508f};
+    float fade_{};
     std::vector<std::array<float,16>> dorm_door_motion_;
     float dorm_door_frame_{};
     std::array<std::vector<std::array<float,16>>,2> school_door_motion_;
@@ -112,7 +112,7 @@ public:
     void set_dorm_door_frame(float frame){dorm_door_frame_=frame;}
     void set_school_door_frame(float frame){school_door_frame_=frame;}
     void set_magic_door_frame(float frame){magic_door_frame_=frame;}
-    void transition_view(bool enabled,std::array<float,3> eye,std::array<float,3> forward,float fade,float focal=3.7320508f);
+    void transition_view(bool enabled,std::array<float,3> eye,std::array<float,3> forward,float fade);
     float pointer_box(int scene,float screen_x,float screen_y,float camera_x,float camera_y,float camera_z,
                       std::array<float,3> low,std::array<float,3> high,int width,int height,
                       std::array<float,3> origin={},bool surface_curve=false) const;

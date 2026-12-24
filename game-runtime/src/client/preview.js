@@ -119,7 +119,9 @@ window.gameEvent=(event,raw)=>{
       }).catch(loadingFailed);
     }else if(wantsSinging){
       document.body.classList.add("singing");
-      Module.ccall("tbo_singing_start",null,["number"],[matchMedia("(max-aspect-ratio: 1/1)").matches?1:0]);
+      const portrait=matchMedia("(max-aspect-ratio: 1/1)");
+      Module.ccall("tbo_singing_start",null,["number"],[portrait.matches?1:0]);
+      portrait.addEventListener("change",e=>Module.ccall("tbo_singing_resize",null,["number"],[e.matches?1:0]));
       loadPack("singing").then(()=>window.installSingingPreview(Module)).then(()=>{el("singingPreview").hidden=false;el("singingArt").focus()}).catch(loadingFailed);
     }else if(wantsOpening){
       startOpeningPreview();

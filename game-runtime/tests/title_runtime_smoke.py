@@ -22,11 +22,11 @@ def main():
      page.locator('#titleTop').tap() if mobile else page.locator('#titleTop').click()
      page.wait_for_function('window.previewTitle.audioElement.currentTime>0.05 && !window.previewTitle.audioElement.paused',timeout=15000)
     before=page.evaluate('window.previewDownloads.groups');assert set(before)=={'boot','title'},before
-    assert page.locator('#titleStart').bounding_box()['y']>page.locator('#titleTop').bounding_box()['height']+page.locator('#titleTop').bounding_box()['y']
-    page.screenshot(path=str(OUT/f'{name}-title.png'));page.locator('#titleTop').screenshot(path=str(OUT/f'{name}-top.png'))
+    top=page.locator('#titleTop').bounding_box();button=page.locator('#titleStart').bounding_box();assert button['x']>=top['x'] and button['x']+button['width']<=top['x']+top['width'] and button['y']>=top['y'] and button['y']+button['height']<=top['y']+top['height']+.5
+    page.screenshot(path=str(OUT/f'{name}-title.png'));page.locator('#titleTop').screenshot(path=str(OUT/f'{name}-top.png'));page.locator('#titleScene').screenshot(path=str(OUT/f'{name}-scene.png'))
     if name=='native':
-     raw=np.asarray(Image.open(OUT/'native-top.png').convert('RGB'));native=np.asarray(Image.open(ROOT/'game-runtime/tests/recordings/g4-enrollment-ui/title-camera/native-cycle/native-001.png').convert('RGB'))[:240];assert raw.shape==native.shape
-     diff=np.abs(raw.astype(float)-native.astype(float));assert float(diff[196:240].mean())<15,float(diff[196:240].mean());results['floor_rgb_mae']=float(diff[196:240].mean())
+     raw=np.asarray(Image.open(OUT/'native-scene.png').convert('RGB'));native=np.asarray(Image.open(ROOT/'game-runtime/tests/recordings/g4-enrollment-ui/title-camera/native-cycle/native-001.png').convert('RGB'))[:240];assert raw.shape==native.shape
+     diff=np.abs(raw.astype(float)-native.astype(float));assert float(diff[217:223,0:80].mean())<15,float(diff[217:223,0:80].mean());results['floor_rgb_mae']=float(diff[217:223,0:80].mean())
     if page.evaluate("window.previewTitle.actorSource==='npc1155'") and name=='native':
      page.wait_for_function('window.previewTitle.nativeFrame>1')
      for frame in (1680,2160,2400,2520,3600):

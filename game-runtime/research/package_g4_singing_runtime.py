@@ -25,5 +25,7 @@ def main():
  chart=get('sound01.dat');info=get('info1.dat');assert len(chart)==1096 and len(info)==432;records=list(struct.iter_unpack('<IHH',chart));assert len(records)==137 and all(0<=lane<5 and 0<duration and gap>0 for lane,duration,gap in records[:-1]) and records[-1][-1]==0
  tempo,tpb,intro,_=struct.unpack_from('<HHII',info);assert (tempo,tpb,intro)==(140,48,1464)
  spec={'schema':1,'source_game':'g4','source_ui_sha256':manifest['archive_sha256'],'source_song_archive_sha256':archive_sha,'source_binding':'sound01.dat entire 1096 bytes verified resident in native singing state school-sing4; no authored or reconstructed chart.','song':save('sound01.dat',chart),'tempo':tempo,'ticks_per_beat':tpb,'intro_ticks':intro,'textures':textures,'layout':{'background':manifest['layouts']['singminigame_bg.bclyt']['panes'],'note':manifest['layouts']['singminigame_onpu.bclyt']['panes']},'scope':'Original source UI and event bytes, native matching timing hypothesis. Quest scoring and gameplay completion are not approved or verified.'}
+ if (out/'native-singing-audio.json').is_file():
+  audio=json.loads((out/'native-singing-audio.json').read_text(encoding='utf8'));b=(ROOT/audio['path']).read_bytes();assert sha(b)==audio['sha256'] and len(b)==audio['bytes'];spec['audio']=audio
  (out/'source.json').write_text(json.dumps(spec,indent=2),encoding='utf8');print('Original singing source package:',len(textures),'textures,',len(records)-1,'active source event records, unchanged binary')
 if __name__=='__main__':main()

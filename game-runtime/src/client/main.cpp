@@ -138,10 +138,13 @@ EMSCRIPTEN_KEEPALIVE void tbo_local_start(const char* name,int style,int scene,f
     if(!local_world.join(c)){notify("error","Could not start player");return;}
     connected=true;receive(local_world.snapshot("player",true));
 }
+EMSCRIPTEN_KEEPALIVE void tbo_singing_resize(int portrait){
+    singing_portrait=portrait!=0;SDL_SetWindowSize(window,singing_portrait?400:640,singing_portrait?240:360);
+}
 EMSCRIPTEN_KEEPALIVE void tbo_singing_start(int portrait){
     // Native singing camera witness: source view and inverse pair, FOV 30 degrees.
-    singing_portrait=portrait!=0;SDL_SetWindowSize(window,singing_portrait?400:640,singing_portrait?440:360);
-    tbo_local_start("Apprentice",0,8,4.2421875f,0.f,singing_portrait?6.8f:11.08f);singing_preview=true;
+    tbo_singing_resize(portrait);
+    tbo_local_start("Apprentice",0,8,4.2421875f,0.f,11.08f);singing_preview=true;
 }
 EMSCRIPTEN_KEEPALIVE int tbo_scene_ready(int scene){
     if(loading_scene!=scene||current_scene!=scene)return 0;
@@ -250,9 +253,9 @@ void frame(){
 
     }
     if(singing_preview&&current_scene==8){
-        // One continuous live scene with an original-art HUD. Widen the portrait
-        // view vertically and aim toward foreground so the character stays above the controls.
-        renderer.transition_view(true,singing_portrait?std::array<float,3>{4.2421875f,6.4f,12.2f}:std::array<float,3>{4.2421875f,4.33799982f,19.56000137f},singing_portrait?std::array<float,3>{0,-.882947593f,-.469471563f}:std::array<float,3>{0,-.3536709249f,-.9353699088f},0,singing_portrait?1.920982f:3.7320508f);
+        // Desktop overlays the source HUD; portrait restores the native upper
+        // camera above an equal-width lower control panel.
+        renderer.transition_view(true,{4.2421875f,4.33799982f,19.56000137f},{0,-.3536709249f,-.9353699088f},0);
     }
     if(render.empty())render.push_back({"preview",14,15,0,8,15,0,8,0,0,0,0});
     float mouse_x,mouse_y;const auto mouse_buttons=SDL_GetMouseState(&mouse_x,&mouse_y);
