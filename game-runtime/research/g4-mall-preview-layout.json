@@ -1,0 +1,787 @@
+{
+  "instances": [
+    {
+      "name": "ShopNPC00",
+      "rotation": "east",
+      "origin": [
+        8.0,
+        -5.5,
+        -56.5
+      ]
+    },
+    {
+      "name": "ShopNPC00Door",
+      "rotation": "east",
+      "origin": [
+        8.0,
+        -5.5,
+        -56.5
+      ]
+    },
+    {
+      "name": "ShopNPC00",
+      "rotation": "east",
+      "origin": [
+        8.0,
+        -5.5,
+        -44.5
+      ]
+    },
+    {
+      "name": "ShopNPC00Door",
+      "rotation": "east",
+      "origin": [
+        8.0,
+        -5.5,
+        -44.5
+      ]
+    },
+    {
+      "name": "ShopNPC00",
+      "rotation": "east",
+      "origin": [
+        8.0,
+        -5.5,
+        -32.5
+      ]
+    },
+    {
+      "name": "ShopNPC00Door",
+      "rotation": "east",
+      "origin": [
+        8.0,
+        -5.5,
+        -32.5
+      ]
+    },
+    {
+      "name": "ShopNPC00",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        0.0,
+        -80.5
+      ]
+    },
+    {
+      "name": "ShopNPC00Door",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        0.0,
+        -80.5
+      ]
+    },
+    {
+      "name": "ShopNPC00",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        0.0,
+        -68.5
+      ]
+    },
+    {
+      "name": "ShopNPC00Door",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        0.0,
+        -68.5
+      ]
+    },
+    {
+      "name": "ShopNPC00",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        0.0,
+        -56.5
+      ]
+    },
+    {
+      "name": "ShopNPC00Door",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        0.0,
+        -56.5
+      ]
+    },
+    {
+      "name": "ShopNPC04",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        0.0,
+        -44.5
+      ]
+    },
+    {
+      "name": "ShopDoor",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        0.0,
+        -44.5
+      ],
+      "texture": [
+        "doors",
+        "NPC_04.bctex"
+      ]
+    },
+    {
+      "name": "ShopNPC04Board",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        0.0,
+        -44.5
+      ],
+      "model": "BoardMain",
+      "texture": [
+        "signs",
+        "25.bctex"
+      ]
+    },
+    {
+      "name": "Board_L",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        0.0,
+        -44.5
+      ],
+      "texture": [
+        "signs",
+        "25.bctex"
+      ]
+    },
+    {
+      "name": "Board_R",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        0.0,
+        -44.5
+      ],
+      "texture": [
+        "signs",
+        "25.bctex"
+      ]
+    },
+    {
+      "name": "ShopNPC02",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        0.0,
+        -32.5
+      ]
+    },
+    {
+      "name": "ShopDoor",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        0.0,
+        -32.5
+      ],
+      "texture": [
+        "doors",
+        "NPC_02.bctex"
+      ]
+    },
+    {
+      "name": "ShopNPC02Board",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        0.0,
+        -32.5
+      ],
+      "model": "BoardMain",
+      "texture": [
+        "signs",
+        "31.bctex"
+      ]
+    },
+    {
+      "name": "Board_L",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        0.0,
+        -32.5
+      ],
+      "texture": [
+        "signs",
+        "31.bctex"
+      ]
+    },
+    {
+      "name": "Board_R",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        0.0,
+        -32.5
+      ],
+      "texture": [
+        "signs",
+        "31.bctex"
+      ]
+    },
+    {
+      "name": "ShopNPC00",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        0.0,
+        -20.5
+      ]
+    },
+    {
+      "name": "ShopNPC00Door",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        0.0,
+        -20.5
+      ]
+    },
+    {
+      "name": "ShopNPC00",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        0.0,
+        -8.5
+      ]
+    },
+    {
+      "name": "ShopNPC00Door",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        0.0,
+        -8.5
+      ]
+    },
+    {
+      "name": "ShopNPC00",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        5.5,
+        -68.5
+      ]
+    },
+    {
+      "name": "ShopNPC00Door",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        5.5,
+        -68.5
+      ]
+    },
+    {
+      "name": "ShopNPC00",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        5.5,
+        -56.5
+      ]
+    },
+    {
+      "name": "ShopNPC00Door",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        5.5,
+        -56.5
+      ]
+    },
+    {
+      "name": "ShopNPC00",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        5.5,
+        -44.5
+      ]
+    },
+    {
+      "name": "ShopNPC00Door",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        5.5,
+        -44.5
+      ]
+    },
+    {
+      "name": "ShopNPC00",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        5.5,
+        -32.5
+      ]
+    },
+    {
+      "name": "ShopNPC00Door",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        5.5,
+        -32.5
+      ]
+    },
+    {
+      "name": "ShopNPC00",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        5.5,
+        -20.5
+      ]
+    },
+    {
+      "name": "ShopNPC00Door",
+      "rotation": "east",
+      "origin": [
+        12.0,
+        5.5,
+        -20.5
+      ]
+    },
+    {
+      "name": "ShopNPC00",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        0.0,
+        -80.5
+      ]
+    },
+    {
+      "name": "ShopNPC00Door",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        0.0,
+        -80.5
+      ]
+    },
+    {
+      "name": "ShopNPC00",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        0.0,
+        -68.5
+      ]
+    },
+    {
+      "name": "ShopNPC00Door",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        0.0,
+        -68.5
+      ]
+    },
+    {
+      "name": "ShopNPC00",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        0.0,
+        -56.5
+      ]
+    },
+    {
+      "name": "ShopNPC00Door",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        0.0,
+        -56.5
+      ]
+    },
+    {
+      "name": "ShopNPC01",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        0.0,
+        -44.5
+      ]
+    },
+    {
+      "name": "ShopDoor",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        0.0,
+        -44.5
+      ],
+      "texture": [
+        "doors",
+        "NPC_01.bctex"
+      ]
+    },
+    {
+      "name": "ShopNPC01Board",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        0.0,
+        -44.5
+      ],
+      "model": "BoardMain",
+      "texture": [
+        "signs",
+        "26.bctex"
+      ]
+    },
+    {
+      "name": "Board_L",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        0.0,
+        -44.5
+      ],
+      "texture": [
+        "signs",
+        "26.bctex"
+      ]
+    },
+    {
+      "name": "Board_R",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        0.0,
+        -44.5
+      ],
+      "texture": [
+        "signs",
+        "26.bctex"
+      ]
+    },
+    {
+      "name": "ShopNPC04",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        0.0,
+        -32.5
+      ]
+    },
+    {
+      "name": "ShopDoor",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        0.0,
+        -32.5
+      ],
+      "texture": [
+        "doors",
+        "NPC_04.bctex"
+      ]
+    },
+    {
+      "name": "ShopNPC04Board",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        0.0,
+        -32.5
+      ],
+      "model": "BoardMain",
+      "texture": [
+        "signs",
+        "25.bctex"
+      ]
+    },
+    {
+      "name": "Board_L",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        0.0,
+        -32.5
+      ],
+      "texture": [
+        "signs",
+        "25.bctex"
+      ]
+    },
+    {
+      "name": "Board_R",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        0.0,
+        -32.5
+      ],
+      "texture": [
+        "signs",
+        "25.bctex"
+      ]
+    },
+    {
+      "name": "ShopNPC03",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        0.0,
+        -20.5
+      ]
+    },
+    {
+      "name": "ShopDoor",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        0.0,
+        -20.5
+      ],
+      "texture": [
+        "doors",
+        "NPC_03.bctex"
+      ]
+    },
+    {
+      "name": "ShopNPC06",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        0.0,
+        -8.5
+      ]
+    },
+    {
+      "name": "ShopDoor",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        0.0,
+        -8.5
+      ],
+      "texture": [
+        "doors",
+        "NPC_06.bctex"
+      ]
+    },
+    {
+      "name": "ShopNPC06Board",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        0.0,
+        -8.5
+      ],
+      "model": "BoardMain",
+      "texture": [
+        "signs",
+        "06.bctex"
+      ]
+    },
+    {
+      "name": "Board_L",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        0.0,
+        -8.5
+      ],
+      "texture": [
+        "signs",
+        "06.bctex"
+      ]
+    },
+    {
+      "name": "Board_R",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        0.0,
+        -8.5
+      ],
+      "texture": [
+        "signs",
+        "06.bctex"
+      ]
+    },
+    {
+      "name": "ShopNPC00",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        5.5,
+        -68.5
+      ]
+    },
+    {
+      "name": "ShopNPC00Door",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        5.5,
+        -68.5
+      ]
+    },
+    {
+      "name": "ShopNPC00",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        5.5,
+        -56.5
+      ]
+    },
+    {
+      "name": "ShopNPC00Door",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        5.5,
+        -56.5
+      ]
+    },
+    {
+      "name": "ShopNPC00",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        5.5,
+        -44.5
+      ]
+    },
+    {
+      "name": "ShopNPC00Door",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        5.5,
+        -44.5
+      ]
+    },
+    {
+      "name": "ShopNPC00",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        5.5,
+        -32.5
+      ]
+    },
+    {
+      "name": "ShopNPC00Door",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        5.5,
+        -32.5
+      ]
+    },
+    {
+      "name": "ShopNPC00",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        5.5,
+        -20.5
+      ]
+    },
+    {
+      "name": "ShopNPC00Door",
+      "rotation": "west",
+      "origin": [
+        -12.0,
+        5.5,
+        -20.5
+      ]
+    },
+    {
+      "name": "ShopNPC00",
+      "rotation": "west",
+      "origin": [
+        -8.0,
+        -5.5,
+        -56.5
+      ]
+    },
+    {
+      "name": "ShopNPC00Door",
+      "rotation": "west",
+      "origin": [
+        -8.0,
+        -5.5,
+        -56.5
+      ]
+    },
+    {
+      "name": "ShopNPC00",
+      "rotation": "west",
+      "origin": [
+        -8.0,
+        -5.5,
+        -44.5
+      ]
+    },
+    {
+      "name": "ShopNPC00Door",
+      "rotation": "west",
+      "origin": [
+        -8.0,
+        -5.5,
+        -44.5
+      ]
+    },
+    {
+      "name": "ShopNPC00",
+      "rotation": "west",
+      "origin": [
+        -8.0,
+        -5.5,
+        -32.5
+      ]
+    },
+    {
+      "name": "ShopNPC00Door",
+      "rotation": "west",
+      "origin": [
+        -8.0,
+        -5.5,
+        -32.5
+      ]
+    },
+    {
+      "name": "Escalator",
+      "rotation": "identity",
+      "origin": [
+        -4,
+        0,
+        -43.815
+      ]
+    },
+    {
+      "name": "Escalator",
+      "rotation": "identity",
+      "origin": [
+        4,
+        0,
+        -43.815
+      ]
+    }
+  ],
+  "scope": "Actual grid with six visually matched source models; other slots retain original vacant faces; no unverified named stores."
+}
