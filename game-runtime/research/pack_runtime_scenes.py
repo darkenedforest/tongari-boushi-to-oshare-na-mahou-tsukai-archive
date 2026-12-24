@@ -73,6 +73,12 @@ def asset_groups(root: Path):
             if name == "npcs":
                 boot.add(checked(actor["model"]))
             groups[scenes[actor["scene"]][0]].update(dependencies(actor["model"]))
+    # Opening is its own presentation, not a traversable town scene. Keep it
+    # lazy and optional until title, approved dialogue and enrollment are ready.
+    if (assets/"scenes/opening_room/room.json").is_file():
+        for name in ("room","sol"):
+            groups["opening"].update(dependencies(f"assets/scenes/opening_room/{name}.json"))
+        groups["opening"].add(checked("assets/scenes/opening_room/camera.json"))
     # Shared files are loaded once with boot. Their original bytes/paths remain intact.
     memberships = defaultdict(set)
     for group, files in groups.items():

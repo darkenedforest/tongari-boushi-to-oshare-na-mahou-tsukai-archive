@@ -224,7 +224,13 @@ bool Renderer::load_asset(const std::string& path,std::vector<Draw>& destination
         }
         if(animated&&(npc_motion||motion_components_per_vertex_==6)&&stride!=14)throw std::runtime_error("Animated normals require a G4 vertex layout");
         draw.vertex_stride=stride;
-        if(animated){draw.vertices.resize(vc*stride);std::memcpy(draw.vertices.data(),geometry.data()+vo,vc*stride*sizeof(float));motion_offset+=vc;}
+        if(source.contains("opening_motion")){
+            const auto& motion=source.at("opening_motion");auto raw=bytes(motion.at("path").get<std::string>());
+            if(animated||motion.at("vertex_count")!=vc||motion.at("sample_count")!=301||
+               motion.at("samples_per_second")!=60||raw.size()!=301*vc*3*sizeof(float))throw std::runtime_error("Invalid original room motion extent");
+            draw.opening_positions.resize(raw.size()/sizeof(float));std::memcpy(draw.opening_positions.data(),raw.data(),raw.size());
+        }
+        if(animated||!draw.opening_positions.empty()){draw.vertices.resize(vc*stride);std::memcpy(draw.vertices.data(),geometry.data()+vo,vc*stride*sizeof(float));if(animated)motion_offset+=vc;}
         for(std::size_t i=0;i<vc;++i){
             float xyz[3];std::memcpy(xyz,geometry.data()+vo+i*stride*sizeof(float),sizeof(xyz));
             for(int axis=0;axis<3;++axis)draw.center[axis]+=xyz[axis]/static_cast<float>(vc);
@@ -244,7 +250,7 @@ bool Renderer::load_asset(const std::string& path,std::vector<Draw>& destination
         if(draw.layered){if(stride!=14)throw std::runtime_error("Missing G4 UV and normals");draw.texture2=textures_.at(asset.at("textures").at(source.at("texture2").get<std::string>()).at("path").get<std::string>());}
         glGenVertexArrays(1,&draw.vao);glBindVertexArray(draw.vao);
         glGenBuffers(1,&draw.vertex_buffer);glBindBuffer(GL_ARRAY_BUFFER,draw.vertex_buffer);
-        glBufferData(GL_ARRAY_BUFFER,static_cast<GLsizeiptr>(vc*stride*sizeof(float)),geometry.data()+vo,animated?GL_DYNAMIC_DRAW:GL_STATIC_DRAW);
+        glBufferData(GL_ARRAY_BUFFER,static_cast<GLsizeiptr>(vc*stride*sizeof(float)),geometry.data()+vo,(animated||!draw.opening_positions.empty())?GL_DYNAMIC_DRAW:GL_STATIC_DRAW);
         glGenBuffers(1,&draw.index_buffer);glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,draw.index_buffer);
         glBufferData(GL_ELEMENT_ARRAY_BUFFER,static_cast<GLsizeiptr>(ic*sizeof(std::uint32_t)),geometry.data()+io,GL_STATIC_DRAW);
         glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE,stride*sizeof(float),nullptr);glEnableVertexAttribArray(0);
@@ -412,6 +418,35 @@ void Renderer::set_residents(const Json& poses){
     }
 }
 
+bool Renderer::load_opening(){
+    if(!opening_camera_.empty())return true;
+    try{
+        const auto table=Json::parse(bytes("assets/scenes/opening_room/camera.json"));
+        auto camera=table.at("mvp_matrices").get<std::vector<M>>();
+        if(camera.size()!=301||table.at("sample_count")!=301||table.at("samples_per_second")!=60||table.at("aspect")!=Json::array({5,3}))return false;
+        for(const auto& sample:camera)for(float v:sample)if(!std::isfinite(v))return false;
+        SceneActor sol;sol.id="opening.sol";sol.scene=opening_scene_;
+        std::vector<Draw> room;
+        if(!load_asset("assets/scenes/opening_room/room.json",room)||
+           !load_asset("assets/scenes/opening_room/sol.json",sol.draws,&sol.idle))return false;
+        if(sol.idle.sample_count!=61||sol.idle.rate!=60||sol.idle.vertex_count!=946)return false;
+        indoor_draws_[opening_scene_]=std::move(room);scene_actors_.push_back(std::move(sol));
+        opening_camera_=std::move(camera);return true;
+    }catch(const std::exception& e){std::cerr<<"Original opening assets: "<<e.what()<<'\n';return false;}
+}
+void Renderer::draw_opening(int width,int height,float elapsed){
+    if(opening_camera_.empty()||!std::isfinite(elapsed))return;
+    opening_elapsed_=std::max(0.f,elapsed);transition_view(false,{},{0,0,-1},0);
+    const auto sample=static_cast<std::size_t>(std::fmod(opening_elapsed_*60.f,300.f));
+    for(auto& d:indoor_draws_.at(opening_scene_))if(!d.opening_positions.empty()){
+        const auto count=d.vertices.size()/d.vertex_stride;
+        for(std::size_t i=0;i<count;++i)for(std::size_t k=0;k<3;++k)
+            d.vertices[i*d.vertex_stride+k]=d.opening_positions[(sample*count+i)*3+k];
+        glBindBuffer(GL_ARRAY_BUFFER,d.vertex_buffer);
+        glBufferSubData(GL_ARRAY_BUFFER,0,static_cast<GLsizeiptr>(d.vertices.size()*sizeof(float)),d.vertices.data());
+    }
+    draw(width,height,opening_scene_,9.f,2.f,9.f,{},opening_elapsed_);
+}
 void Renderer::transition_view(bool enabled,V eye,V forward,float fade){
     camera_override_=enabled;override_eye_=eye;override_forward_=unit(forward);fade_=std::clamp(fade,0.f,1.f);
 }
@@ -480,8 +515,13 @@ std::array<float,2> Renderer::pointer_ground(int scene,float screen_x,float scre
 
 void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,const std::vector<RenderCharacter>& characters,float time,const std::string& self){
     if(width<=0||height<=0)return;
-    glViewport(0,0,width,height);
-    if(scene==exterior_scene)glClearColor(.025f*(1-fade_),.035f*(1-fade_),.12f*(1-fade_),1);else glClearColor(.16f*(1-fade_),.155f*(1-fade_),.17f*(1-fade_),1);
+    const bool opening=scene==opening_scene_;
+    if(opening){
+        const int view_w=std::min(width,height*5/3),view_h=std::min(height,width*3/5);
+        glViewport((width-view_w)/2,(height-view_h)/2,view_w,view_h);
+        glClearColor(0,0,0,1);
+    }else glViewport(0,0,width,height);
+    if(opening){}else if(scene==exterior_scene)glClearColor(.025f*(1-fade_),.035f*(1-fade_),.12f*(1-fade_),1);else glClearColor(.16f*(1-fade_),.155f*(1-fade_),.17f*(1-fade_),1);
     glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
     // Source eye/forward from the selected G3 field follow capture at actor (15,0,8).
     const auto profile=camera_override_?CameraProfile{override_eye_,override_forward_,1/std::tan(pi/12)}:camera_profile(scene,cx,cy,cz,indoor_draws_.count(scene)!=0);
@@ -489,7 +529,7 @@ void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,co
     V target{eye[0]+profile.forward[0],eye[1]+profile.forward[1],eye[2]+profile.forward[2]};
     const float aspect=static_cast<float>(width)/height,near=scene==exterior_scene?1.f:.05f,far=140.f,f=profile.focal;
     M projection{f/aspect,0,0,0,0,f,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0};
-    const auto camera=multiply(projection,view(eye,target));
+    const auto camera=opening?opening_camera_.at(static_cast<std::size_t>(std::clamp(opening_elapsed_*60.f,0.f,300.f))):multiply(projection,view(eye,target));
     const RenderCharacter* focus=nullptr;for(const auto& c:characters)if(c.id==self&&c.scene==scene){focus=&c;break;}
     if(scene==exterior_scene&&focus){
         const V origin{focus->x,focus->y,focus->z};
@@ -568,7 +608,7 @@ void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,co
     for(const auto& draw:scene_draws)if(!translucent_draw(draw))submit(draw,identity,true);
     std::vector<const Draw*> translucent;
     for(const auto& draw:scene_draws)if(translucent_draw(draw))translucent.push_back(&draw);
-    std::sort(translucent.begin(),translucent.end(),[eye](const Draw* a,const Draw* b){
+    if(!opening)std::sort(translucent.begin(),translucent.end(),[eye](const Draw* a,const Draw* b){
         auto distance=[eye](const Draw* draw){V delta{draw->center[0]-eye[0],draw->center[1]-eye[1],draw->center[2]-eye[2]};return dot(delta,delta);};
         return distance(a)>distance(b);
     });
@@ -589,7 +629,7 @@ void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,co
         const M transform=placement(p[0],p[1],p[2],0.f);
         for(const auto& draw:shadow_draws_)submit(draw,transform,false);
     };
-    for(const auto& actor:scene_actors_)if(actor.active&&actor.scene==scene&&(scene!=14||std::abs(cy-actor.position[1])<3.f))shadow_at(actor.position);
+    for(const auto& actor:scene_actors_)if(!opening&&actor.active&&actor.scene==scene&&(scene!=14||std::abs(cy-actor.position[1])<3.f))shadow_at(actor.position);
     for(const auto& character:characters)if(character.scene==scene)shadow_at({character.x,character.y,character.z});
     for(auto& actor:scene_actors_){
         if(!actor.active||actor.scene!=scene||(scene==14&&std::abs(cy-actor.position[1])>=3.f))continue;

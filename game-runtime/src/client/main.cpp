@@ -31,6 +31,7 @@ bool counter_dialogue=false;
 float counter_camera_mix=0.f;
 std::string dialogue_phase;
 bool pointer_consumed=false;
+bool opening_active=false;double opening_start_ms=0;
 EM_JS(void,notify,(const char* type,const char* data),{if(window.gameEvent)window.gameEvent(UTF8ToString(type),UTF8ToString(data));});
 void receive(Json j);
 void send(const Json& j){
@@ -120,10 +121,17 @@ std::array<float,6> sample_camera(const Json& points,float time){
     return result;
 }
 extern "C" {
+EMSCRIPTEN_KEEPALIVE int tbo_opening_start(){
+    if(connected||opening_active||!renderer.load_opening())return 0;
+    opening_active=true;opening_start_ms=emscripten_get_now();SDL_ResetKeyboard();touch_x=touch_z=0;touch_run=false;
+    return 1;
+}
+EMSCRIPTEN_KEEPALIVE double tbo_opening_elapsed(){return opening_active?(emscripten_get_now()-opening_start_ms)/1000.0:0;}
 EMSCRIPTEN_KEEPALIVE int tbo_heap_bytes(){return static_cast<int>(emscripten_get_heap_size());}
 EMSCRIPTEN_KEEPALIVE int tbo_name_valid(const char* name){return name&&tbo::validate_character_name(name).valid?1:0;}
 EMSCRIPTEN_KEEPALIVE void tbo_local_start(const char* name,int style,int scene,float x,float y,float z){
     if(!name||!tbo::validate_character_name(name).valid)return;
+    opening_active=false;
     local_world.leave("player");characters.clear();self_id.clear();sequence=0;last_tick=0;last_frame_ms=0;
     current_scene=-1;loading_scene=-1;dialogue_active=false;counter_dialogue=false;counter_camera_mix=0.f;touch_x=touch_z=0;touch_run=false;SDL_ResetKeyboard();pointer_consumed=false;
     tbo::Character c;c.id="player";c.name=name;c.appearance=style;c.scene=scene;c.position={x,z};c.elevation=y;
@@ -144,7 +152,7 @@ EMSCRIPTEN_KEEPALIVE void tbo_disconnect(){connected=false;local_world.leave("pl
 EMSCRIPTEN_KEEPALIVE void tbo_axis(float x,float z){if(loading_scene<0){touch_x=x;touch_z=z;}}
 EMSCRIPTEN_KEEPALIVE void tbo_run(int pressed){touch_run=loading_scene<0&&pressed!=0;}
 EMSCRIPTEN_KEEPALIVE void tbo_interact(){
-    if(dialogue_active||loading_scene>=0)return;
+    if(opening_active||dialogue_active||loading_scene>=0)return;
     auto self=characters.find(self_id);if(self==characters.end())return;float closest=10;std::string selected;
     if(self->second.travel_route>=0)return;
     for(const auto& route:route_asset.at("routes"))if(route_reachable(route,self->second)){
@@ -160,6 +168,10 @@ void loading_frame(){
     glClearColor(0.f,0.f,0.f,1.f);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);SDL_GL_SwapWindow(window);
 }
 void frame(){
+    if(opening_active){
+        SDL_Event ignored;while(SDL_PollEvent(&ignored)){}SDL_ResetKeyboard();
+        int w,h;SDL_GetWindowSizeInPixels(window,&w,&h);renderer.draw_opening(w,h,static_cast<float>(tbo_opening_elapsed()));SDL_GL_SwapWindow(window);return;
+    }
     if(loading_scene>=0){SDL_Event ignored;while(SDL_PollEvent(&ignored)){}SDL_ResetKeyboard();loading_frame();return;}
     bool pointer_pressed=false;float pressed_x=0,pressed_y=0;
     SDL_Event e;while(SDL_PollEvent(&e)){
@@ -225,7 +237,7 @@ void frame(){
             eye={c.x+sample[0],c.y+sample[1],c.z+sample[2]};forward={sample[3],sample[4],sample[5]};}
         renderer.transition_view(stage.contains("camera"),eye,forward,fade);
         if(stage.contains("door_open")){const float a=stage["door_open"][0],b=stage["door_open"][1],t=std::clamp(c.travel_time/stage.at("duration").get<float>(),0.f,1.f);
-            // Authored 3DS curve: opening frames 0–20; hold 20–35; close 35–50.
+            // Authored 3DS curve: opening frames 0â€“20; hold 20â€“35; close 35â€“50.
             renderer.set_dorm_door_frame(a<b?20*t:a>b?35+15*t:a==1?20+15*t:0);}
         if(stage.contains("magic_door_frames")){const float a=stage["magic_door_frames"][0],b=stage["magic_door_frames"][1],t=std::clamp(c.travel_time/stage.at("duration").get<float>(),0.f,1.f);renderer.set_magic_door_frame(a+(b-a)*t);}
         if(stage.contains("school_door_frames")){const float a=stage["school_door_frames"][0],b=stage["school_door_frames"][1],t=std::clamp(c.travel_time/stage.at("duration").get<float>(),0.f,1.f);renderer.set_school_door_frame(a+(b-a)*t);}

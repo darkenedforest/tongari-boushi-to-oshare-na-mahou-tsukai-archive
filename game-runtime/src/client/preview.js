@@ -1,6 +1,8 @@
 /* Technical preview ONLY: no production sign-in, quests, title assets, or downloads. */
 const el=id=>document.getElementById(id);
-let ready=false;let greetings={},font={glyphs:{}};
+let ready=false,openingActive=false;
+const wantsOpening=new URLSearchParams(location.search).has("opening");
+if(wantsOpening)el("canvas").style.visibility="hidden";let greetings={},font={glyphs:{}};
 const art=new Image(),arrow=new Image();
 art.src='original-dialogue.png';arrow.src='original-arrow.png';
 const dialogueAssets=Promise.all([fetch('greetings.json').then(r=>r.json()).then(d=>greetings=d),fetch('original-font.json').then(r=>r.json()).then(d=>font=d),art.decode(),arrow.decode()]);
@@ -86,12 +88,25 @@ function loadingFailed(error){
 var Module={canvas:el('canvas'),printErr:console.error,onAbort:reason=>el('status').textContent='Runtime stopped: '+reason,locateFile:p=>new URL(p,location.href).href,
   preRun:[()=>{Module.addRunDependency('original-assets');loadPack('boot').then(()=>Module.removeRunDependency('original-assets')).catch(loadingFailed)}]};
 
-function call(name,types=[],args=[]){if(ready)Module.ccall(name,null,types,args)}
+function call(name,types=[],args=[]){if(ready&&!openingActive)Module.ccall(name,null,types,args)}
+function startTownPreview(){openingActive=false;el('status').hidden=false;el('openingContinue').hidden=true;el('interact').hidden=false;el('touch').hidden=false;call('tbo_local_start',['string','number','number','number','number','number'],['Apprentice',0,14,15,0,8]);el('canvas').focus()}
+el('openingContinue').onclick=startTownPreview;
 window.gameEvent=(event,raw)=>{
   let data;try{data=JSON.parse(raw)}catch{data=raw}
   if(event==='ready'){
-    ready=true;el('interact').hidden=false;
-    call('tbo_local_start',['string','number','number','number','number','number'],['Apprentice',0,14,15,0,8]);el('canvas').focus();
+    ready=true;
+    // Local pre-release entry into the actual opening renderer. The title and
+    // approved enrollment dialogue will call this same path later; do not
+    // fabricate either or force incomplete enrollment on the town preview.
+    if(wantsOpening){
+      openingActive=true;el('interact').hidden=true;el('touch').hidden=true;
+      el('status').textContent='Loading original opening room.';
+      loadPack('opening').then(()=>{
+        if(Module.ccall('tbo_opening_start','number',[],[])!==1)throw Error('Opening initialization failed');
+        el('status').hidden=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{el('canvas').style.visibility='visible';el('canvas').focus()}));
+        setTimeout(()=>{if(openingActive)el('openingContinue').hidden=false},5000);
+      }).catch(loadingFailed);
+    }else startTownPreview();
   }else if(event==='world'){
     window.previewState=data;
     if(data.loading_scene>=0){el('status').textContent='Loading original area…';el('interact').hidden=true;el('touch').hidden=true;return}

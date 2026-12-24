@@ -42,6 +42,7 @@ class Renderer {
         float radius{};
         std::size_t motion_vertex_offset{},vertex_stride{9};
         std::vector<float> vertices;
+        std::vector<float> opening_positions;
     };
     struct MotionClip {
         std::size_t offset_floats{};
@@ -74,6 +75,9 @@ class Renderer {
     float school_door_frame_{};
     std::vector<std::array<float,16>> magic_door_motion_;
     float magic_door_frame_{};
+    static constexpr int opening_scene_=-100;
+    std::vector<std::array<float,16>> opening_camera_;
+    float opening_elapsed_{};
     std::vector<Draw> world_draws_, room_draws_, garden_draws_, field_draws_, player_draws_, shadow_draws_, sky_draws_;
     struct ActorIdle {std::vector<float> samples;std::size_t vertex_count{};int sample_count{};float rate{};};
     struct SceneActor {std::string id,model;int scene{};std::array<float,3> position{},target{};float heading{},target_heading{};std::vector<Draw> draws;ActorIdle idle,walk;bool resident{},active{true};int gait{};};
@@ -99,6 +103,8 @@ public:
     bool init();
     bool scene_loaded(int scene)const{return loaded_scenes_.count(scene)>0;}
     bool load_scene(int scene);
+    bool load_opening();
+    void draw_opening(int width,int height,float elapsed);
     void set_residents(const Json& poses);
     void set_removed_objects(const std::vector<std::string>& ids){removed_objects_.clear();removed_objects_.insert(ids.begin(),ids.end());}
     std::optional<std::array<float,3>> interior_camera_target(int scene,float x,float y,float z,float aspect) const;

@@ -11,7 +11,7 @@ from PIL import Image
 from render_g4_startroom_inspection import source_room
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('online',type=Path);p.add_argument('--sol',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('online',type=Path);p.add_argument('--sol',action='store_true');p.add_argument('--package-only',action='store_true');a=p.parse_args()
     online=a.online.resolve();runtime=Path(__file__).resolve().parents[1];out=runtime/'tests/recordings/g4-enrollment-ui/room-camera'/('webgl-sol' if a.sol else 'webgl');out.mkdir(parents=True,exist_ok=True)
     if not (out.parent/'static-render-verification.json').exists():
         subprocess.run([sys.executable,str(Path(__file__).with_name('render_g4_startroom_inspection.py')),str(online)],check=True)
@@ -105,6 +105,7 @@ def main():
     (out/'scene.json').write_text(json.dumps(asset,separators=(',',':')),encoding='utf8')
     for k,v in shaders.items():put(k+'.glsl',v.encode())
     (out/'index.html').write_text((Path(__file__).with_name('g4_startroom_webgl_inspection.html')).read_text(),encoding='utf8')
+    if a.package_only:return
     from playwright.sync_api import sync_playwright
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self,*args):pass
