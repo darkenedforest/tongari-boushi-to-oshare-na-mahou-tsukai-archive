@@ -1,8 +1,8 @@
 /* Technical preview ONLY: no production sign-in, quests, title assets, or downloads. */
 const el=id=>document.getElementById(id);
 let ready=false,openingActive=false;
-const wantsOpening=new URLSearchParams(location.search).has("opening");
-if(wantsOpening)el("canvas").style.visibility="hidden";let greetings={},font={glyphs:{}};
+const query=new URLSearchParams(location.search),wantsCreator=query.has("creator"),wantsOpening=!wantsCreator&&query.has("opening");
+if(wantsOpening||wantsCreator)el("canvas").style.visibility="hidden";let greetings={},font={glyphs:{}};
 const art=new Image(),arrow=new Image();
 art.src='original-dialogue.png';arrow.src='original-arrow.png';
 const dialogueAssets=Promise.all([fetch('greetings.json').then(r=>r.json()).then(d=>greetings=d),fetch('original-font.json').then(r=>r.json()).then(d=>font=d),art.decode(),arrow.decode()]);
@@ -98,7 +98,10 @@ window.gameEvent=(event,raw)=>{
     // Local pre-release entry into the actual opening renderer. The title and
     // approved enrollment dialogue will call this same path later; do not
     // fabricate either or force incomplete enrollment on the town preview.
-    if(wantsOpening){
+    if(wantsCreator){
+      openingActive=true;el('interact').hidden=true;el('touch').hidden=true;el('status').textContent='Loading original character creator.';
+      Promise.all([loadPack('creator-ui'),dialogueAssets]).then(()=>window.installCreatorControls(Module,glyphLine)).then(()=>{el('status').hidden=true;el('creatorPreview').hidden=false}).catch(loadingFailed);
+    }else if(wantsOpening){
       openingActive=true;el('interact').hidden=true;el('touch').hidden=true;
       el('status').textContent='Loading original opening room.';
       loadPack('opening').then(()=>{

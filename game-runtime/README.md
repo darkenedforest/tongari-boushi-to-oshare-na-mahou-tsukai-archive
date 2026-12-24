@@ -7,13 +7,14 @@ This branch is intentionally not deployed. Its local preview uses the source-bou
    python game-runtime/research/prepare_assets.py "C:\Users\darke\Documents\repos\Tongari Boushi Online"
 2. Prepare the original local opening room, camera and seated actor (separate from the town assets):
    python game-runtime/research/package_g4_opening_runtime.py "C:\Users\darke\Documents\repos\Tongari Boushi Online"
+   Optional creator development assets: run package_g4_enrollment_ui.py, capture_g4_creator_options.py, render_g4_creator_lower.py, verify_g4_creator_options.py, package_g4_creator_ui.py, and package_g4_creator_appearance.py (after package_g4_player.py --creator-hair for each verified male option; see research/g4-enrollment-source-review.md). The local ?creator route exercises actual lower controls only; run creator_ui_smoke.py.
    Build and verify lossless, content-addressed scene packs:
    python game-runtime/research/pack_runtime_scenes.py --output public/play-preview/packs
 3. Use the existing pinned Emscripten SDK 6.0.12 (SDL3 3.4.18). From WSL:
    source /root/.cache/tbo-tools/emsdk/emsdk_env.sh
    emcmake cmake -S game-runtime -B /root/.cache/tbo-tools/playable-archive-build -G Ninja -DCMAKE_BUILD_TYPE=Release
    cmake --build /root/.cache/tbo-tools/playable-archive-build --parallel 4
-4. Copy game-runtime/src/client/preview.html as public/play-preview/index.html and preview.js to public/play-preview/preview.js.
+4. Copy game-runtime/src/client/preview.html as public/play-preview/index.html; copy preview.js and creator.js to public/play-preview/.
 5. python game-runtime/tests/browser_smoke.py starts a loopback-only server, verifies original-world walking, greeting with authentic window/source font, movement freeze, a real doorway/field transition, absence of multiplayer requests, and no browser errors.
 6. Run scene_pack_smoke.py to check cold load, slow connection pause and cached return, and scene_pack_coverage.py (with the local server running) for technical coverage of all scene packs.
 7. For manual local testing, from public/play-preview: python -m http.server 8737 --bind 127.0.0.1. Navigate to http://127.0.0.1:8737 on this PC. The local pre-release entry at http://127.0.0.1:8737/?opening loads the actual opening renderer and runs its native camera and Sol motion. It is not the finished title or enrollment flow; the temporary Continue button returns to the existing town preview. Run opening_runtime_smoke.py for native, desktop, and touch viewport playback. The opening pack is loaded separately and never forced on the standard town preview.

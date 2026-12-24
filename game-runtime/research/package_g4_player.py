@@ -47,13 +47,13 @@ def local(b,track,frame):
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('online',type=Path);args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('online',type=Path);parser.add_argument('--creator-hair',choices=[f'hair_{n:02d}_00' for n in (2,1,6,0,7,8,14,12,16,18)]);args=parser.parse_args()
     online=args.online.resolve();root=Path(__file__).resolve().parents[1]
     sys.path.insert(0,str(online/'Engineering/Research'));sys.path.insert(0,str(online/'Engineering/Convert'))
     from probe_gateway_crosswalk import G4,tbaf_members,member,decompress_lz11
     from cgfx_animation_curves import CharacterAnimationCgfx
-    work=root/'tests/recordings/g4-stock-default-packaging';work.mkdir(parents=True,exist_ok=True)
-    out=root/'assets/characters/player';out.mkdir(parents=True,exist_ok=True)
+    work=root/'tests/recordings'/('g4-creator-hair-'+args.creator_hair if args.creator_hair else 'g4-stock-default-packaging');work.mkdir(parents=True,exist_ok=True)
+    out=(root/'assets/creator/hair'/args.creator_hair if args.creator_hair else root/'assets/characters/player');out.mkdir(parents=True,exist_ok=True)
     char=G4/'model/char';sources={};archives={}
     digest=lambda b:hashlib.sha256(b).hexdigest()
     def read(archive,name):
@@ -82,9 +82,9 @@ def main():
     subprocess.run([str(online/'Checks/InspectCgfxTextures.exe'),str(face),str(report)],check=True,stdout=subprocess.DEVNULL)
     info=json.loads(report.read_text(encoding='utf-8-sig'))['textures'][0];assert info['Name']=='c00_face00_00'
     face_pic=Image.frombytes('RGBA',(info['Width'],info['Height']),Path(info['levels'][0]['decoded_path']).read_bytes(),'raw','BGRA')
-    textures={name:{**write(out/'g4_textures'/f'{name}.rgba',pic.tobytes()),'width':pic.width,'height':pic.height} for name,pic in [('face',face_pic),('cloth',cloth),('skin',skin)]}
+    textures=(json.loads((root/'assets/characters/player/player.json').read_text(encoding='utf8'))['textures'] if args.creator_hair else {name:{**write(out/'g4_textures'/f'{name}.rgba',pic.tobytes()),'width':pic.width,'height':pic.height} for name,pic in [('face',face_pic),('cloth',cloth),('skin',skin)]})
     models=[];parts=[]
-    for name in ['face_00','hair_02_00','shirt','pants','shoes']:
+    for name in ['face_00',args.creator_hair or 'hair_02_00','shirt','pants','shoes']:
         src=work/(name+'.bcres');data=read('pc_model_base.tarc',name+'.bcmdl');src.write_bytes(data);rep=work/(name+'.json')
         subprocess.run([str(online/'Checks/InspectCgfx.exe'),str(src),str(rep)],check=True,stdout=subprocess.DEVNULL)
         r=json.loads(rep.read_text(encoding='utf-8-sig'));assert r['source_sha256']==digest(data)
@@ -133,6 +133,11 @@ def main():
     # Preserve the previously calibrated body scale across appearance choices.
     # Hair height is an appearance feature, not a reason to resize the character.
     scale=1.0109084012130778;shift=np.array([0,-lo[1]*scale,0]);
+    if args.creator_hair:
+        # Keep the unmodified stock body/feet scale and origin, then package only the selected hairstyle.
+        assert abs(min(np.min(p[:,1]) for (p,_),part in zip(bind,parts) if part['name']!='hair_02_00' and part['name']!=args.creator_hair)-lo[1])<1e-6
+        parts,bind=zip(*[(part,pose) for part,pose in zip(parts,bind) if part['name']==args.creator_hair]);parts=list(parts);bind=list(bind)
+        pts=np.concatenate([p for p,_ in bind]);lo=pts.min(0);hi=pts.max(0)
     clips={};samples=bytearray(); vertex_count=sum(len(p['positions']) for p in parts)
     for gait,num in [('idle','001'),('walk','002'),('run','003')]:
         data=read('char_motion.tarc',num+'.bcskla');cg=CharacterAnimationCgfx(data);a=cg.animation(cg.dictionary(cg.ptr(32+9*8))[0]);tracks={t['name']:t for t in a['tracks']}
@@ -150,6 +155,8 @@ def main():
         vo=len(geometry);geometry.extend(v.tobytes());io=len(geometry);geometry.extend(ids.tobytes());triangles+=len(ids)//3
         draws.append(dict(mesh=part['name'],material=part['material'],texture=part['texture'],texture2='skin',layered=True,vertex_stride=14,vertex_offset=vo,vertex_count=len(v),index_offset=io,index_count=len(ids),wrap_u=0,wrap_v=0,alpha_test_raw=[1],blend=False,cull='None'))
     meta=dict(schema=2,id='character.player.g4_enrollment_preview',source_game='g4',source_world_scale=float(scale),sources=sources,geometry=write(out/'g4_geometry.bin',bytes(geometry)),textures=textures,draws=draws,bounds=[(lo*scale+shift).tolist(),(hi*scale+shift).tolist()],counts=dict(meshes=len(parts),bones=25,triangles=triangles),pose='Source bind geometry; candidate original clips baked with authored bone transforms and weighted normals.',source_limit='Manual creator first-option default verified in native capture and differential source memory witnesses: faceSetPC000, hair_02_00 geometry, skin_01. Hair color and clothing visually retained. Clip binding and playback rate await direct native timing comparison.',motion={**write(out/'g4_motion.bin',bytes(samples)),'vertex_count':vertex_count,'components_per_vertex':6,'sample_stride_bytes':vertex_count*6*4,'clips':clips,'transition_seconds':.15,'transition_scope':'Adapted runtime blending. Source clip timing candidate 30 frames/s, sampled at half-frame intervals.'})
+    if args.creator_hair:
+        meta['id']='character.creator.'+args.creator_hair;meta['source_limit']='Source-native male creator hairstyle, independently packaged with the same source body scale and gait sample clock. Actual runtime selection still pending.'
     (out/'player.json').write_text(json.dumps(meta,indent=2)+'\n',encoding='utf8')
     print('G4 source avatar:',vertex_count,'vertices',triangles,'triangles',len(samples),'motion bytes',[(g,c['source_endpoint_error']) for g,c in clips.items()])
 if __name__=='__main__':main()

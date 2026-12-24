@@ -79,6 +79,13 @@ def asset_groups(root: Path):
         for name in ("room","sol"):
             groups["opening"].update(dependencies(f"assets/scenes/opening_room/{name}.json"))
         groups["opening"].add(checked("assets/scenes/opening_room/camera.json"))
+    if (assets/"creator/ui.json").is_file():
+        groups["creator-ui"].update(dependencies("assets/creator/ui.json"))
+    if (assets/"creator/appearance.json").is_file():
+        appearance="assets/creator/appearance.json"
+        groups["creator-appearance"].update(dependencies(appearance))
+        for row in read(appearance)["hair"].values():
+            groups["creator-appearance"].update(dependencies(row["path"]))
     # Shared files are loaded once with boot. Their original bytes/paths remain intact.
     memberships = defaultdict(set)
     for group, files in groups.items():
