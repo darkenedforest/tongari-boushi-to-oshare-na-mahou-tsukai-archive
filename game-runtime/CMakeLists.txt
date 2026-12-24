@@ -26,6 +26,6 @@ add_executable(game src/client/main.cpp src/client/renderer.cpp)
 target_link_libraries(game PRIVATE tbo_core SDL3::SDL3-static)
 target_link_options(game PRIVATE -fexceptions -sSTACK_SIZE=131072 -sUSE_WEBGL2=1 -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2
   -sFORCE_FILESYSTEM=1 -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=536870912 -sENVIRONMENT=web
-  "-sEXPORTED_FUNCTIONS=['_main','_tbo_local_start','_tbo_singing_start','_tbo_singing_resize','_tbo_local_resume','_tbo_scene_ready','_tbo_interact','_tbo_disconnect','_tbo_axis','_tbo_run','_tbo_name_valid','_tbo_heap_bytes','_tbo_opening_start','_tbo_opening_elapsed']"
+  "-sEXPORTED_FUNCTIONS=['_main','_tbo_local_start','_tbo_singing_start','_tbo_singing_resize','_tbo_singing_audience','_tbo_local_resume','_tbo_scene_ready','_tbo_interact','_tbo_disconnect','_tbo_axis','_tbo_run','_tbo_name_valid','_tbo_heap_bytes','_tbo_opening_start','_tbo_opening_elapsed']"
   "-sEXPORTED_RUNTIME_METHODS=['ccall','FS','addRunDependency','removeRunDependency']")
 set_target_properties(game PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/../public/play-preview")

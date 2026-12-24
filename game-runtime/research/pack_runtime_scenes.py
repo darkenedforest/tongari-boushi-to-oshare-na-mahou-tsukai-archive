@@ -108,6 +108,12 @@ def asset_groups(root: Path):
         male.difference_update(shared);group.difference_update(shared)
     if (assets/"singing/source.json").is_file():
         groups["singing"].update(dependencies("assets/singing/source.json"))
+        audience=read("assets/singing/source.json").get("audience")
+        if audience:
+            actor_files=dependencies(audience["path"])
+            groups["singing"].difference_update(actor_files)
+            groups["title"].difference_update(actor_files)
+            groups["singing-resident"].update(actor_files)
     # Shared files are loaded once with boot. Their original bytes/paths remain intact.
     memberships = defaultdict(set)
     for group, files in groups.items():

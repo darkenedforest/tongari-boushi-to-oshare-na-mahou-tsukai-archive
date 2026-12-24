@@ -113,7 +113,7 @@ window.gameEvent=(event,raw)=>{
       Promise.all([loadPack('creator-ui'),loadPack(femaleCreator?'creator-female-appearance':'creator-appearance'),dialogueAssets]).then(()=>window.installCreatorControls(Module,glyphLine,femaleCreator)).then(()=>{el('status').hidden=true;el('creatorPreview').hidden=false}).catch(loadingFailed);
     }else if(wantsTitle){
       openingActive=true;el('interact').hidden=true;el('touch').hidden=true;el('status').textContent='Loading original title.';
-      Promise.all([loadPack('title'),dialogueAssets]).then(()=>window.installTitlePreview(Module,glyphLine)).then(dispose=>{
+      Promise.all([loadPack('title'),loadManifest().then(m=>m.groups['singing-resident']?loadPack('singing-resident'):null),dialogueAssets]).then(()=>window.installTitlePreview(Module,glyphLine)).then(dispose=>{
         el('status').hidden=true;el('titlePreview').hidden=false;
         el('titleStart').onclick=()=>{el('titleStart').disabled=true;el('titlePreview').hidden=true;dispose();startOpeningPreview()};
       }).catch(loadingFailed);
@@ -122,7 +122,7 @@ window.gameEvent=(event,raw)=>{
       const portrait=matchMedia("(max-aspect-ratio: 1/1)");
       Module.ccall("tbo_singing_start",null,["number"],[portrait.matches?1:0]);
       portrait.addEventListener("change",e=>Module.ccall("tbo_singing_resize",null,["number"],[e.matches?1:0]));
-      loadPack("singing").then(()=>window.installSingingPreview(Module)).then(()=>{el("singingPreview").hidden=false;el("singingArt").focus()}).catch(loadingFailed);
+      Promise.all([loadPack('singing'),loadPack('singing-resident')]).then(()=>{if(Module.ccall('tbo_singing_audience','number',[],[])!==1)throw Error('Original singing resident could not load');return window.installSingingPreview(Module)}).then(()=>{el("singingPreview").hidden=false;el("singingArt").focus()}).catch(loadingFailed);
     }else if(wantsOpening){
       startOpeningPreview();
     }else startTownPreview();

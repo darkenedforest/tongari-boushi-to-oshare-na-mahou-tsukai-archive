@@ -105,6 +105,7 @@ public:
     bool scene_loaded(int scene)const{return loaded_scenes_.count(scene)>0;}
     bool load_scene(int scene);
     bool load_opening();
+    bool set_singing_audience(bool enabled);
     void draw_opening(int width,int height,float elapsed);
     void set_residents(const Json& poses);
     void set_removed_objects(const std::vector<std::string>& ids){removed_objects_.clear();removed_objects_.insert(ids.begin(),ids.end());}

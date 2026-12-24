@@ -404,10 +404,23 @@ bool Renderer::load_scene(int scene){
             auto it=indoor_assets_.find(scene);
             if(it==indoor_assets_.end()||!load_asset(it->second,indoor_draws_[scene]))return false;
         }
-        for(auto& actor:scene_actors_)if(actor.scene==scene)
+        for(auto& actor:scene_actors_)if(actor.scene==scene&&actor.draws.empty())
             if(!load_asset(actor.model,actor.draws,&actor.idle,actor.resident?&actor.walk:nullptr))return false;
         loaded_scenes_.insert(scene);return true;
     }catch(const std::exception& e){std::cerr<<"Scene load: "<<e.what()<<'\n';return false;}
+}
+
+bool Renderer::set_singing_audience(bool enabled){
+    constexpr auto id="singing-source-resident";
+    for(auto& actor:scene_actors_)if(actor.id==id){actor.active=enabled;return true;}
+    if(!enabled)return true;
+    try{
+        const auto source=Json::parse(bytes("assets/singing/source.json")).at("audience");
+        SceneActor actor;actor.id=id;actor.scene=8;actor.model=source.at("path");
+        actor.position=actor.target=source.at("position").get<V>();actor.heading=actor.target_heading=source.at("heading");
+        if(!load_asset(actor.model,actor.draws,&actor.idle,nullptr))return false;
+        scene_actors_.push_back(std::move(actor));return true;
+    }catch(const std::exception& e){std::cerr<<"Singing source resident: "<<e.what()<<'\n';return false;}
 }
 
 void Renderer::set_residents(const Json& poses){

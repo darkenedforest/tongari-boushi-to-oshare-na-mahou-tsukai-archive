@@ -21,7 +21,7 @@ def main():
      page.wait_for_function('window.previewTitle.audioElement.readyState>=2',timeout=15000);assert page.evaluate('window.previewTitle.audioElement.muted');assert page.evaluate('window.previewTitle.audioElement.duration')>50
      page.locator('#titleTop').tap() if mobile else page.locator('#titleTop').click()
      page.wait_for_function('window.previewTitle.audioElement.currentTime>0.05 && !window.previewTitle.audioElement.paused',timeout=15000)
-    before=page.evaluate('window.previewDownloads.groups');assert set(before)=={'boot','title'},before
+    before=page.evaluate('window.previewDownloads.groups');assert set(before)=={'boot','title','singing-resident'},before
     top=page.locator('#titleTop').bounding_box();button=page.locator('#titleStart').bounding_box();assert button['x']>=top['x'] and button['x']+button['width']<=top['x']+top['width'] and button['y']>=top['y'] and button['y']+button['height']<=top['y']+top['height']+.5
     page.screenshot(path=str(OUT/f'{name}-title.png'));page.locator('#titleTop').screenshot(path=str(OUT/f'{name}-top.png'));page.locator('#titleScene').screenshot(path=str(OUT/f'{name}-scene.png'))
     if name=='native':
@@ -38,7 +38,7 @@ def main():
     button=page.locator('#titleStart');button.tap() if mobile else button.click()
     page.wait_for_function('Module.ccall("tbo_opening_elapsed","number",[],[])>0.7',timeout=45000)
     assert page.locator('#titlePreview').is_hidden() and not page.evaluate('Boolean(window.previewState)');assert page.evaluate('window.previewTitle.ready') is False
-    page.screenshot(path=str(OUT/f'{name}-sol.png'));after=page.evaluate('window.previewDownloads.groups');assert set(after)=={'boot','title','opening'},after
+    page.screenshot(path=str(OUT/f'{name}-sol.png'));after=page.evaluate('window.previewDownloads.groups');assert set(after)=={'boot','title','opening','singing-resident'},after
     if page.evaluate('window.previewTitle.audioSource!==null'):assert page.evaluate('window.previewTitle.audioElement.paused')
     assert not errors,errors
     results[name]={'before':before,'after':after,'errors':errors};ctx.close()

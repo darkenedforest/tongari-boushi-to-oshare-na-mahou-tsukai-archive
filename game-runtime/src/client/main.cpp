@@ -131,7 +131,7 @@ EMSCRIPTEN_KEEPALIVE int tbo_heap_bytes(){return static_cast<int>(emscripten_get
 EMSCRIPTEN_KEEPALIVE int tbo_name_valid(const char* name){return name&&tbo::validate_character_name(name).valid?1:0;}
 EMSCRIPTEN_KEEPALIVE void tbo_local_start(const char* name,int style,int scene,float x,float y,float z){
     if(!name||!tbo::validate_character_name(name).valid)return;
-    opening_active=false;singing_preview=false;
+    opening_active=false;singing_preview=false;renderer.set_singing_audience(false);
     local_world.leave("player");characters.clear();self_id.clear();sequence=0;last_tick=0;last_frame_ms=0;
     current_scene=-1;loading_scene=-1;dialogue_active=false;counter_dialogue=false;counter_camera_mix=0.f;touch_x=touch_z=0;touch_run=false;SDL_ResetKeyboard();pointer_consumed=false;
     tbo::Character c;c.id="player";c.name=name;c.appearance=style;c.scene=scene;c.position={x,z};c.elevation=y;
@@ -146,6 +146,7 @@ EMSCRIPTEN_KEEPALIVE void tbo_singing_start(int portrait){
     tbo_singing_resize(portrait);
     tbo_local_start("Apprentice",0,8,4.2421875f,0.f,11.08f);singing_preview=true;
 }
+EMSCRIPTEN_KEEPALIVE int tbo_singing_audience(){return singing_preview&&renderer.set_singing_audience(true)?1:0;}
 EMSCRIPTEN_KEEPALIVE int tbo_scene_ready(int scene){
     if(loading_scene!=scene||current_scene!=scene)return 0;
     if(!renderer.load_scene(scene)){notify("error","Could not load scene assets");return 0;}
