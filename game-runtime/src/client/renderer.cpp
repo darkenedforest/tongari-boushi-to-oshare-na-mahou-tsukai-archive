@@ -209,7 +209,7 @@ bool Renderer::load_asset(const std::string& path,std::vector<Draw>& destination
         const std::size_t stride=source.value("vertex_stride",9);
         if((stride!=9&&stride!=14)||!vc||!ic||vo+vc*stride*sizeof(float)>geometry.size()||io+ic*sizeof(std::uint32_t)>geometry.size())throw std::runtime_error("Invalid source draw range");
         Draw draw;draw.count=static_cast<GLsizei>(ic);draw.motion_vertex_offset=motion_offset;
-        draw.interaction_id=source.value("interaction_id","");draw.source_tint=source.value("source_tint",false);
+        draw.interaction_id=source.value("interaction_id","");draw.source_tint=source.value("source_tint",false);draw.source_unlit=source.value("source_unlit",false);
         if(source.contains("camera_cutaway_above"))draw.camera_cutaway_above=source.at("camera_cutaway_above").get<std::array<float,2>>();
         if(source.contains("camera_cutaway_z_below"))draw.camera_cutaway_z_below=source.at("camera_cutaway_z_below").get<std::array<float,2>>();
         draw.field_curve=source.value("field_curve",0);if(source.contains("origin"))draw.origin=source.at("origin").get<V>();
@@ -338,9 +338,9 @@ if(field_mode==1)p=curve(p);else if(field_mode==2){vec3 d=p-field_origin;float a
 texcoord=uv;secondary_uv=uv2;surface_normal=mat3(model_matrix)*normal;tint=color;gl_Position=mvp*vec4(p,1.0);})";
         const char* fs=R"(#version 300 es
 precision highp float;precision highp int;in vec2 texcoord;in vec2 secondary_uv;in vec3 surface_normal;in vec4 tint;in float source_height;in float logical_z;
-uniform sampler2D source_texture;uniform sampler2D secondary_texture;uniform int layered;uniform float alpha_cutoff;uniform float floor_low;uniform float floor_high;uniform float fade;uniform float instance_opacity;uniform int character_draw;uniform int field_mode;uniform float field_eye_z;out vec4 result;
+uniform sampler2D source_texture;uniform sampler2D secondary_texture;uniform int layered;uniform float alpha_cutoff;uniform float floor_low;uniform float floor_high;uniform float fade;uniform float instance_opacity;uniform int character_draw;uniform int source_unlit;uniform int field_mode;uniform float field_eye_z;out vec4 result;
 void main(){if(source_height<floor_low||source_height>floor_high)discard;if(field_mode!=0&&(logical_z<field_eye_z-36.0||logical_z>field_eye_z+12.0))discard;
-vec4 texel=texture(source_texture,texcoord);if(layered!=0){vec4 skin=texture(secondary_texture,secondary_uv);texel=vec4(mix(skin.rgb,texel.rgb,texel.a),min(1.,skin.a+texel.a));float light=max(0.,dot(normalize(surface_normal),normalize(vec3(-.45,.8,.8))));texel.rgb*=.46+.62*light;}vec3 rgb=character_draw!=0?texel.rgb*tint.rgb:texel.rgb;result=vec4(rgb*(1.0-fade),texel.a*tint.a);if(result.a<alpha_cutoff)discard;result.a*=instance_opacity;if(field_mode!=0&&result.a<.002)discard;})";
+vec4 texel=texture(source_texture,texcoord);if(layered!=0){vec4 skin=texture(secondary_texture,secondary_uv);texel=vec4(mix(skin.rgb,texel.rgb,texel.a),min(1.,skin.a+texel.a));float light=max(0.,dot(normalize(surface_normal),normalize(vec3(-.45,.8,.8))));if(source_unlit==0)texel.rgb*=.46+.62*light;}vec3 rgb=character_draw!=0?texel.rgb*tint.rgb:texel.rgb;result=vec4(rgb*(1.0-fade),texel.a*tint.a);if(result.a<alpha_cutoff)discard;result.a*=instance_opacity;if(field_mode!=0&&result.a<.002)discard;})";
         GLuint vertex=shader(GL_VERTEX_SHADER,vs),fragment=shader(GL_FRAGMENT_SHADER,fs);if(!vertex||!fragment)return false;
         program_=glCreateProgram();glAttachShader(program_,vertex);glAttachShader(program_,fragment);glLinkProgram(program_);glDeleteShader(vertex);glDeleteShader(fragment);
         GLint ok=0;glGetProgramiv(program_,GL_LINK_STATUS,&ok);if(!ok)return false;
@@ -349,7 +349,7 @@ vec4 texel=texture(source_texture,texcoord);if(layered!=0){vec4 skin=texture(sec
         model_uniform_=glGetUniformLocation(program_,"model_matrix");field_mode_=glGetUniformLocation(program_,"field_mode");
         field_eye_z_=glGetUniformLocation(program_,"field_eye_z");field_origin_=glGetUniformLocation(program_,"field_origin");
         opacity_uniform_=glGetUniformLocation(program_,"instance_opacity");
-        character_draw_=glGetUniformLocation(program_,"character_draw");
+        character_draw_=glGetUniformLocation(program_,"character_draw");source_unlit_=glGetUniformLocation(program_,"source_unlit");
         fade_uniform_=glGetUniformLocation(program_,"fade");
         glEnable(GL_DEPTH_TEST);glDepthFunc(GL_LESS);
         if(!field_surface_.load(Json::parse(bytes("assets/scenes/dorm_exterior/collision.json")).at("terrain")))return false;
@@ -540,7 +540,7 @@ void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,co
         // Keep the source-colored backing behind the actor without carving the actor at its flat plane.
         if(draw.dorm_glow||draw.sky_background)glDepthMask(GL_FALSE);
         if(draw.cull){glEnable(GL_CULL_FACE);glCullFace(GL_BACK);}else glDisable(GL_CULL_FACE);
-        glUniform1i(layered_uniform_,draw.layered?1:0);
+        glUniform1i(layered_uniform_,draw.layered?1:0);glUniform1i(source_unlit_,draw.source_unlit?1:0);
         if(draw.layered){glActiveTexture(GL_TEXTURE1);glBindTexture(GL_TEXTURE_2D,draw.texture2);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,draw.wrap_u);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,draw.wrap_v);}
         glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,draw.texture);
         glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,draw.wrap_u);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,draw.wrap_v);

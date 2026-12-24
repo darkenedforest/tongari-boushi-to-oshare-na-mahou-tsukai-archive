@@ -29,7 +29,7 @@ class Renderer {
         GLuint vao{}, vertex_buffer{}, index_buffer{}, texture{}, texture2{};
         GLsizei count{};
         GLenum wrap_u{GL_REPEAT}, wrap_v{GL_REPEAT};
-        bool blend{}, cull{}, coplanar_decal{}, source_tint{}, layered{}, dorm_door{}, dorm_glow{}, contact_shadow{}, sky_background{};
+        bool blend{}, cull{}, coplanar_decal{}, source_tint{}, source_unlit{}, layered{}, dorm_door{}, dorm_glow{}, contact_shadow{}, sky_background{};
         float alpha_cutoff{};
         std::array<float,2> camera_cutaway_above{10000,10001};
         std::array<float,2> camera_cutaway_z_below{-10001,-10000};
@@ -59,7 +59,7 @@ class Renderer {
         float opacity{1};
     };
     GLuint program_{};
-    GLint mvp_{}, texture_{}, texture2_{}, layered_uniform_{}, alpha_cutoff_{}, floor_low_{}, floor_high_{}, character_draw_{}, fade_uniform_{};
+    GLint mvp_{}, texture_{}, texture2_{}, layered_uniform_{}, alpha_cutoff_{}, floor_low_{}, floor_high_{}, character_draw_{}, source_unlit_{}, fade_uniform_{};
     GLint model_uniform_{},field_mode_{},field_eye_z_{},field_origin_{},opacity_uniform_{};
     FieldSurface field_surface_;
     std::vector<FieldInstance> field_instances_;

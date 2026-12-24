@@ -1,0 +1,59 @@
+"""Capture original G4 opening motion in an isolated muted native emulator.
+
+Never writes to the sibling project's active task, save directory or ROM.
+Only local (ignored) screenshots and exact sample-state witnesses are written.
+"""
+from pathlib import Path, PurePosixPath
+from tempfile import TemporaryDirectory
+import argparse, ctypes as C, hashlib, json, shutil, sys, zipfile
+from PIL import Image
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('online',type=Path);a=p.parse_args();online=a.online.resolve()
+    out=Path(__file__).resolve().parents[1]/'tests/recordings/g4-enrollment-ui/room-camera/native-motion';out.mkdir(parents=True,exist_ok=True)
+    sys.path.insert(0,str(online/'Engineering/Research'))
+    from probe_g4_runtime import Frontend, GameInfo, inventory
+    from workflow import hash_file
+    original_report=online/'Checks/G4_Runtime_54b8ab6812d24c6ca139c6b90fcb9574.json';r=json.loads(original_report.read_text(encoding='utf8'))
+    state=online/'Checks/G4_Runtime_8f2567df09f84e74b72d193a00a3f414.state'
+    assert hash_file(state)==r['input_state']['sha256']=='159df4936cd251ba26346d4e3695d2463697aab84eee6b21aebe84d1c173e91b'
+    archive=online/r['user_before_archive']['path'];assert hash_file(archive)==r['user_before_archive']['sha256']
+    rom=Path(r['source']['location']);assert hash_file(rom)==r['source']['digest']
+    core=next(e for e in r['emulator']['files'] if e['path'].endswith('.dll'));dll=Path(core['path']);assert hash_file(dll)==core['sha256']
+    frames=list(range(45,241,5));states={100,140,180,210,240};captures={}
+    with TemporaryDirectory(prefix='tbo-room-native-motion-') as tmp:
+        work=Path(tmp);user=work/'user';user.mkdir()
+        with zipfile.ZipFile(archive) as z:
+            assert set(z.namelist())==set(r['user_before'])
+            for name in z.namelist():
+                pp=PurePosixPath(name);assert not pp.is_absolute() and '..' not in pp.parts and '\\' not in name and ':' not in name
+                data=z.read(name);assert hashlib.sha256(data).hexdigest()==r['user_before'][name]['sha256']
+                dst=user.joinpath(*pp.parts);dst.parent.mkdir(parents=True,exist_ok=True);dst.write_bytes(data)
+        assert inventory(user)==r['user_before']
+        for folder in ('system','save'):(user/folder).mkdir(exist_ok=True)
+        original=work/'original.cci';shutil.copy2(rom,original);assert hash_file(original)==r['source']['digest']
+        front=Frontend(dll,user,'OpenGL','enabled');loaded=False;initialized=False
+        try:
+            assert front.dll.retro_api_version()==1;front.dll.retro_init();initialized=True
+            game=GameInfo(str(original).encode(),None,0,None);loaded=bool(front.dll.retro_load_game(C.byref(game)));assert loaded
+            if front.hw_reset:front.hw_reset();front.hw_started=True
+            blob=state.read_bytes();buffer=C.create_string_buffer(blob);assert front.dll.retro_unserialize(buffer,len(blob))
+            for n in range(1,frames[-1]+1):
+                front.dll.retro_run();front.frame+=1;assert not front.errors and not front.shutdown,(front.errors,front.messages)
+                if n in frames:
+                    w,h,pitch,data=front.latest;assert (w,h)==(400,480)
+                    im=Image.frombytes('RGB',(w,h),data,'raw','BGRX',pitch,1);name=f'native-{n:03d}.png';im.save(out/name);captures[str(n)]={'png':name,'sha256':hash_file(out/name)}
+                if n in states:
+                    size=front.dll.retro_serialize_size();assert 0<size<=512*1024**2
+                    serial=C.create_string_buffer(size);assert front.dll.retro_serialize(serial,size)
+                    name=f'native-{n:03d}.state';(out/name).write_bytes(serial.raw);captures[str(n)]['state_sha256']=hash_file(out/name)
+            assert front.video_count==frames[-1] and front.gl and not front.errors
+        finally:
+            if front.hw_started and front.hw_destroy:front.hw_destroy()
+            if loaded:front.dll.retro_unload_game()
+            if initialized:front.dll.retro_deinit()
+            if front.gl:front.gl.close()
+    assert hash_file(rom)==r['source']['digest'] and hash_file(state)==r['input_state']['sha256']
+    proof={'original_state_sha256':r['input_state']['sha256'],'native_core_sha256':core['sha256'],'userdata_before_sha256':r['user_before_archive']['sha256'],'source_rom_unchanged':True,'frames':captures,'audio':'discarded by source frontend callbacks; no playback','buttons':'none'}
+    (out/'capture-report.json').write_text(json.dumps(proof,indent=2),encoding='utf8');print('native frames',len(captures),'states',len(states),'capture180 same prior reference',captures['180']['sha256']==r['captures'][0]['sha256'])
+if __name__=='__main__':main()
