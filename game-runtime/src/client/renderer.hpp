@@ -70,10 +70,12 @@ class Renderer {
     float dorm_door_frame_{};
     std::vector<Draw> world_draws_, room_draws_, garden_draws_, field_draws_, player_draws_, shadow_draws_, sky_draws_;
     struct ActorIdle {std::vector<float> samples;std::size_t vertex_count{};int sample_count{};float rate{};};
-    struct SceneActor {std::string id;int scene{};std::array<float,3> position{},target{};float heading{},target_heading{};std::vector<Draw> draws;ActorIdle idle,walk;bool resident{},active{true};int gait{};};
+    struct SceneActor {std::string id,model;int scene{};std::array<float,3> position{},target{};float heading{},target_heading{};std::vector<Draw> draws;ActorIdle idle,walk;bool resident{},active{true};int gait{};};
     std::vector<SceneActor> scene_actors_;
     float last_resident_time_{-1.f};
     std::unordered_map<int,std::vector<Draw>> indoor_draws_;
+    std::unordered_map<int,std::string> indoor_assets_;
+    std::unordered_set<int> loaded_scenes_;
     std::unordered_map<int,std::array<float,4>> indoor_bounds_;
     std::unordered_map<int,std::vector<std::array<float,4>>> indoor_camera_regions_;
     std::unordered_map<std::string,GLuint> textures_;
@@ -89,6 +91,8 @@ class Renderer {
     void animate_actor(SceneActor& actor,double time);
 public:
     bool init();
+    bool scene_loaded(int scene)const{return loaded_scenes_.count(scene)>0;}
+    bool load_scene(int scene);
     void set_residents(const Json& poses);
     void set_removed_objects(const std::vector<std::string>& ids){removed_objects_.clear();removed_objects_.insert(ids.begin(),ids.end());}
     std::optional<std::array<float,3>> interior_camera_target(int scene,float x,float y,float z,float aspect) const;

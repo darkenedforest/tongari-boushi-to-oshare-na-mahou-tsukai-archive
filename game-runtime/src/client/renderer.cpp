@@ -354,25 +354,41 @@ vec4 texel=texture(source_texture,texcoord);if(layered!=0){vec4 skin=texture(sec
             for(const auto& row:catalogue.at("scenes")){
                 const int id=row.at("id");indoor_bounds_[id]=row.value("camera_bounds",row.at("bounds")).get<std::array<float,4>>();
                 if(row.contains("camera_regions"))indoor_camera_regions_[id]=row.at("camera_regions").get<std::vector<std::array<float,4>>>();
-                if(!load_asset(row.at("asset"),indoor_draws_[id]))return false;
+                indoor_assets_[id]=row.at("asset").get<std::string>();
             }
         }
         for(const auto* path:{"assets/world/npcs.json","assets/world/residents.json"}){
             const auto actors=Json::parse(bytes(path));const bool resident=std::string(path).ends_with("residents.json");
             for(const auto& source:actors.at("actors")){
                 SceneActor actor;actor.id=source.at("id");actor.scene=source.at("scene");actor.position=actor.target=source.at("position").get<V>();actor.heading=actor.target_heading=source.value("heading",0.f);actor.resident=resident;actor.active=!resident;
-                if(!load_asset(source.at("model"),actor.draws,&actor.idle,resident?&actor.walk:nullptr))return false;
+                actor.model=source.at("model").get<std::string>();
                 scene_actors_.push_back(std::move(actor));
             }
         }
-        return load_asset("assets/scenes/gateway_hall/scene.json",world_draws_)&&
-               load_asset("assets/scenes/pc_room_00/scene.json",room_draws_)&&
-               load_asset("assets/scenes/ryo_garden/scene.json",garden_draws_)&&
-               load_asset("assets/scenes/dorm_exterior/scene.json",field_draws_)&&
-               load_asset("assets/characters/player/player.json",player_draws_)&&
-               load_asset("assets/characters/shadow/shadow.json",shadow_draws_)&&
-               load_asset("assets/scenes/dorm_exterior/sky/sky.json",sky_draws_);
+        return load_asset("assets/characters/player/player.json",player_draws_)&&
+               load_asset("assets/characters/shadow/shadow.json",shadow_draws_)&&load_scene(14);
     }catch(const std::exception& e){std::cerr<<"Original-world renderer: "<<e.what()<<'\n';return false;}
+}
+
+// Load verified decoded scene bytes only when that scene becomes reachable.
+// Geometry, textures and actor clips must exist before play resumes.
+bool Renderer::load_scene(int scene){
+    if(scene_loaded(scene))return true;
+    try{
+        if(scene==14){if(!load_asset("assets/scenes/gateway_hall/scene.json",world_draws_))return false;}
+        else if(scene==22||scene==24){if(room_draws_.empty()&&!load_asset("assets/scenes/pc_room_00/scene.json",room_draws_))return false;}
+        else if(scene==20){if(!load_asset("assets/scenes/ryo_garden/scene.json",garden_draws_))return false;}
+        else if(scene==exterior_scene){
+            if(!load_asset("assets/scenes/dorm_exterior/scene.json",field_draws_)||
+               !load_asset("assets/scenes/dorm_exterior/sky/sky.json",sky_draws_))return false;
+        }else{
+            auto it=indoor_assets_.find(scene);
+            if(it==indoor_assets_.end()||!load_asset(it->second,indoor_draws_[scene]))return false;
+        }
+        for(auto& actor:scene_actors_)if(actor.scene==scene)
+            if(!load_asset(actor.model,actor.draws,&actor.idle,actor.resident?&actor.walk:nullptr))return false;
+        loaded_scenes_.insert(scene);return true;
+    }catch(const std::exception& e){std::cerr<<"Scene load: "<<e.what()<<'\n';return false;}
 }
 
 void Renderer::set_residents(const Json& poses){

@@ -32,3 +32,8 @@
 
 ## Initial failure
 First runtime pass verified movement, door and NPC interaction but not visual acceptance. User identified text overlapping decorative spiral. Original Game 3 native capture Checks/G3_Font_Display_453a82da395f445b823ebbee9cd6d52c_Step3.png and verified OAM coordinates place body text at x=49 (not x=17), window starts y=121. Native close-up interaction camera and character facing differ from the first browser screenshot, so dialogue/visual presentation remain WIP even after correcting margins.
+
+
+## GitHub Pages/resource gate (Dec 24)
+
+The public archive runs on static GitHub Pages, with no additional game server. The original patches and existing guestbook/service APIs stay separate. Before publication, measure the **actual generated deployment artifact** (not only source): stay below the published Pages 1 GB limit, preserve a practical margin for later content, and ensure no committed individual pack exceeds GitHub's 100 MiB Git file limit. Measure uncached initial body bytes, each on-demand area, and repeat navigation to avoid refetching cached data. Use lossless, hashed compressed groups rather than a monolithic full-world download. Initial development target is under 5 MB of body transfer including WASM/JS and the starting area; field pack under 10 MB. A slow or failed download must visibly pause gameplay without advancing movement or losing progress. Test real input on desktop and mobile, cold and warm caches, browser/heap usage after repeated scene changes, and actual network throttling. These are development budgets, not a claim of validated production performance.

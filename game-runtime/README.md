@@ -5,15 +5,18 @@ This branch is intentionally not deployed. Its local preview uses the source-bou
 ## Prepare, build, test
 1. On the original development computer, run Python 3.11 with Pillow and the existing original-game research parsers:
    python game-runtime/research/prepare_assets.py "C:\Users\darke\Documents\repos\Tongari Boushi Online"
-2. Use the existing pinned Emscripten SDK 6.0.12 (SDL3 3.4.18). From WSL:
+2. Build and verify lossless, content-addressed scene packs:
+   python game-runtime/research/pack_runtime_scenes.py --output public/play-preview/packs
+3. Use the existing pinned Emscripten SDK 6.0.12 (SDL3 3.4.18). From WSL:
    source /root/.cache/tbo-tools/emsdk/emsdk_env.sh
    emcmake cmake -S game-runtime -B /root/.cache/tbo-tools/playable-archive-build -G Ninja -DCMAKE_BUILD_TYPE=Release
    cmake --build /root/.cache/tbo-tools/playable-archive-build --parallel 4
-3. Copy src/client/preview.html as public/play-preview/index.html and preview.js to public/play-preview/preview.js.
-4. python game-runtime/tests/browser_smoke.py starts a loopback-only server, verifies original-world walking, greeting with authentic window/source font, movement freeze, a real doorway/field transition, absence of multiplayer requests, and no browser errors.
-5. For manual local testing, from public/play-preview: python -m http.server 8737 --bind 127.0.0.1. Navigate to http://127.0.0.1:8737 on this PC.
+4. Copy game-runtime/src/client/preview.html as public/play-preview/index.html and preview.js to public/play-preview/preview.js.
+5. python game-runtime/tests/browser_smoke.py starts a loopback-only server, verifies original-world walking, greeting with authentic window/source font, movement freeze, a real doorway/field transition, absence of multiplayer requests, and no browser errors.
+6. Run scene_pack_smoke.py to check cold load, slow connection pause and cached return, and scene_pack_coverage.py (with the local server running) for technical coverage of all scene packs.
+7. For manual local testing, from public/play-preview: python -m http.server 8737 --bind 127.0.0.1. Navigate to http://127.0.0.1:8737 on this PC.
 
-The converted source assets and 72 MB generated data archive remain local and ignored. Do not deploy a preview or commit game assets without an approved publishing plan. The original online project and live archive main branch remain untouched. All game content remains the respective rights holder's property.
+The converted original assets and compressed scene packs remain local and ignored. The former monolithic game.data is no longer required; see research/scene-pack-review.md. Do not deploy a preview or commit game assets without an approved publishing plan. The original online project and live archive main branch remain untouched. All game content remains the respective rights holder's property.
 
 ## Next implementation gates
 - Capture actual title screen and Room of Beginning and Ending from original title flow, validate Sol actor and dialogue assets and character creator including singing voices, and prepare source-bound browser scenes. Do not use invented placeholder art.

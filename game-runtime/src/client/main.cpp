@@ -4,6 +4,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <emscripten.h>
+#include <emscripten/heap.h>
 #include "tbo/world.hpp"
 #include "tbo/dorm_exterior_routes.hpp"
 #include <algorithm>
@@ -20,6 +21,7 @@ tbo::World local_world;bool connected=false;std::string self_id;std::uint64_t se
 std::unordered_map<std::string,tbo::RenderCharacter> characters;Json objects=Json::array();float touch_x=0,touch_z=0;bool touch_run=false;double last_send=0;
 float camera_x=15,camera_y=0,camera_z=8;double last_frame_ms=0;
 int current_scene=14;
+int loading_scene=-1;
 Json route_asset,exterior_routes;
 std::unordered_map<std::string,Json> npc_assets;
 bool dialogue_active=false;
@@ -87,7 +89,10 @@ void receive(Json j){
             renderer.set_residents(j.value("residents",Json::array()));
             const int scene=j.value("scene",14);
             if(scene!=current_scene){current_scene=scene;auto self=characters.find(self_id);if(self!=characters.end()){self->second.x=self->second.target_x;self->second.y=self->second.target_y;self->second.z=self->second.target_z;camera_x=self->second.x;camera_y=self->second.y;camera_z=self->second.z;}}
-            auto summary=Json{{"online",j["online"]},{"tick",last_tick},{"visible",characters.size()},{"scene",current_scene},{"residents",j.value("residents",Json::array())}}; if(auto it=local_world.characters.find("player");it!=local_world.characters.end()){const auto& c=it->second;summary["checkpoint"]={c.scene,c.position.x,c.elevation,c.position.z};summary["traveling"]=c.traveling()||c.stair_phase>=0;} notify("world",summary.dump().c_str());
+            const bool needs_assets=!renderer.scene_loaded(current_scene)&&loading_scene!=current_scene;
+            if(needs_assets){loading_scene=current_scene;touch_x=touch_z=0;touch_run=false;SDL_ResetKeyboard();}
+            auto summary=Json{{"online",j["online"]},{"tick",last_tick},{"visible",characters.size()},{"scene",current_scene},{"loading_scene",loading_scene},{"residents",j.value("residents",Json::array())}}; if(auto it=local_world.characters.find("player");it!=local_world.characters.end()){const auto& c=it->second;summary["checkpoint"]={c.scene,c.position.x,c.elevation,c.position.z};summary["traveling"]=c.traveling()||c.stair_phase>=0;} notify("world",summary.dump().c_str());
+            if(needs_assets){const auto request=Json{{"scene",current_scene}};notify("scene_assets",request.dump().c_str());}
         }else{
             if(type=="dialogue"){
                 dialogue_active=j.value("active",false);dialogue_phase=j.value("phase","");
@@ -113,24 +118,31 @@ std::array<float,6> sample_camera(const Json& points,float time){
     return result;
 }
 extern "C" {
+EMSCRIPTEN_KEEPALIVE int tbo_heap_bytes(){return static_cast<int>(emscripten_get_heap_size());}
 EMSCRIPTEN_KEEPALIVE int tbo_name_valid(const char* name){return name&&tbo::validate_character_name(name).valid?1:0;}
 EMSCRIPTEN_KEEPALIVE void tbo_local_start(const char* name,int style,int scene,float x,float y,float z){
     if(!name||!tbo::validate_character_name(name).valid)return;
     local_world.leave("player");characters.clear();self_id.clear();sequence=0;last_tick=0;last_frame_ms=0;
-    current_scene=-1;dialogue_active=false;counter_dialogue=false;counter_camera_mix=0.f;touch_x=touch_z=0;touch_run=false;SDL_ResetKeyboard();pointer_consumed=false;
+    current_scene=-1;loading_scene=-1;dialogue_active=false;counter_dialogue=false;counter_camera_mix=0.f;touch_x=touch_z=0;touch_run=false;SDL_ResetKeyboard();pointer_consumed=false;
     tbo::Character c;c.id="player";c.name=name;c.appearance=style;c.scene=scene;c.position={x,z};c.elevation=y;
     if(!local_world.join(c)){notify("error","Could not start player");return;}
     connected=true;receive(local_world.snapshot("player",true));
+}
+EMSCRIPTEN_KEEPALIVE int tbo_scene_ready(int scene){
+    if(loading_scene!=scene||current_scene!=scene)return 0;
+    if(!renderer.load_scene(scene)){notify("error","Could not load scene assets");return 0;}
+    loading_scene=-1;last_frame_ms=0;last_send=emscripten_get_now();touch_x=touch_z=0;touch_run=false;SDL_ResetKeyboard();pointer_consumed=false;
+    receive(local_world.snapshot("player",true));return 1;
 }
 EMSCRIPTEN_KEEPALIVE void tbo_local_resume(){
     if(auto it=local_world.characters.find("player");it!=local_world.characters.end())it->second.dialogue_locked=false;
     dialogue_active=false;counter_dialogue=false;touch_x=touch_z=0;touch_run=false;SDL_ResetKeyboard();
 }
 EMSCRIPTEN_KEEPALIVE void tbo_disconnect(){connected=false;local_world.leave("player");characters.clear();}
-EMSCRIPTEN_KEEPALIVE void tbo_axis(float x,float z){touch_x=x;touch_z=z;}
-EMSCRIPTEN_KEEPALIVE void tbo_run(int pressed){touch_run=pressed!=0;}
+EMSCRIPTEN_KEEPALIVE void tbo_axis(float x,float z){if(loading_scene<0){touch_x=x;touch_z=z;}}
+EMSCRIPTEN_KEEPALIVE void tbo_run(int pressed){touch_run=loading_scene<0&&pressed!=0;}
 EMSCRIPTEN_KEEPALIVE void tbo_interact(){
-    if(dialogue_active)return;
+    if(dialogue_active||loading_scene>=0)return;
     auto self=characters.find(self_id);if(self==characters.end())return;float closest=10;std::string selected;
     if(self->second.travel_route>=0)return;
     for(const auto& route:route_asset.at("routes"))if(route_reachable(route,self->second)){
@@ -142,7 +154,11 @@ EMSCRIPTEN_KEEPALIVE void tbo_interact(){
 }
 
 }
+void loading_frame(){
+    glClearColor(0.f,0.f,0.f,1.f);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);SDL_GL_SwapWindow(window);
+}
 void frame(){
+    if(loading_scene>=0){SDL_Event ignored;while(SDL_PollEvent(&ignored)){}SDL_ResetKeyboard();loading_frame();return;}
     bool pointer_pressed=false;float pressed_x=0,pressed_y=0;
     SDL_Event e;while(SDL_PollEvent(&e)){
         if(e.type==SDL_EVENT_KEY_DOWN&&!e.key.repeat&&e.key.scancode==SDL_SCANCODE_E)tbo_interact();
@@ -269,6 +285,7 @@ void frame(){
     if(!(mouse_buttons&SDL_BUTTON_LMASK))pointer_consumed=false;
     if(dialogue_active){x=z=0;run=false;}
     if(connected&&time-last_send>=50){send({{"type","move"},{"seq",++sequence},{"x",std::clamp(x,-1.f,1.f)},{"z",std::clamp(z,-1.f,1.f)},{"run",run}});last_send=time;}
+    if(loading_scene>=0){loading_frame();return;}
     renderer.draw(w,h,current_scene,camera_x,camera_y,camera_z,render,static_cast<float>(time/1000),self_id);SDL_GL_SwapWindow(window);
 }
 int main(int,char**){if(!SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO))return 1;SDL_SetHint(SDL_HINT_EMSCRIPTEN_KEYBOARD_ELEMENT,"#canvas");SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK,SDL_GL_CONTEXT_PROFILE_ES);SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION,3);SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION,0);SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER,1);SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE,24);

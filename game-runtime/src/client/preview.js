@@ -27,7 +27,65 @@ function renderDialogue(g){
   const lines=wrap(speech);for(let i=0;i<Math.min(3,lines.length);i++)glyphLine(ctx,lines[i],49,19+16*i,237);
   ctx.drawImage(arrow,221,52);el('dialog').hidden=false;el('dialog').focus();
 }
-var Module={canvas:el('canvas'),printErr:console.error,onAbort:reason=>el('status').textContent='Runtime stopped: '+reason,locateFile:p=>new URL(p,location.href).href};
+const loadedPacks=new Map();
+let packManifest=null;
+window.previewDownloads={groups:[],compressedBytes:0,rawBytes:0};
+const base=new URL('packs/',location.href);
+async function loadManifest(){
+  if(!packManifest){
+    const response=await fetch(new URL('manifest.json',base));
+    if(!response.ok)throw Error('Missing asset directory');
+    packManifest=await response.json();
+    if(packManifest.schema!==1||packManifest.encoding!=='gzip')throw Error('Unsupported asset directory');
+  }
+  return packManifest;
+}
+async function loadPack(group){
+  if(loadedPacks.has(group))return loadedPacks.get(group);
+  const pending=(async()=>{
+    const manifest=await loadManifest(),info=manifest.groups[group];
+    if(!info||!/^[-a-z0-9]+-[-a-f0-9]+\.pack\.gz$/.test(info.file))throw Error('Invalid asset group');
+    const response=await fetch(new URL(info.file,base));
+    if(!response.ok)throw Error('Could not fetch '+group);
+    const encoded=await response.arrayBuffer();
+    if(encoded.byteLength!==info.compressed_bytes)throw Error('Incomplete asset group');
+    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',encoded)),v=>v.toString(16).padStart(2,'0')).join('');
+    if(digest!==info.sha256)throw Error('Asset hash mismatch');
+    const raw=new Uint8Array(await new Response(new Blob([encoded]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    if(raw.length<4)throw Error('Invalid asset group');
+    const length=new DataView(raw.buffer,raw.byteOffset,4).getUint32(0,true);
+    if(length>raw.length-4)throw Error('Invalid asset directory size');
+    const files=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw.subarray(4,4+length)));
+    if(!Array.isArray(files)||files.length!==info.files||raw.length-4-length!==info.raw_bytes)throw Error('Invalid asset pack extent');
+    let offset=0;const seen=new Set();
+    for(const row of files){
+      if(typeof row.path!=='string'||!row.path.startsWith('assets/')||row.path.split('/').some(p=>!p||p==='.'||p==='..')||
+        row.path.includes('\\')||seen.has(row.path)||row.offset!==offset||!Number.isSafeInteger(row.bytes)||row.bytes<0||
+        offset+row.bytes>info.raw_bytes)throw Error('Invalid asset entry');
+      seen.add(row.path);offset+=row.bytes;
+    }
+    if(offset!==info.raw_bytes)throw Error('Incomplete asset directory');
+    for(const row of files){
+      const path='/'+row.path;
+      Module.FS.mkdirTree(path.slice(0,path.lastIndexOf('/')));
+      const begin=4+length+row.offset;
+      Module.FS.writeFile(path,raw.subarray(begin,begin+row.bytes),{canOwn:true});
+    }
+    window.previewDownloads.groups.push(group);
+    window.previewDownloads.compressedBytes+=encoded.byteLength;
+    window.previewDownloads.rawBytes+=info.raw_bytes;
+  })();
+  loadedPacks.set(group,pending);
+  return pending;
+}
+function loadingFailed(error){
+  console.error(error);
+  el('status').textContent='Could not load original world. Reload to retry.';
+  el('interact').hidden=true;el('touch').hidden=true;
+}
+var Module={canvas:el('canvas'),printErr:console.error,onAbort:reason=>el('status').textContent='Runtime stopped: '+reason,locateFile:p=>new URL(p,location.href).href,
+  preRun:[()=>{Module.addRunDependency('original-assets');loadPack('boot').then(()=>Module.removeRunDependency('original-assets')).catch(loadingFailed)}]};
+
 function call(name,types=[],args=[]){if(ready)Module.ccall(name,null,types,args)}
 window.gameEvent=(event,raw)=>{
   let data;try{data=JSON.parse(raw)}catch{data=raw}
@@ -35,7 +93,18 @@ window.gameEvent=(event,raw)=>{
     ready=true;el('interact').hidden=false;
     call('tbo_local_start',['string','number','number','number','number','number'],['Apprentice',0,14,15,0,8]);el('canvas').focus();
   }else if(event==='world'){
-    window.previewState=data;el('status').textContent='Development preview • Scene '+data.scene+' • WASD / arrows / E';
+    window.previewState=data;
+    if(data.loading_scene>=0){el('status').textContent='Loading original area…';el('interact').hidden=true;el('touch').hidden=true;return}
+    if(el('dialog').hidden){el('interact').hidden=false;el('touch').hidden=false}
+    el('status').textContent='Development preview • Scene '+data.scene+' • WASD / arrows / E';
+  }else if(event==='scene_assets'){
+    loadManifest().then(manifest=>{
+      const group=manifest.scenes[String(data.scene)];
+      if(!group)throw Error('No asset group for scene '+data.scene);
+      return loadPack(group);
+    }).then(()=>{
+      if(Module.ccall('tbo_scene_ready','number',['number'],[data.scene])!==1)throw Error('Scene initialization failed');
+    }).catch(loadingFailed);
   }else if(event==='interaction'){
     dialogueAssets.then(()=>renderDialogue(greetings[data.id])).catch(console.error);
     el('dialog').hidden=false;el('status').hidden=true;el('touch').hidden=true;el('interact').hidden=true;el('dialog').focus();
