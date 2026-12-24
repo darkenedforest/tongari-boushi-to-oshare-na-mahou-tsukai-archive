@@ -106,6 +106,8 @@ def asset_groups(root: Path):
         shared=(male & group)-boot
         groups["creator-ui"].update(shared)
         male.difference_update(shared);group.difference_update(shared)
+    if (assets/"singing/source.json").is_file():
+        groups["singing"].update(dependencies("assets/singing/source.json"))
     # Shared files are loaded once with boot. Their original bytes/paths remain intact.
     memberships = defaultdict(set)
     for group, files in groups.items():

@@ -1,7 +1,7 @@
 /* Technical preview ONLY: no production sign-in, quests, title assets, or downloads. */
 const el=id=>document.getElementById(id);
 let ready=false,openingActive=false;
-const query=new URLSearchParams(location.search),wantsCreator=query.has("creator"),femaleCreator=wantsCreator&&query.has("female"),wantsTitle=!wantsCreator&&query.has("title"),wantsOpening=!wantsCreator&&!wantsTitle&&query.has("opening");
+const query=new URLSearchParams(location.search),wantsCreator=query.has("creator"),femaleCreator=wantsCreator&&query.has("female"),wantsTitle=!wantsCreator&&query.has("title"),wantsOpening=!wantsCreator&&!wantsTitle&&query.has("opening"),wantsSinging=!wantsCreator&&!wantsTitle&&!wantsOpening&&query.has("singing");
 if(wantsOpening||wantsCreator||wantsTitle)el("canvas").style.visibility="hidden";let greetings={},font={glyphs:{}};
 const art=new Image(),arrow=new Image();
 art.src='original-dialogue.png';arrow.src='original-arrow.png';
@@ -117,6 +117,10 @@ window.gameEvent=(event,raw)=>{
         el('status').hidden=true;el('titlePreview').hidden=false;
         el('titleStart').onclick=()=>{el('titleStart').disabled=true;el('titlePreview').hidden=true;dispose();startOpeningPreview()};
       }).catch(loadingFailed);
+    }else if(wantsSinging){
+      document.body.classList.add("singing");
+      Module.ccall("tbo_singing_start",null,[],[]);
+      loadPack("singing").then(()=>window.installSingingPreview(Module)).then(()=>{el("singingPreview").hidden=false;el("singingArt").focus()}).catch(loadingFailed);
     }else if(wantsOpening){
       startOpeningPreview();
     }else startTownPreview();

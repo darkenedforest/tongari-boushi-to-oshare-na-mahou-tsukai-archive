@@ -31,7 +31,7 @@ bool counter_dialogue=false;
 float counter_camera_mix=0.f;
 std::string dialogue_phase;
 bool pointer_consumed=false;
-bool opening_active=false;double opening_start_ms=0;
+bool opening_active=false,singing_preview=false;double opening_start_ms=0;
 EM_JS(void,notify,(const char* type,const char* data),{if(window.gameEvent)window.gameEvent(UTF8ToString(type),UTF8ToString(data));});
 void receive(Json j);
 void send(const Json& j){
@@ -131,12 +131,17 @@ EMSCRIPTEN_KEEPALIVE int tbo_heap_bytes(){return static_cast<int>(emscripten_get
 EMSCRIPTEN_KEEPALIVE int tbo_name_valid(const char* name){return name&&tbo::validate_character_name(name).valid?1:0;}
 EMSCRIPTEN_KEEPALIVE void tbo_local_start(const char* name,int style,int scene,float x,float y,float z){
     if(!name||!tbo::validate_character_name(name).valid)return;
-    opening_active=false;
+    opening_active=false;singing_preview=false;
     local_world.leave("player");characters.clear();self_id.clear();sequence=0;last_tick=0;last_frame_ms=0;
     current_scene=-1;loading_scene=-1;dialogue_active=false;counter_dialogue=false;counter_camera_mix=0.f;touch_x=touch_z=0;touch_run=false;SDL_ResetKeyboard();pointer_consumed=false;
     tbo::Character c;c.id="player";c.name=name;c.appearance=style;c.scene=scene;c.position={x,z};c.elevation=y;
     if(!local_world.join(c)){notify("error","Could not start player");return;}
     connected=true;receive(local_world.snapshot("player",true));
+}
+EMSCRIPTEN_KEEPALIVE void tbo_singing_start(){
+    // Native singing camera witness: source view and inverse pair, FOV 30 degrees.
+    SDL_SetWindowSize(window,400,240);
+    tbo_local_start("Apprentice",0,8,4.2421875f,0.f,11.08f);singing_preview=true;
 }
 EMSCRIPTEN_KEEPALIVE int tbo_scene_ready(int scene){
     if(loading_scene!=scene||current_scene!=scene)return 0;
@@ -175,12 +180,13 @@ void frame(){
     if(loading_scene>=0){SDL_Event ignored;while(SDL_PollEvent(&ignored)){}SDL_ResetKeyboard();loading_frame();return;}
     bool pointer_pressed=false;float pressed_x=0,pressed_y=0;
     SDL_Event e;while(SDL_PollEvent(&e)){
-        if(e.type==SDL_EVENT_KEY_DOWN&&!e.key.repeat&&e.key.scancode==SDL_SCANCODE_E)tbo_interact();
+        if(!singing_preview&&e.type==SDL_EVENT_KEY_DOWN&&!e.key.repeat&&e.key.scancode==SDL_SCANCODE_E)tbo_interact();
         if(e.type==SDL_EVENT_MOUSE_BUTTON_DOWN&&e.button.button==SDL_BUTTON_LEFT){pointer_pressed=true;pressed_x=e.button.x;pressed_y=e.button.y;}
         if(e.type==SDL_EVENT_MOUSE_BUTTON_UP||e.type==SDL_EVENT_WINDOW_FOCUS_LOST)pointer_consumed=false;
     }
     const auto* keys=SDL_GetKeyboardState(nullptr);float x=touch_x+(keys[SDL_SCANCODE_D]||keys[SDL_SCANCODE_RIGHT])-(keys[SDL_SCANCODE_A]||keys[SDL_SCANCODE_LEFT]);float z=touch_z+(keys[SDL_SCANCODE_S]||keys[SDL_SCANCODE_DOWN])-(keys[SDL_SCANCODE_W]||keys[SDL_SCANCODE_UP]);
     bool run=touch_run||keys[SDL_SCANCODE_B]||keys[SDL_SCANCODE_LSHIFT]||keys[SDL_SCANCODE_RSHIFT];
+    if(singing_preview){x=z=0;run=false;pointer_pressed=false;SDL_ResetKeyboard();}
     double time=emscripten_get_now();
     const float dt=last_frame_ms>0?std::clamp(static_cast<float>((time-last_frame_ms)/1000.0),0.f,.05f):0.f;last_frame_ms=time;
     const float actor_follow=1.f-std::exp(-dt/.085f),angle_follow=1.f-std::exp(-dt/.075f),camera_follow=1.f-std::exp(-dt/.13f);
@@ -243,6 +249,7 @@ void frame(){
         if(stage.contains("school_door_frames")){const float a=stage["school_door_frames"][0],b=stage["school_door_frames"][1],t=std::clamp(c.travel_time/stage.at("duration").get<float>(),0.f,1.f);renderer.set_school_door_frame(a+(b-a)*t);}
 
     }
+    if(singing_preview&&current_scene==8)renderer.transition_view(true,{4.2421875f,4.33799982f,19.56000137f},{0,-.3536709249f,-.9353699088f},0);
     if(render.empty())render.push_back({"preview",14,15,0,8,15,0,8,0,0,0,0});
     float mouse_x,mouse_y;const auto mouse_buttons=SDL_GetMouseState(&mouse_x,&mouse_y);
     int logical_w,logical_h;SDL_GetWindowSize(window,&logical_w,&logical_h);
