@@ -559,7 +559,7 @@
       ]
     },
     {
-      "name": "ShopNPC06",
+      "name": "ShopPC06",
       "rotation": "west",
       "origin": [
         -12.0,
@@ -577,11 +577,11 @@
       ],
       "texture": [
         "doors",
-        "NPC_06.bctex"
+        "PC_06.bctex"
       ]
     },
     {
-      "name": "ShopNPC06Board",
+      "name": "ShopPC06Board",
       "rotation": "west",
       "origin": [
         -12.0,
@@ -783,5 +783,5 @@
       ]
     }
   ],
-  "scope": "Actual grid with six visually matched source models; other slots retain original vacant faces; no unverified named stores."
+  "scope": "Native source grid; first west pastry front verified against original PC06 tree/rounded red awnings and door PC_06; other merchant assignments are provisional visual matching."
 }

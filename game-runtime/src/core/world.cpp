@@ -255,16 +255,18 @@ bool World::load_residents(const Json& source){
         Resident r;r.id=row.at("id");r.name=row.at("name");r.scene=row.at("scene");
         const auto p=row.at("position").get<std::array<float,3>>();r.position={p[0],p[2]};r.elevation=p[1];
         r.heading=row.at("heading");r.speed=row.at("speed");r.wait_seconds=row.at("wait_seconds");
-        if(r.scene!=exterior_scene||r.id.empty()||r.name.empty()||!(r.speed>0&&r.speed<=4.1f)||!(r.wait_seconds>=0&&r.wait_seconds<=10))return false;
+        if((r.scene!=exterior_scene&&!interiors_.count(r.scene))||r.id.empty()||r.name.empty()||!(r.speed>0&&r.speed<=4.1f)||!(r.wait_seconds>=0&&r.wait_seconds<=10))return false;
         for(const auto& q:row.at("route")){auto pt=q.get<std::array<float,2>>();r.path.push_back({pt[0],pt[1]});}
         if(r.path.size()<2||r.path.size()>20||distance2(r.position,r.path.front())>.0001f)return false;
         r.waypoint_waits=row.value("waypoint_waits",std::vector<float>(r.path.size(),r.wait_seconds));
         if(r.waypoint_waits.size()!=r.path.size()||std::any_of(r.waypoint_waits.begin(),r.waypoint_waits.end(),[](float v){return !std::isfinite(v)||v<0||v>10;}))return false;
-        // Validate every short segment against real field height and collision, not a drawn path.
+        // Validate every short segment against real field/interior height and collision, not a drawn path.
         for(std::size_t i=0;i<r.path.size();++i){const auto a=r.path[i],b=r.path[(i+1)%r.path.size()];
             const auto n=static_cast<int>(std::ceil(std::sqrt(distance2(a,b))/.1f));if(n<1||n>2000)return false;
             for(int j=0;j<=n;++j){float f=static_cast<float>(j)/n;Vec2 q{a.x+(b.x-a.x)*f,a.z+(b.z-a.z)*f};
-                if(!std::isfinite(q.x)||!std::isfinite(q.z)||q.x<field_.bounds[0]||q.x>=field_.bounds[1]||q.z<field_.bounds[2]||q.z>=field_.bounds[3]||std::abs(field_.height(q.x,q.z)-r.elevation)>.05f||distance2(q,resolve_contact(r.scene,q,q,r.elevation))>.0001f)return false;
+                if(!std::isfinite(q.x)||!std::isfinite(q.z)||distance2(q,resolve_contact(r.scene,q,q,r.elevation))>.0001f)return false;
+                if(r.scene==exterior_scene){if(q.x<field_.bounds[0]||q.x>=field_.bounds[1]||q.z<field_.bounds[2]||q.z>=field_.bounds[3]||std::abs(field_.height(q.x,q.z)-r.elevation)>.05f)return false;}
+                else{const auto& floor=interiors_.at(r.scene);const auto h=floor.height(q.x,q.z,r.elevation);if(!h||std::abs(*h-r.elevation)>.05f||q.x<floor.bounds[0]||q.x>floor.bounds[1]||q.z<floor.bounds[2]||q.z>floor.bounds[3])return false;}
             }
         }
         if(std::any_of(loaded.begin(),loaded.end(),[&](const Resident& other){return other.id==r.id;}))return false;

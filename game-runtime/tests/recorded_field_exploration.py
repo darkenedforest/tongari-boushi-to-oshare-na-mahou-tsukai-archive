@@ -33,7 +33,7 @@ with sync_playwright() as p:
         walk('w',5500)
     page.wait_for_timeout(600);page.screenshot(path=str(out/'field-exploration-end.png'))
     samples=page.evaluate('clearInterval(window.routeSampler);window.routeSamples')
-    routes={a['id']:a for a in json.loads((root/'game-runtime/research/resident-routes.json').read_text(encoding='utf8'))['actors']}
+    routes={a['id']:a for a in json.loads((root/'game-runtime/research/resident-routes.json').read_text(encoding='utf8'))['actors'] if a['scene']==1000}
     gait={k:set() for k in routes};locations={k:set() for k in routes};min_clearance=100.
     for s in samples:
         residents=s['residents'];assert {r['id'] for r in residents}==set(routes)

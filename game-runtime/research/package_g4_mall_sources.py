@@ -7,14 +7,14 @@ from pathlib import Path
 import numpy as np
 from render_g4_startroom_inspection import source_room
 ROOT=Path(__file__).resolve().parents[1]
-MEMBERS=['Concourse.bcres','Escalator.bcres','ShopNPC00.bcres','ShopNPC00Door.bcres','ShopDoor.bcres','ShopBoard.bcres','Board_L.bcres','Board_R.bcres']+[f'ShopNPC{i:02d}.bcres' for i in range(1,8)]+[f'ShopNPC{i:02d}Board.bcres' for i in range(1,8)]+[f'ShopDef{i:02d}.bcres' for i in range(1,7)]+[f'ShopDef{i:02d}_Door.bcres' for i in range(1,7)]
+MEMBERS=['Concourse.bcres','Escalator.bcres','ShopNPC00.bcres','ShopNPC00Door.bcres','ShopDoor.bcres','ShopBoard.bcres','Board_L.bcres','Board_R.bcres','ShopPC06.bcres','ShopPC06Board.bcres','ShopPC00.bcres','ShopDLPre00.bcres','ShopDLPre00Board.bcres','ShopDLPre01.bcres','ShopDLPre01Board.bcres']+[f'ShopNPC{i:02d}.bcres' for i in range(1,8)]+[f'ShopNPC{i:02d}Board.bcres' for i in range(1,8)]+[f'ShopDef{i:02d}.bcres' for i in range(1,7)]+[f'ShopDef{i:02d}_Door.bcres' for i in range(1,7)]
 def main():
- p=argparse.ArgumentParser();p.add_argument('online',type=Path);a=p.parse_args();on=a.online.resolve();sys.path[:0]=[str(on/'Engineering/Research'),str(on/'Engineering/Convert')]
+ p=argparse.ArgumentParser();p.add_argument('online',type=Path);p.add_argument('--models',nargs='+');a=p.parse_args();on=a.online.resolve();sys.path[:0]=[str(on/'Engineering/Research'),str(on/'Engineering/Convert')]
  from probe_gateway_crosswalk import G4,tbaf_members,member,decompress_lz11
  from cgfx_bind_geometry import geometry
  sha=lambda x:hashlib.sha256(x).hexdigest();raw,entries=tbaf_members(G4/'model/map/shoppingmall/map_shoppingmall_model.tarc');assert sha(raw)=='4912d1330b6f70c6050c5d12ef709ee1f7cd7b50d20681113dd0e787797fc3bc'
- out=ROOT/'tests/recordings/g4-mall-source-models';out.mkdir(exist_ok=True);texdir=out/'textures';texdir.mkdir(exist_ok=True);catalog={}
- for n in MEMBERS:
+ out=ROOT/'tests/recordings/g4-mall-source-models';out.mkdir(exist_ok=True);texdir=out/'textures';texdir.mkdir(exist_ok=True);catalog=json.loads((out/'catalog.json').read_text(encoding='utf8')) if a.models and (out/'catalog.json').is_file() else {}
+ for n in (a.models or MEMBERS):
   b=member(raw,entries[n]);b=decompress_lz11(b) if b[0]==17 else b;folder=out/Path(n).stem;folder.mkdir(exist_ok=True);source=folder/n;source.write_bytes(b);copy=bytearray(b);assert b[20:24]==b'DATA';count,ptr=struct.unpack_from('<II',b,36);assert count and ptr;struct.pack_into('<II',copy,36,0,0);assert copy[:36]==b[:36] and copy[44:]==b[44:];geometry_only=folder/'geometry-only.bcres';geometry_only.write_bytes(copy)
   rep=folder/'geometry-inspection.json';tr=folder/'texture-inspection.json';subprocess.run([str(on/'Checks/InspectCgfx.exe'),str(geometry_only),str(rep)],check=True,stdout=subprocess.DEVNULL);subprocess.run([str(on/'Checks/InspectCgfxTextures.exe'),str(source),str(tr)],check=True,stdout=subprocess.DEVNULL);m=json.loads(rep.read_text(encoding='utf-8-sig'));t=json.loads(tr.read_text(encoding='utf-8-sig'));assert m['source_sha256']==sha(copy) and t['source_sha256']==sha(b);assert len(m['models'])>=1
   m['textures']=[dict(x,decoded_path=x['levels'][0]['decoded_path']) for x in t['textures']];draws=[dict(draw,source_model=model['Name']) for model in m['models'] for draw in source_room(dict(m,models=[model]),geometry)];blob=bytearray();md=[];textures={};points=[]

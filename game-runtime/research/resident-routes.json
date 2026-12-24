@@ -1,5 +1,5 @@
 {
-  "scope": "Adapted varied closed routes, uneven landmark pauses, original G4 models and existing field contact geometry; no native schedule claim or authored dialogue.",
+  "scope": "Adapted varied closed routes, uneven landmark pauses, original G4 models and existing world contact geometry; mall identities witnessed in the original local mall; no native schedule claim or authored dialogue.",
   "actors": [
     {
       "id": "resident.npc1122",
@@ -650,6 +650,337 @@
         0
       ],
       "route_length": 13.47
+    },
+    {
+      "id": "resident.npc1031",
+      "name": "Hanna",
+      "name_ja": "あけみ",
+      "model": "assets/characters/residents/npc1031/model.json",
+      "scene": 1001,
+      "position": [
+        -9.4,
+        0,
+        -6.2
+      ],
+      "heading": -3.1142022451149307,
+      "route": [
+        [
+          -9.4,
+          -6.2
+        ],
+        [
+          -9.6,
+          -13.5
+        ],
+        [
+          -10.2,
+          -17
+        ],
+        [
+          -10,
+          -23
+        ],
+        [
+          -8.1,
+          -22.4
+        ],
+        [
+          -7.9,
+          -15.3
+        ],
+        [
+          -8.2,
+          -8.6
+        ]
+      ],
+      "speed": 1.65,
+      "wait_seconds": 1.5,
+      "waypoint_waits": [
+        0,
+        1.5,
+        0,
+        3.1,
+        0,
+        2.3,
+        0
+      ],
+      "route_length": 35.34,
+      "native_identity_witness": "native-mall-pastry2.state; verified original and existing English local NpcData record"
+    },
+    {
+      "id": "resident.npc1109",
+      "name": "Ruby",
+      "name_ja": "ルージュ",
+      "model": "assets/characters/residents/npc1109/model.json",
+      "scene": 1001,
+      "position": [
+        9.7,
+        0,
+        -7.2
+      ],
+      "heading": 3.1302295063255023,
+      "route": [
+        [
+          9.7,
+          -7.2
+        ],
+        [
+          9.8,
+          -16
+        ],
+        [
+          10.2,
+          -22.3
+        ],
+        [
+          9.2,
+          -26.2
+        ],
+        [
+          7.8,
+          -24.5
+        ],
+        [
+          8.1,
+          -17.5
+        ],
+        [
+          8,
+          -10.5
+        ]
+      ],
+      "speed": 1.82,
+      "wait_seconds": 1.5,
+      "waypoint_waits": [
+        2,
+        0,
+        2.5,
+        0,
+        3,
+        0,
+        0
+      ],
+      "route_length": 39.06,
+      "native_identity_witness": "native-mall-pastry2.state; verified original and existing English local NpcData record"
+    },
+    {
+      "id": "resident.npc1120",
+      "name": "Spadda",
+      "name_ja": "ダウト",
+      "model": "assets/characters/residents/npc1120/model.json",
+      "scene": 1001,
+      "position": [
+        -1.8,
+        0,
+        -4.8
+      ],
+      "heading": 1.4352686128093959,
+      "route": [
+        [
+          -1.8,
+          -4.8
+        ],
+        [
+          0.4,
+          -4.5
+        ],
+        [
+          2.1,
+          -5.4
+        ],
+        [
+          1.5,
+          -7
+        ],
+        [
+          -0.5,
+          -7.5
+        ],
+        [
+          -2,
+          -6.6
+        ]
+      ],
+      "speed": 1.32,
+      "wait_seconds": 1.5,
+      "waypoint_waits": [
+        1.5,
+        0,
+        2.5,
+        0,
+        1.9,
+        0
+      ],
+      "route_length": 11.47,
+      "native_identity_witness": "native-mall-pastry2.state; verified original and existing English local NpcData record"
+    },
+    {
+      "id": "resident.npc1155",
+      "name": "Rosie",
+      "name_ja": "ロゼ",
+      "model": "assets/characters/residents/npc1155/model.json",
+      "scene": 1001,
+      "position": [
+        -2.8,
+        0,
+        -36.7
+      ],
+      "heading": 1.2649174553900437,
+      "route": [
+        [
+          -2.8,
+          -36.7
+        ],
+        [
+          -0.9,
+          -36.1
+        ],
+        [
+          2.4,
+          -37
+        ],
+        [
+          3,
+          -39.3
+        ],
+        [
+          0.3,
+          -40.4
+        ],
+        [
+          -2.8,
+          -39.3
+        ]
+      ],
+      "speed": 1.6,
+      "wait_seconds": 1.5,
+      "waypoint_waits": [
+        0,
+        2.4,
+        0,
+        2.5,
+        0,
+        1.6
+      ],
+      "route_length": 16.59,
+      "native_identity_witness": "native-mall-pastry2.state; verified original and existing English local NpcData record"
+    },
+    {
+      "id": "resident.npc1049",
+      "name": "Lucille",
+      "name_ja": "たまみ",
+      "model": "assets/characters/residents/npc1049/model.json",
+      "scene": 1001,
+      "position": [
+        -9.5,
+        5.5,
+        -18.5
+      ],
+      "heading": -3.1035158279999897,
+      "route": [
+        [
+          -9.5,
+          -18.5
+        ],
+        [
+          -9.9,
+          -29
+        ],
+        [
+          -9.9,
+          -38.5
+        ],
+        [
+          -8.8,
+          -43.1
+        ],
+        [
+          -7.7,
+          -39
+        ],
+        [
+          -8,
+          -29
+        ],
+        [
+          -8.2,
+          -21
+        ]
+      ],
+      "speed": 1.7,
+      "wait_seconds": 1.5,
+      "waypoint_waits": [
+        0,
+        2.3,
+        0,
+        3.4,
+        0,
+        1.4,
+        0
+      ],
+      "route_length": 49.81,
+      "native_identity_witness": "native-mall-pastry2.state; verified original and existing English local NpcData record"
+    },
+    {
+      "id": "resident.npc1061",
+      "name": "Sanderson",
+      "name_ja": "サンダーソン",
+      "model": "assets/characters/residents/npc1061/model.json",
+      "scene": 1001,
+      "position": [
+        9.2,
+        5.5,
+        -19
+      ],
+      "heading": 2.9634997153585956,
+      "route": [
+        [
+          9.2,
+          -19
+        ],
+        [
+          10.1,
+          -24
+        ],
+        [
+          9.7,
+          -33
+        ],
+        [
+          10.2,
+          -42.5
+        ],
+        [
+          8.8,
+          -45
+        ],
+        [
+          7.8,
+          -39
+        ],
+        [
+          8,
+          -30
+        ],
+        [
+          8.1,
+          -23
+        ]
+      ],
+      "speed": 1.88,
+      "wait_seconds": 1.5,
+      "waypoint_waits": [
+        1.5,
+        0,
+        2.7,
+        0,
+        1.3,
+        0,
+        3,
+        0
+      ],
+      "route_length": 52.7,
+      "native_identity_witness": "native-mall-pastry2.state; verified original and existing English local NpcData record"
     }
   ]
 }
