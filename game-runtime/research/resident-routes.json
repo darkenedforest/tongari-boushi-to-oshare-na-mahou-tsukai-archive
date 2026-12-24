@@ -400,6 +400,256 @@
         0
       ],
       "route_length": 16.5
+    },
+    {
+      "id": "resident.npc1035",
+      "name": "Sparkles",
+      "name_ja": "きらり",
+      "model": "assets/characters/residents/npc1035/model.json",
+      "scene": 1000,
+      "position": [
+        78.8,
+        0,
+        63.7
+      ],
+      "heading": 0.3217505543966422,
+      "route": [
+        [
+          78.8,
+          63.7
+        ],
+        [
+          79.6,
+          66.1
+        ],
+        [
+          77.9,
+          67.1
+        ],
+        [
+          76.5,
+          66
+        ],
+        [
+          76.8,
+          64.4
+        ],
+        [
+          78,
+          64.2
+        ]
+      ],
+      "speed": 1.8,
+      "wait_seconds": 1.8,
+      "waypoint_waits": [
+        0,
+        1.8,
+        0,
+        3.1,
+        0,
+        0
+      ],
+      "route_length": 10.07
+    },
+    {
+      "id": "resident.npc1101",
+      "name": "Catherine",
+      "name_ja": "カトリーヌ",
+      "model": "assets/characters/residents/npc1101/model.json",
+      "scene": 1000,
+      "position": [
+        71,
+        0,
+        63.5
+      ],
+      "heading": 1.5707963267948966,
+      "route": [
+        [
+          71,
+          63.5
+        ],
+        [
+          72.5,
+          63.5
+        ],
+        [
+          74.3,
+          64.8
+        ],
+        [
+          74.6,
+          67
+        ],
+        [
+          72.7,
+          67.5
+        ],
+        [
+          71,
+          66.2
+        ]
+      ],
+      "speed": 1.65,
+      "wait_seconds": 1.8,
+      "waypoint_waits": [
+        2.6,
+        0,
+        0,
+        1.4,
+        0,
+        0
+      ],
+      "route_length": 12.75
+    },
+    {
+      "id": "resident.npc1103",
+      "name": "Chocolate",
+      "name_ja": "ココ",
+      "model": "assets/characters/residents/npc1103/model.json",
+      "scene": 1000,
+      "position": [
+        44.3,
+        3,
+        27.2
+      ],
+      "heading": 1.2827408797442708,
+      "route": [
+        [
+          44.3,
+          27.2
+        ],
+        [
+          47,
+          28
+        ],
+        [
+          48.3,
+          30
+        ],
+        [
+          47.3,
+          30.7
+        ],
+        [
+          45.2,
+          31.5
+        ],
+        [
+          44.1,
+          31.2
+        ]
+      ],
+      "speed": 1.75,
+      "wait_seconds": 1.8,
+      "waypoint_waits": [
+        0,
+        0,
+        4,
+        0,
+        0,
+        2
+      ],
+      "route_length": 13.81
+    },
+    {
+      "id": "resident.npc1115",
+      "name": "Julie",
+      "name_ja": "ジュリー",
+      "model": "assets/characters/residents/npc1115/model.json",
+      "scene": 1000,
+      "position": [
+        72.3,
+        3,
+        22.2
+      ],
+      "heading": 1.9074711461816234,
+      "route": [
+        [
+          72.3,
+          22.2
+        ],
+        [
+          74.3,
+          21.5
+        ],
+        [
+          75.1,
+          22
+        ],
+        [
+          75.3,
+          24.2
+        ],
+        [
+          73.6,
+          24.4
+        ],
+        [
+          72,
+          23.1
+        ]
+      ],
+      "speed": 1.6,
+      "wait_seconds": 1.8,
+      "waypoint_waits": [
+        0,
+        1.5,
+        0,
+        0,
+        3,
+        0
+      ],
+      "route_length": 9.99
+    },
+    {
+      "id": "resident.npc1124",
+      "name": "Anthony",
+      "name_ja": "アントニオ",
+      "model": "assets/characters/residents/npc1124/model.json",
+      "scene": 1000,
+      "position": [
+        61,
+        0,
+        70
+      ],
+      "heading": 1.7681918866447774,
+      "route": [
+        [
+          61,
+          70
+        ],
+        [
+          63.5,
+          69.5
+        ],
+        [
+          64,
+          72
+        ],
+        [
+          63,
+          74
+        ],
+        [
+          60.5,
+          73.5
+        ],
+        [
+          60.5,
+          71.5
+        ]
+      ],
+      "speed": 1.8,
+      "wait_seconds": 1.8,
+      "waypoint_waits": [
+        2.1,
+        0,
+        1.6,
+        0,
+        3.3,
+        0
+      ],
+      "route_length": 13.47
     }
   ]
 }
