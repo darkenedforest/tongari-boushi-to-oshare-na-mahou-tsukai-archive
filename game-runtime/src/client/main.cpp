@@ -7,6 +7,7 @@
 #include <emscripten/heap.h>
 #include "tbo/world.hpp"
 #include "tbo/dorm_exterior_routes.hpp"
+#include "tbo/school_routes.hpp"
 #include <algorithm>
 #include <cmath>
 #include <fstream>
@@ -195,7 +196,7 @@ void frame(){
         camera_y+=(self->second.y-camera_y)*camera_follow;
         camera_z+=(target_z-camera_z)*camera_follow;
     }
-    renderer.transition_view(false,{},{0,0,-1},0);renderer.set_dorm_door_frame(0);
+    renderer.transition_view(false,{},{0,0,-1},0);renderer.set_dorm_door_frame(0);renderer.set_school_door_frame(0);
     // Two native camera controllers are retained by the DS. The first is the
     // actual LOWER screen: G3_Font_Display Step19-21, stable counter dialogue.
     // The global camera held the upper screen at capture time; using it here
@@ -225,6 +226,7 @@ void frame(){
         if(stage.contains("door_open")){const float a=stage["door_open"][0],b=stage["door_open"][1],t=std::clamp(c.travel_time/stage.at("duration").get<float>(),0.f,1.f);
             // Authored 3DS curve: opening frames 0–20; hold 20–35; close 35–50.
             renderer.set_dorm_door_frame(a<b?20*t:a>b?35+15*t:a==1?20+15*t:0);}
+        if(stage.contains("school_door_frames")){const float a=stage["school_door_frames"][0],b=stage["school_door_frames"][1],t=std::clamp(c.travel_time/stage.at("duration").get<float>(),0.f,1.f);renderer.set_school_door_frame(a+(b-a)*t);}
 
     }
     if(render.empty())render.push_back({"preview",14,15,0,8,15,0,8,0,0,0,0});
@@ -237,7 +239,7 @@ void frame(){
             const auto low=route["door_bounds"]["min"].get<std::array<float,3>>(),high=route["door_bounds"]["max"].get<std::array<float,3>>();
             if(current_scene==14&&((camera_y<1&&low[1]>5.5f)||(camera_y>5&&high[1]<5.5f)))continue;
             const float distance=renderer.pointer_box(current_scene,pressed_x*w/logical_w,pressed_y*h/logical_h,
-                camera_x,camera_y,camera_z,low,high,w,h,route.value("door_origin",std::array<float,3>{}));
+                camera_x,camera_y,camera_z,low,high,w,h,route.value("door_origin",std::array<float,3>{}),route.value("door_surface_curve",false));
             if(distance>=0&&distance<nearest){nearest=distance;selected=route.at("id").get<std::string>();}
         }
         std::string selected_npc;
@@ -292,7 +294,7 @@ int main(int,char**){if(!SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO))return 1;SDL_Se
     window=SDL_CreateWindow("Tongari Boushi Online",1280,720,SDL_WINDOW_OPENGL|SDL_WINDOW_RESIZABLE|SDL_WINDOW_HIGH_PIXEL_DENSITY);if(!window)return 2;context=SDL_GL_CreateContext(window);if(!context||!renderer.init())return 3;
     try{std::ifstream input("assets/world/connected_routes.json");route_asset=Json::parse(input);}catch(...){return 4;}
     try{std::ifstream input("assets/world/dorm_exterior_routes.json");exterior_routes=tbo::stage_dorm_exterior_routes(Json::parse(input));for(const auto& route:exterior_routes.at("routes"))route_asset["routes"].push_back(route);}catch(...){return 4;}
-    try{std::ifstream input("assets/world/school_routes.json");const auto school=Json::parse(input);for(const auto& route:school.at("routes"))route_asset["routes"].push_back(route);}catch(...){return 4;}
+    try{std::ifstream input("assets/world/school_routes.json");const auto school=tbo::stage_school_routes(Json::parse(input));for(const auto& route:school.at("routes"))route_asset["routes"].push_back(route);}catch(...){return 4;}
     try{std::ifstream input("assets/world/town_routes.json");const auto town=Json::parse(input);for(const auto& route:town.at("routes"))route_asset["routes"].push_back(route);}catch(...){return 4;}
     try{std::ifstream input("assets/world/npcs.json");const auto registry=Json::parse(input);
         for(const auto& actor:registry.at("actors")){std::ifstream model(actor.at("model").get<std::string>());auto asset=Json::parse(model);asset["instance_heading"]=actor.value("heading",0.f);npc_assets.emplace(actor.at("id").get<std::string>(),std::move(asset));}
@@ -308,7 +310,8 @@ int main(int,char**){if(!SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO))return 1;SDL_Se
             const auto catalogue=read("assets/world/"+group+"_scenes.json");
             for(const auto& row:catalogue.at("scenes"))
                 if(!local_world.load_scene_collision(row.at("id"),read(row.at("collision").get<std::string>())))return 5;
-            if(!local_world.load_routes(read("assets/world/"+group+"_routes.json"),true))return 5;
+            auto group_routes=read("assets/world/"+group+"_routes.json");if(group=="school")group_routes=tbo::stage_school_routes(std::move(group_routes));
+            if(!local_world.load_routes(group_routes,true))return 5;
         }
         if(!local_world.load_residents(read("assets/world/residents.json"))){notify("error","Invalid resident routes");return 5;}
         const auto registry=read("assets/world/npcs.json");

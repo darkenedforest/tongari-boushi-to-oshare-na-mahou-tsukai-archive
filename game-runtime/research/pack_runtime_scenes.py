@@ -48,6 +48,7 @@ def asset_groups(root: Path):
         boot.update(p.relative_to(root).as_posix() for p in (assets/folder).rglob("*") if p.is_file())
     boot.update(p.relative_to(root).as_posix() for p in (assets/"scenes").rglob("collision.json"))
     boot.add(checked("assets/scenes/dorm_exterior/door_motion.json"))
+    boot.add(checked("assets/scenes/dorm_exterior/school_door_motion.json"))
     for model in ("assets/characters/player/player.json", "assets/characters/shadow/shadow.json"):
         boot.update(dependencies(model))
     scenes = {14: ("boot", "assets/scenes/gateway_hall/scene.json"),
