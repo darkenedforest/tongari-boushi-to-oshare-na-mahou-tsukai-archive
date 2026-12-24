@@ -12,6 +12,7 @@ repo=root.parent
 out=repo/'public/play-preview'
 out.mkdir(parents=True,exist_ok=True)
 shutil.copytree(online/'assets',root/'assets',dirs_exist_ok=True,ignore=shutil.ignore_patterns('magicians_quest_logo.png','magicians_quest_status_plate.png'))
+subprocess.run([sys.executable,str(root/'research/resolve_g4_school_apron.py')],check=True)
 # Reuse the source G4 hall and convert the existing staff to original G4 models.
 subprocess.run([sys.executable,str(root/'research/package_g4_npcs.py'),str(online)],check=True)
 subprocess.run([sys.executable,str(root/'research/package_g4_player.py'),str(online)],check=True)
