@@ -89,7 +89,8 @@ var Module={canvas:el('canvas'),printErr:console.error,onAbort:reason=>el('statu
   preRun:[()=>{Module.addRunDependency('original-assets');loadPack('boot').then(()=>Module.removeRunDependency('original-assets')).catch(loadingFailed)}]};
 
 function call(name,types=[],args=[]){if(ready&&!openingActive)Module.ccall(name,null,types,args)}
-function startTownPreview(){openingActive=false;el('status').hidden=false;el('openingContinue').hidden=true;el('interact').hidden=false;el('touch').hidden=false;call('tbo_local_start',['string','number','number','number','number','number'],['Apprentice',0,14,15,0,8]);el('canvas').focus()}
+const wantsMall=query.has("mall"),wantsPlaza=query.has("plaza");
+function startTownPreview(){openingActive=false;el('status').hidden=false;el('openingContinue').hidden=true;el('interact').hidden=false;el('touch').hidden=false;call('tbo_local_start',['string','number','number','number','number','number'],wantsMall?['Apprentice',0,1001,0,0,-2.5]:wantsPlaza?['Apprentice',0,1000,76,3,13]:['Apprentice',0,14,15,0,8]);el('canvas').focus()}
 el('openingContinue').onclick=startTownPreview;
 function startOpeningPreview(){
   openingActive=true;el('interact').hidden=true;el('touch').hidden=true;el('status').hidden=false;

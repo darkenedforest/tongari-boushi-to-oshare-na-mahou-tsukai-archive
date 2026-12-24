@@ -30,11 +30,11 @@ struct CameraProfile {V eye,forward;float focal;};
 CameraProfile camera_profile(int scene,float cx,float cy,float cz,bool interior=false){
     if(scene==exterior_scene){
         // The native G4 dorm exterior capture uses a steep overhead view. Keep that established framing relative to the player across the lower terrain; the G3 low-elevation view hid the route behind foreground objects. This is a preview adaptation, not a traced G4 controller.
-        const float y=35645.f/4096.f;
+        float y=35645.f/4096.f;
         // Curved terrain can leave the viewport at wide angles. Keep the original
         // ground rather than inventing fill meshes; an overhead eye offset adapts
         // it to this viewport while retaining the player near the center.
-        const float z=2.f-.5f*std::clamp(cy/3.f,0.f,1.f);
+        float z=2.f-.5f*std::clamp(cy/3.f,0.f,1.f);
         float pitch=-70.f*pi/180;
         // The 400x240 G4 capture frames the player at roughly one quarter of
         // screen height. Adapt the single browser viewport to retain that scale.
@@ -47,7 +47,18 @@ CameraProfile camera_profile(int scene,float cx,float cy,float cz,bool interior=
         frame=frame*frame*(3.f-2.f*frame);
         pitch+=(-25.f*pi/180-pitch)*frame;
         half_fov+=(35.f*pi/180-half_fov)*frame;
+        // G4 mall has a tall, frontal glass entrance. Blend to the native-like
+        // approach framing only on the elevated plaza, not the lower street.
+        float plaza=std::clamp((cx-63.f)/5.f,0.f,1.f)*std::clamp((19.f-cz)/6.f,0.f,1.f)*std::clamp((cy-2.5f)/.5f,0.f,1.f);
+        plaza=plaza*plaza*(3.f-2.f*plaza);
+        y+=(2.2f-y)*plaza;z+=(8.f-z)*plaza;pitch+=(-25.f*pi/180-pitch)*plaza;half_fov+=(15.f*pi/180-half_fov)*plaza;
         return {{cx,cy+y,cz+z},{0,std::sin(pitch),-std::cos(pitch)},1/std::tan(half_fov)};
+    }
+    if(scene==1001){
+        // Native G4 mall entrance camera: 25 degree vertical FOV, near-horizontal
+        // viewing direction. Track the player into the concourse without the
+        // dorm camera climbing through the mall's upper floors.
+        return {{cx,cy+1.5f,cz+8.f},unit({0,-.04f,-1.f}),1/std::tan(12.5f*pi/180)};
     }
     if(scene==61){
         // Normal post-office controller from retained original arrival/exit
@@ -473,6 +484,7 @@ void Renderer::transition_view(bool enabled,V eye,V forward,float fade){
 }
 std::optional<V> Renderer::interior_camera_target(int scene,float x,float y,float z,float aspect) const {
     const auto it=indoor_bounds_.find(scene);if(it==indoor_bounds_.end())return {};
+    if(scene==1001)return V{x,y,z};
     auto b=it->second;
     if(auto regions=indoor_camera_regions_.find(scene);regions!=indoor_camera_regions_.end())
         for(const auto& region:regions->second)if(x>=region[0]-.2f&&x<=region[1]+.2f&&z>=region[2]-.2f&&z<=region[3]+.2f){b=region;break;}
@@ -542,7 +554,7 @@ void Renderer::draw(int width,int height,int scene,float cx,float cy,float cz,co
         glViewport((width-view_w)/2,(height-view_h)/2,view_w,view_h);
         glClearColor(0,0,0,1);
     }else glViewport(0,0,width,height);
-    if(opening){}else if(scene==exterior_scene)glClearColor(.025f*(1-fade_),.035f*(1-fade_),.12f*(1-fade_),1);else glClearColor(.16f*(1-fade_),.155f*(1-fade_),.17f*(1-fade_),1);
+    if(opening){}else if(scene==1001)glClearColor(.20f*(1-fade_),.32f*(1-fade_),.49f*(1-fade_),1);else if(scene==exterior_scene)glClearColor(.025f*(1-fade_),.035f*(1-fade_),.12f*(1-fade_),1);else glClearColor(.16f*(1-fade_),.155f*(1-fade_),.17f*(1-fade_),1);
     glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
     // Source eye/forward from the selected G3 field follow capture at actor (15,0,8).
     const auto profile=camera_override_?CameraProfile{override_eye_,override_forward_,1/std::tan(pi/12)}:camera_profile(scene,cx,cy,cz,indoor_draws_.count(scene)!=0);

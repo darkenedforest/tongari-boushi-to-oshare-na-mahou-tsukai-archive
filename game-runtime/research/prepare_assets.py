@@ -27,6 +27,11 @@ subprocess.run([sys.executable,str(root/'research/package_g4_shadow.py'),str(onl
 subprocess.run([sys.executable,str(root/'research/package_g4_sky.py'),str(online)],check=True)
 subprocess.run([sys.executable,str(root/'research/package_g4_residents.py'),str(online)],check=True)
 shutil.copyfile(root/'research/resident-routes.json',root/'assets/world/residents.json')
+# Optional source-backed mall preview; require its local verified composition.
+if (out/'mall-source-inspection/scene.json').is_file():
+    subprocess.run([sys.executable,str(root/'research/stage_g4_mall_runtime.py'),str(out/'mall-source-inspection')],check=True)
+    plaza=root/'tests/recordings/g4-enrollment-ui/title-camera/plaza-webgl'
+    if (plaza/'scene.json').is_file():subprocess.run([sys.executable,str(root/'research/stage_g4_mall_plaza.py'),str(plaza)],check=True)
 sys.path.insert(0,str(online/'Engineering/Research'))
 from probe_gateway_window_composition import parse_szl_payload,parse_reso,checked_reso_entry,payload,bg_color
 source=online/'Engineering/Source/g3/data/global.lzs'
