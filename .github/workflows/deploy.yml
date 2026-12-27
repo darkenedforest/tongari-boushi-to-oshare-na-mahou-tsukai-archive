@@ -1,6 +1,6 @@
 # Manual owner-approved release only; protected exact evidence required.
 # Exact existing public repository, no alternate site or push trigger.
-name: Deploy approved playable V19 core fixes
+name: Deploy approved playable V20 direct stair tap
 on:
   workflow_dispatch:
     inputs:
@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   transfer:
-    if: github.repository == 'darkenedforest/tongari-boushi-to-oshare-na-mahou-tsukai-archive' && github.ref == 'refs/heads/main' && inputs.approved_raw == '49bad026e968706b9b485aaf6ff0446ebe9bfc05cf65ead0d88d2300ac0d9c45'
+    if: github.repository == 'darkenedforest/tongari-boushi-to-oshare-na-mahou-tsukai-archive' && github.ref == 'refs/heads/main' && inputs.approved_raw == 'e683734443dc1070a346e0b2069b033ff8f1f6996d951423e61940c7a3143cb0'
     environment: v17-pages-transfer
     runs-on: ubuntu-latest
     permissions:
@@ -60,7 +60,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$GITHUB_RUN_ID" =~ ^[1-9][0-9]*$ && "$GITHUB_RUN_ATTEMPT" =~ ^[1-9][0-9]*$ ]]
-          printf 'name=github-pages-v19-%s-%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          printf 'name=github-pages-v20-%s-%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
         id: upload
         with:
@@ -168,7 +168,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 .github/scripts/verify-protected-release-records-v17-v4.py control .github/workflows/deploy.yml .github/scripts/verify-exact-static-v17-v2.py .github/scripts/verify-protected-release-records-v17-v4.py
-          python3 .github/scripts/verify-protected-release-records-v17-v4.py backend "$RUNNER_TEMP/metadata.json" "$GITHUB_RUN_ID" "$ARTIFACT_ID" "github-pages-v19-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$APPROVED_DIGEST" "$GITHUB_SHA"
+          python3 .github/scripts/verify-protected-release-records-v17-v4.py backend "$RUNNER_TEMP/metadata.json" "$GITHUB_RUN_ID" "$ARTIFACT_ID" "github-pages-v20-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$APPROVED_DIGEST" "$GITHUB_SHA"
       - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
         id: deployment
         with:
