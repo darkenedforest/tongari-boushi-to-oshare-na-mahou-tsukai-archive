@@ -1,52 +1,175 @@
-name: Deploy to GitHub Pages
-
+# Manual owner-approved release only; protected exact evidence required.
+# Exact existing public repository, no alternate site or push trigger.
+name: Deploy approved playable V17
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
+    inputs:
+      approved_raw:
+        required: true
+        type: string
+permissions: {}
 concurrency:
   group: pages
-  cancel-in-progress: true
-
+  cancel-in-progress: false
 jobs:
-  build:
+  transfer:
+    if: github.repository == 'darkenedforest/tongari-boushi-to-oshare-na-mahou-tsukai-archive' && github.ref == 'refs/heads/main' && inputs.approved_raw == '513bb87e5a9f60ba831fa90ddc6f16a27e58b0f66f8c1d23b8c973332a6461d7'
+    environment: v17-pages-transfer
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact_id }}
+      artifact-name: ${{ steps.identity.outputs.name }}
     steps:
-      # Action majors below all ship on Node 24 — silences the June 2026 Node-20 deprecation warning.
-      - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Setup Node
-        uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
-          node-version: '22'
-
-      - name: Install dependencies
-        run: npm install
-
-      # No secrets: the site talks to the media-api service, whose URL is
-      # public (src/lib/api.ts). Patch files are served from Cloud Storage.
-      - name: Build
-        run: npm run build
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify independently pinned protected owner control record
+        # Protected owner-reviewed control record must be issued after actual run/attempt is known.
+        # Protected independent record SHA must be outside the candidate commit, no admin bypass.
+        env:
+          APPROVED_CONTROL_COMMIT: ${{ vars.APPROVED_CONTROL_COMMIT }}
+          APPROVED_CONTROL_RECORD_SHA: ${{ vars.APPROVED_CONTROL_RECORD_SHA }}
+          APPROVED_V17_PRIVATE_STAGING_RECEIPT_SHA: ${{ vars.APPROVED_V17_PRIVATE_STAGING_RECEIPT_SHA }}
+          APPROVED_V17_TAR_GENERATION: ${{ vars.APPROVED_V17_TAR_GENERATION }}
+          APPROVED_V17_PROOF_GENERATION: ${{ vars.APPROVED_V17_PROOF_GENERATION }}
+          APPROVED_ROLLBACK_MANIFEST_SHA: ${{ vars.APPROVED_ROLLBACK_MANIFEST_SHA }}
+          APPROVED_ROLLBACK_LEGACY_ROUTE_EVIDENCE_SHA: ${{ vars.APPROVED_ROLLBACK_LEGACY_ROUTE_EVIDENCE_SHA }}
+          CONTROL_RECORD_B64: ${{ secrets.CONTROL_RECORD_B64 }}
+        run: python3 .github/scripts/verify-protected-release-records-v17-v4.py control .github/workflows/deploy.yml .github/scripts/verify-exact-static-v17-v2.py .github/scripts/verify-protected-release-records-v17-v4.py
+      - name: Only exact authorized private transport objects
+        env:
+          V17_PRIVATE_TRANSFER_JSON_B64: ${{ secrets.V17_PRIVATE_TRANSFER_JSON_B64 }}
+          APPROVED_PRIVATE_TRANSFER_BUCKET: ${{ vars.APPROVED_PRIVATE_TRANSFER_BUCKET }}
+          APPROVED_V17_PRIVATE_OBJECT_PREFIX: ${{ vars.APPROVED_V17_PRIVATE_OBJECT_PREFIX }}
+          APPROVED_V17_PRIVATE_TAR_SHA256: ${{ vars.APPROVED_V17_PRIVATE_TAR_SHA256 }}
+          APPROVED_V17_TAR_GENERATION: ${{ vars.APPROVED_V17_TAR_GENERATION }}
+          APPROVED_V17_PROOF_GENERATION: ${{ vars.APPROVED_V17_PROOF_GENERATION }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -m 700 "$RUNNER_TEMP/v17-private"
+          python3 .github/scripts/fetch-private-v17-transport.py all "$RUNNER_TEMP/v17-private"
+          python3 .github/scripts/v17-private-transport.py unpack --archive "$RUNNER_TEMP/v17-private/transport.tar" --proof "$RUNNER_TEMP/v17-private/proof.json" --sha256 "$APPROVED_V17_PRIVATE_TAR_SHA256" --target "$RUNNER_TEMP/v17-private/dist"
+          python3 .github/scripts/verify-exact-static-v17-v2.py tree "$RUNNER_TEMP/v17-private/dist" "$RUNNER_TEMP/v17-private/proof.json"
+      - id: identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_RUN_ID" =~ ^[1-9][0-9]*$ && "$GITHUB_RUN_ATTEMPT" =~ ^[1-9][0-9]*$ ]]
+          printf 'name=github-pages-v17-%s-%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        id: upload
         with:
-          path: dist
-
-  deploy:
-    needs: build
+          path: ${{ runner.temp }}/v17-private/dist
+          name: ${{ steps.identity.outputs.name }}
+          retention-days: 7
+          include-hidden-files: false
+      - name: Reverify exact source after upload
+        run: python3 .github/scripts/verify-exact-static-v17-v2.py tree "$RUNNER_TEMP/v17-private/dist" "$RUNNER_TEMP/v17-private/proof.json"
+  verify-upload:
+    needs: transfer
+    environment: v17-pages-transfer
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      artifact-id: ${{ needs.transfer.outputs.artifact-id }}
+      artifact-name: ${{ needs.transfer.outputs.artifact-name }}
+      artifact-digest: ${{ steps.verify.outputs.digest }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify independently pinned protected owner control record
+        env:
+          APPROVED_CONTROL_COMMIT: ${{ vars.APPROVED_CONTROL_COMMIT }}
+          APPROVED_CONTROL_RECORD_SHA: ${{ vars.APPROVED_CONTROL_RECORD_SHA }}
+          APPROVED_V17_PRIVATE_STAGING_RECEIPT_SHA: ${{ vars.APPROVED_V17_PRIVATE_STAGING_RECEIPT_SHA }}
+          APPROVED_V17_TAR_GENERATION: ${{ vars.APPROVED_V17_TAR_GENERATION }}
+          APPROVED_V17_PROOF_GENERATION: ${{ vars.APPROVED_V17_PROOF_GENERATION }}
+          APPROVED_ROLLBACK_MANIFEST_SHA: ${{ vars.APPROVED_ROLLBACK_MANIFEST_SHA }}
+          APPROVED_ROLLBACK_LEGACY_ROUTE_EVIDENCE_SHA: ${{ vars.APPROVED_ROLLBACK_LEGACY_ROUTE_EVIDENCE_SHA }}
+          CONTROL_RECORD_B64: ${{ secrets.CONTROL_RECORD_B64 }}
+        run: python3 .github/scripts/verify-protected-release-records-v17-v4.py control .github/workflows/deploy.yml .github/scripts/verify-exact-static-v17-v2.py .github/scripts/verify-protected-release-records-v17-v4.py
+      - id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.transfer.outputs.artifact-id }}
+          V17_PRIVATE_TRANSFER_JSON_B64: ${{ secrets.V17_PRIVATE_TRANSFER_JSON_B64 }}
+          APPROVED_PRIVATE_TRANSFER_BUCKET: ${{ vars.APPROVED_PRIVATE_TRANSFER_BUCKET }}
+          APPROVED_V17_PRIVATE_OBJECT_PREFIX: ${{ vars.APPROVED_V17_PRIVATE_OBJECT_PREFIX }}
+          APPROVED_V17_PRIVATE_TAR_SHA256: ${{ vars.APPROVED_V17_PRIVATE_TAR_SHA256 }}
+          APPROVED_V17_TAR_GENERATION: ${{ vars.APPROVED_V17_TAR_GENERATION }}
+          APPROVED_V17_PROOF_GENERATION: ${{ vars.APPROVED_V17_PROOF_GENERATION }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]
+          mkdir -m 700 "$RUNNER_TEMP/v17-private-verify"
+          python3 .github/scripts/fetch-private-v17-transport.py proof-only "$RUNNER_TEMP/v17-private-verify"
+          digest=$(python3 .github/scripts/verify-current-pages-artifact-v17.py "$ARTIFACT_ID" "$RUNNER_TEMP/artifact.zip" "$RUNNER_TEMP/metadata.json")
+          [[ "$digest" =~ ^[0-9a-f]{64}$ ]]
+          python3 .github/scripts/verify-exact-static-v17-v2.py download "$RUNNER_TEMP/artifact.zip" "$RUNNER_TEMP/v17-private-verify/proof.json" "$digest"
+          printf 'digest=%s\n' "$digest" >> "$GITHUB_OUTPUT"
+  deploy:
+    needs: verify-upload
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
     steps:
-      - name: Deploy
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Reverify current exact artifact ID and approved independent digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.verify-upload.outputs.artifact-id }}
+          APPROVED_DIGEST: ${{ needs.verify-upload.outputs.artifact-digest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ && "$APPROVED_DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          actual=$(python3 .github/scripts/verify-current-pages-artifact-v17.py "$ARTIFACT_ID" metadata-only "$RUNNER_TEMP/metadata.json")
+          [[ "$actual" == "$APPROVED_DIGEST" ]]
+      - name: Protected independently reviewed current production readiness and rollback/owner authorization gate
+        # Must bind same source/backend, actual serving revision/100% traffic, exact current
+        # run/attempt/ID/digest; independently protected record SHA and fresh <=900s actual evidence.
+        env:
+          APPROVED_CONTROL_COMMIT: ${{ vars.APPROVED_CONTROL_COMMIT }}
+          APPROVED_PRODUCTION_REVISION: ${{ vars.APPROVED_PRODUCTION_REVISION }}
+          APPROVED_PRODUCTION_CATALOG_SHA: ${{ vars.APPROVED_PRODUCTION_CATALOG_SHA }}
+          APPROVED_PRODUCTION_VERIFIER_SHA: ${{ vars.APPROVED_PRODUCTION_VERIFIER_SHA }}
+          APPROVED_PRODUCTION_ACTUAL_EVIDENCE_SHA: ${{ vars.APPROVED_PRODUCTION_ACTUAL_EVIDENCE_SHA }}
+          APPROVED_CONTROL_RECORD_SHA: ${{ vars.APPROVED_CONTROL_RECORD_SHA }}
+          APPROVED_V17_PRIVATE_STAGING_RECEIPT_SHA: ${{ vars.APPROVED_V17_PRIVATE_STAGING_RECEIPT_SHA }}
+          APPROVED_V17_TAR_GENERATION: ${{ vars.APPROVED_V17_TAR_GENERATION }}
+          APPROVED_V17_PROOF_GENERATION: ${{ vars.APPROVED_V17_PROOF_GENERATION }}
+          APPROVED_ROLLBACK_MANIFEST_SHA: ${{ vars.APPROVED_ROLLBACK_MANIFEST_SHA }}
+          APPROVED_ROLLBACK_LEGACY_ROUTE_EVIDENCE_SHA: ${{ vars.APPROVED_ROLLBACK_LEGACY_ROUTE_EVIDENCE_SHA }}
+          CONTROL_RECORD_B64: ${{ secrets.CONTROL_RECORD_B64 }}
+          APPROVED_BACKEND_RECORD_SHA: ${{ vars.APPROVED_BACKEND_RECORD_SHA }}
+          BACKEND_RECORD_B64: ${{ secrets.BACKEND_RECORD_B64 }}
+          ARTIFACT_ID: ${{ needs.verify-upload.outputs.artifact-id }}
+          APPROVED_DIGEST: ${{ needs.verify-upload.outputs.artifact-digest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/verify-protected-release-records-v17-v4.py control .github/workflows/deploy.yml .github/scripts/verify-exact-static-v17-v2.py .github/scripts/verify-protected-release-records-v17-v4.py
+          python3 .github/scripts/verify-protected-release-records-v17-v4.py backend "$RUNNER_TEMP/metadata.json" "$GITHUB_RUN_ID" "$ARTIFACT_ID" "github-pages-v17-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$APPROVED_DIGEST" "$GITHUB_SHA"
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
         id: deployment
-        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.verify-upload.outputs.artifact-name }}
