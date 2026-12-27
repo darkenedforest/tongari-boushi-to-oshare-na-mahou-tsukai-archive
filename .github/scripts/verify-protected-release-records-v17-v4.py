@@ -1,7 +1,7 @@
 """V2 draft offline verification of independently signed protected release records."""
 import datetime as dt, hashlib, json, os, pathlib, re, sys, base64, urllib.request, urllib.error
-RAW="513bb87e5a9f60ba831fa90ddc6f16a27e58b0f66f8c1d23b8c973332a6461d7"
-SOURCE="af19717a00874666173709579c0f947a14818010"
+RAW="8fdef8956d7b55143f50dfeac7f04d8769ebaab9ac8a3111535e21f275338eaa"
+SOURCE="d87e7cc25f3c39497eb07eb7d21661a768550bc0"
 BACKEND="d95fcbfaae547a7e7cee7990ec44838dc37a6004"
 # Independent protected environment administrators must set these exact pins
 # outside the candidate commit before activation. No usable default.
@@ -39,8 +39,8 @@ def control(workflow,verifier,gate):
     need(d["workflowRef"]==os.environ["GITHUB_WORKFLOW_REF"] and d["workflowSHA256"]==sha(workflow),"wrong workflow")
     need(d["verifierSHA256"]==sha(verifier) and d["gateSHA256"]==sha(gate),"wrong gate")
     need(d["sourceCommit"]==SOURCE and d["raw"]==RAW,"wrong candidate control authorization")
-    need(d["musicProvenanceProofSHA"]=="5c0e061a41e2f7e95554b59064367bca692c5bb348eb358c318c20d25dafa0a1" and d["localTransportProofSHA"]=="b9b3973d75dfa840c8a6de7bbac2be7063427bfcd49a516c75c106102d5576d1" and d["transportTarSHA"]=="dbd0c272a710a33e2b44036fdcad4c6a1a1e065fa754e2152e00449c239ca207" and re.fullmatch("[1-9][0-9]*",os.environ.get("APPROVED_V17_TAR_GENERATION","")) and re.fullmatch("[1-9][0-9]*",os.environ.get("APPROVED_V17_PROOF_GENERATION","")) and d["tarGeneration"]==os.environ["APPROVED_V17_TAR_GENERATION"] and d["proofGeneration"]==os.environ["APPROVED_V17_PROOF_GENERATION"],"wrong exact supplied material and private transport")
-    private_receipt=os.environ.get("APPROVED_V17_PRIVATE_STAGING_RECEIPT_SHA","");need(private_receipt=="ecd23a8626d2b3fb835e19a871822424dd949641090132818d14ad76646b465d" and d["privateStagingReceiptSHA"]==private_receipt,"missing actual private staging receipt")
+    need(d["musicProvenanceProofSHA"]=="5c0e061a41e2f7e95554b59064367bca692c5bb348eb358c318c20d25dafa0a1" and d["localTransportProofSHA"]=="5022c45d7c6639158f82334b2f35d81d72ad1b98141491fd997847b49a97c4a5" and d["transportTarSHA"]=="f907d027496c7317548acc6fa4ea7ea2b28dd25bb45d6e08260b08dc416410d8" and re.fullmatch("[1-9][0-9]*",os.environ.get("APPROVED_V17_TAR_GENERATION","")) and re.fullmatch("[1-9][0-9]*",os.environ.get("APPROVED_V17_PROOF_GENERATION","")) and d["tarGeneration"]==os.environ["APPROVED_V17_TAR_GENERATION"] and d["proofGeneration"]==os.environ["APPROVED_V17_PROOF_GENERATION"],"wrong exact supplied material and private transport")
+    private_receipt=os.environ.get("APPROVED_V17_PRIVATE_STAGING_RECEIPT_SHA","");need(private_receipt=="c2d67cf71e7320042ea6fde2dbec584a62b500a443e4f1d12ba86c87af0622d8" and d["privateStagingReceiptSHA"]==private_receipt,"missing actual private staging receipt")
     # Exact retested V17 core/prose/optional/local-earned scope, not blanket fidelity.
     current={
       "actualV17ProseEvidenceSHA":"1748e1e8a0bb9ab4ca449bb040ff9b364ae29a46473ebffaa1e710cab3fe14af",
@@ -52,10 +52,11 @@ def control(workflow,verifier,gate):
       "actualV17LocalSignedDownloadsEvidenceSHA":"fd7200077c345355603b7e53ddf662cc435abcb887bfdb3cccffecac33fe940f"
     }
     need(d["currentV17ScopedEvidence"]==current and d["currentV17ScopedEvidenceReviewed"] is True and d["noBroaderFidelityCertification"] is True,"missing exact independently reviewed V17 scoped evidence")
+    need(d["currentV18SoundControlEvidence"]=={"sourceCommitProofSHA":"0ade820de03cf4a256286208d5c84a5d6e7315eee2a75821821f458f835f51e3","renderedFieldFixtureSHA":"5f49ec272f87596f5c44758f2f7e08b525a0505bfc680ca5ebb719720ee558b0","renderedModalFixtureSHA":"0a42c4b113091e540c0c85645a877c2b0a6569307d5270a9898e2b5520ddecb0","sourceModuleSHA":"c70c04dbef0f7e88c482623744022bc92b52f557ef85372bf87c232334eeb544","priorV17PublicExactResponseProofSHA":"d82ad279d1773f5eb31ed97817afcddb46b05a85246bc9174ea597876ce9c8c6","renderedCases":49,"fullGameplayRetested":False},"wrong exact V18 scoped sound-control optical evidence")
     need(d["legacyAutoDeploymentDisabled"] is True and d["newWorkflowManualOnlyVerified"] is True and d["oldWorkflowDisableReceiptSHA"]=="c881869e606a506cc46c31339cd1941f236e2c48572718ac332b0b383d5cdacf","legacy auto deployment still active or unverified")
-    mode=d["rollbackMode"]
+    mode=d["rollbackMode"]; need(mode=="exact-prior-artifact","V18 requires exact prior V17 rollback")
     if mode=="exact-prior-artifact":
-        need(d["oldDeployedArtifactVerified"] is True and exact_hex(d["oldDeployedArtifactRaw"],64),"missing original rollback artifact")
+        need(d["oldDeployedArtifactVerified"] is True and d["oldDeployedArtifactRaw"]=="513bb87e5a9f60ba831fa90ddc6f16a27e58b0f66f8c1d23b8c973332a6461d7" and d["oldDeployedArtifactId"]==17985112942 and d["oldDeployedArtifactDigest"]=="a67200b00b9958b973e3e43d3f31c1dfea8a5ead19970c96516c64388668f50c" and d["oldDeployedRunId"]==52131206605 and d["oldDeployedRunAttempt"]==1 and d["oldDeployedControlCommit"]=="5afcdd9453cc669651ac4329fef43e60191e6cd2","missing exact V17 rollback artifact")
     elif mode=="owner-approved-functional-source":
         # The old actual Pages artifact is absent. This alternative intentionally
         # never claims its bytes are known; independent actual legacy route tests
@@ -73,7 +74,7 @@ def bind_artifact(meta, run_id, artifact_id, name, digest, control_commit):
     a=meta["artifact"]; run=meta["run"]; listed=meta["artifacts"]
     need(type(artifact_id)==int and type(run_id)==int and artifact_id>0 and run_id>0,"invalid IDs")
     current,attempt=current_run();need(run_id==current and run["run_attempt"]==attempt,"wrong current run/attempt")
-    need(name==f"github-pages-v17-{current}-{attempt}","wrong immutable attempt artifact name")
+    need(name==f"github-pages-v18-{current}-{attempt}","wrong immutable attempt artifact name")
     need(a["id"]==artifact_id and a["workflow_run"]["id"]==run_id and a["workflow_run"]["head_sha"]==control_commit,"wrong artifact/run identity")
     need(run["id"]==run_id and run["head_sha"]==control_commit and run["head_repository"]["full_name"]==os.environ["GITHUB_REPOSITORY"],"wrong run")
     need(a["name"]==name and a["expired"] is False and a["digest"]=="sha256:"+digest and exact_hex(digest,64),"wrong name/digest")
