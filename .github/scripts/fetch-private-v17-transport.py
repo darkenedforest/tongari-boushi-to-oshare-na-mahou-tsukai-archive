@@ -3,9 +3,9 @@ Expected bucket/object/generation/hash pins supplied independently via protected
 """
 import base64,datetime as dt,hashlib,json,os,pathlib,re,sys,time,urllib.parse,urllib.request
 TAR_BYTES=804689920
-TAR_SHA="f907d027496c7317548acc6fa4ea7ea2b28dd25bb45d6e08260b08dc416410d8"
-PROOF_BYTES=8750491
-PROOF_SHA="9c8729aaa810ae078efeeebf80547b2dc055532eac0204d94b6e78be93b04861"
+TAR_SHA="a4db713dcbb57b30f5e54ae7351111ab04671e1d6321c3b443a551f0e06f01f5"
+PROOF_BYTES=8752708
+PROOF_SHA="2ac283b28865ec5900f901c3a90d046fe6da4287da49365626f3f67b5a6a63d5"
 def need(ok,msg):
     if not ok:raise RuntimeError(msg)
 def env(k):
