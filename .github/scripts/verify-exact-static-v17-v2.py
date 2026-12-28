@@ -1,8 +1,8 @@
 """Exact V17 file and immutable provider archive gate."""
 import hashlib, json, pathlib, stat, sys, tarfile, zipfile, tempfile, shutil
-P="48d7429c381fbf5c1e7b500973c49555e0f482848523dfffa5ebfcf1eb940648"
-R="c8ee078ef2ca59684e7b2659392774dd99eb2b7c59d06804b401d6ba40517f50"
-N="308377dbc18687405c40ed2490a2b18e27e36a8cbda406f9c01f7238bdbcd2e5"
+P="a6827a3030c9544d4696237fe235278328f3d9f05658594aabf0239d91c8e326"
+R="ecc870e6dace635b679b5ab790155a41a086807e7883d5dea207f3cbcd8043ab"
+N="3a0eb30b6c56f8d0d84a25b3f9f210d5ca855c2b7789a58579fd2af69b81ced1"
 def require(ok,msg):
     if not ok: raise SystemExit(msg)
 def sha(b): return hashlib.sha256(b).hexdigest()
@@ -22,7 +22,7 @@ def exact_proof(path):
     p=unlinked(path).read_bytes()
     require(sha(p)==P,"wrong approved proof")
     d=json.loads(p); m=d["filesManifest"]
-    require(len(m)==61042 and d["rawFingerprint"]==R and d["normalizedFingerprint"]==N,"wrong proof identity")
+    require(len(m)==61043 and d["rawFingerprint"]==R and d["normalizedFingerprint"]==N,"wrong proof identity")
     require(all(safe_path(x) for x in m),"unsafe proof")
     return m
 def verify(m, records, read):
@@ -34,7 +34,7 @@ def verify(m, records, read):
         require(b"http://127.0.0.1:55931" not in b,"stage literal: "+k)
         rows[k]=row; total+=len(b); raw.update(k.encode()+b"\0"+b)
     norm=sha(json.dumps(rows,sort_keys=True,separators=(",",":")).encode())
-    require(total==757915941 and total<1_000_000_000 and raw.hexdigest()==R and norm==N,"exact root identity mismatch")
+    require(total==757920394 and total<1_000_000_000 and raw.hexdigest()==R and norm==N,"exact root identity mismatch")
     return {"files":len(rows),"bytes":total,"raw":R,"normalized":N,"proof":P}
 def verify_tree(root,proof):
     root=unlinked(root,True); proof=unlinked(proof)

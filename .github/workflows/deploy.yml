@@ -1,6 +1,6 @@
 # Manual owner-approved release only; protected exact evidence required.
 # Exact existing public repository, no alternate site or push trigger.
-name: Deploy approved playable V23 combined usability and collision
+name: Deploy approved playable V24 title patch tool
 on:
   workflow_dispatch:
     inputs:
@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   transfer:
-    if: github.repository == 'darkenedforest/tongari-boushi-to-oshare-na-mahou-tsukai-archive' && github.ref == 'refs/heads/main' && inputs.approved_raw == 'c8ee078ef2ca59684e7b2659392774dd99eb2b7c59d06804b401d6ba40517f50'
+    if: github.repository == 'darkenedforest/tongari-boushi-to-oshare-na-mahou-tsukai-archive' && github.ref == 'refs/heads/main' && inputs.approved_raw == 'ecc870e6dace635b679b5ab790155a41a086807e7883d5dea207f3cbcd8043ab'
     environment: v17-pages-transfer
     runs-on: ubuntu-latest
     permissions:
@@ -60,7 +60,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$GITHUB_RUN_ID" =~ ^[1-9][0-9]*$ && "$GITHUB_RUN_ATTEMPT" =~ ^[1-9][0-9]*$ ]]
-          printf 'name=github-pages-v23-combined-%s-%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          printf 'name=github-pages-v24-title-%s-%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
         id: upload
         with:
@@ -168,7 +168,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 .github/scripts/verify-protected-release-records-v17-v4.py control .github/workflows/deploy.yml .github/scripts/verify-exact-static-v17-v2.py .github/scripts/verify-protected-release-records-v17-v4.py
-          python3 .github/scripts/verify-protected-release-records-v17-v4.py backend "$RUNNER_TEMP/metadata.json" "$GITHUB_RUN_ID" "$ARTIFACT_ID" "github-pages-v23-combined-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$APPROVED_DIGEST" "$GITHUB_SHA"
+          python3 .github/scripts/verify-protected-release-records-v17-v4.py backend "$RUNNER_TEMP/metadata.json" "$GITHUB_RUN_ID" "$ARTIFACT_ID" "github-pages-v24-title-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$APPROVED_DIGEST" "$GITHUB_SHA"
       - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
         id: deployment
         with:

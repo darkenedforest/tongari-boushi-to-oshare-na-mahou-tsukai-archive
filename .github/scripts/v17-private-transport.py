@@ -1,10 +1,10 @@
 """Exact V17 private transport unpack and canonical stream verification."""
 import argparse,hashlib,json,os,pathlib,stat,tarfile,time,concurrent.futures,io
 from pathlib import Path,PurePosixPath
-P="48d7429c381fbf5c1e7b500973c49555e0f482848523dfffa5ebfcf1eb940648"
-R="c8ee078ef2ca59684e7b2659392774dd99eb2b7c59d06804b401d6ba40517f50"
-N="308377dbc18687405c40ed2490a2b18e27e36a8cbda406f9c01f7238bdbcd2e5"
-COUNT=61042; SIZE=757915941
+P="a6827a3030c9544d4696237fe235278328f3d9f05658594aabf0239d91c8e326"
+R="ecc870e6dace635b679b5ab790155a41a086807e7883d5dea207f3cbcd8043ab"
+N="3a0eb30b6c56f8d0d84a25b3f9f210d5ca855c2b7789a58579fd2af69b81ced1"
+COUNT=61043; SIZE=757920394
 def need(ok,msg):
     if not ok: raise RuntimeError(msg)
 def sha(b):return hashlib.sha256(b).hexdigest()
@@ -83,6 +83,6 @@ def inspect_tar(archive,m,dest=None):
     return r,digest.hexdigest()
 def main():
     p=argparse.ArgumentParser();p.add_argument('cmd',choices=['unpack']);p.add_argument('--archive',type=Path,required=True);p.add_argument('--proof',type=Path,required=True);p.add_argument('--sha256',required=True);p.add_argument('--target',type=Path,required=True);x=p.parse_args()
-    need(x.sha256=="3db8cc5d249cd36d271907a486ca4365c345f0c5908f7276eaf42693cd15df70" and file_sha(x.archive)==x.sha256,'transport hash mismatch')
+    need(x.sha256=="dff0f86f6f0453a08ec4ca97ccd52292f053b9c7455540eeeb4ad5c16f5de1e5" and file_sha(x.archive)==x.sha256,'transport hash mismatch')
     r,digest=inspect_tar(x.archive,manifest(x.proof),x.target);need(digest==x.sha256,'transport changed during unpack');print(json.dumps(r))
 if __name__=='__main__':main()
