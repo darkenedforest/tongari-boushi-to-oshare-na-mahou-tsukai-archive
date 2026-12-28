@@ -1,6 +1,6 @@
 # Manual owner-approved release only; protected exact evidence required.
 # Exact existing public repository, no alternate site or push trigger.
-name: Deploy approved playable V21 continuous movement
+name: Deploy approved playable V22 native voice
 on:
   workflow_dispatch:
     inputs:
@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   transfer:
-    if: github.repository == 'darkenedforest/tongari-boushi-to-oshare-na-mahou-tsukai-archive' && github.ref == 'refs/heads/main' && inputs.approved_raw == 'ba933ae6db8fb6bd6387f5a2a576e182934b3ca3b2d30f3598919fd71561dab5'
+    if: github.repository == 'darkenedforest/tongari-boushi-to-oshare-na-mahou-tsukai-archive' && github.ref == 'refs/heads/main' && inputs.approved_raw == '89c175bab839054a995bd8ea55f2f9a494606f585995fbd46a8819406dd263cc'
     environment: v17-pages-transfer
     runs-on: ubuntu-latest
     permissions:
@@ -60,7 +60,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$GITHUB_RUN_ID" =~ ^[1-9][0-9]*$ && "$GITHUB_RUN_ATTEMPT" =~ ^[1-9][0-9]*$ ]]
-          printf 'name=github-pages-v21-movement-%s-%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          printf 'name=github-pages-v22-native-voice-%s-%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
         id: upload
         with:
@@ -168,7 +168,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 .github/scripts/verify-protected-release-records-v17-v4.py control .github/workflows/deploy.yml .github/scripts/verify-exact-static-v17-v2.py .github/scripts/verify-protected-release-records-v17-v4.py
-          python3 .github/scripts/verify-protected-release-records-v17-v4.py backend "$RUNNER_TEMP/metadata.json" "$GITHUB_RUN_ID" "$ARTIFACT_ID" "github-pages-v21-movement-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$APPROVED_DIGEST" "$GITHUB_SHA"
+          python3 .github/scripts/verify-protected-release-records-v17-v4.py backend "$RUNNER_TEMP/metadata.json" "$GITHUB_RUN_ID" "$ARTIFACT_ID" "github-pages-v22-native-voice-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$APPROVED_DIGEST" "$GITHUB_SHA"
       - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
         id: deployment
         with:
