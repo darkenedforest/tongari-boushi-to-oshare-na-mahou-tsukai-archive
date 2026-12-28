@@ -1,8 +1,8 @@
 """Exact V17 file and immutable provider archive gate."""
 import hashlib, json, pathlib, stat, sys, tarfile, zipfile, tempfile, shutil
-P="622a203f5d81e2d7ace6fc9292f1bcd8fe86b228121eeac17b2dc2b8c4ca6521"
-R="89c175bab839054a995bd8ea55f2f9a494606f585995fbd46a8819406dd263cc"
-N="23b332813d89c0e5c1aed8a90f250f99f934dfa8787151ee61489cfe2b17773b"
+P="48d7429c381fbf5c1e7b500973c49555e0f482848523dfffa5ebfcf1eb940648"
+R="c8ee078ef2ca59684e7b2659392774dd99eb2b7c59d06804b401d6ba40517f50"
+N="308377dbc18687405c40ed2490a2b18e27e36a8cbda406f9c01f7238bdbcd2e5"
 def require(ok,msg):
     if not ok: raise SystemExit(msg)
 def sha(b): return hashlib.sha256(b).hexdigest()
@@ -34,7 +34,7 @@ def verify(m, records, read):
         require(b"http://127.0.0.1:55931" not in b,"stage literal: "+k)
         rows[k]=row; total+=len(b); raw.update(k.encode()+b"\0"+b)
     norm=sha(json.dumps(rows,sort_keys=True,separators=(",",":")).encode())
-    require(total==757916259 and total<1_000_000_000 and raw.hexdigest()==R and norm==N,"exact root identity mismatch")
+    require(total==757915941 and total<1_000_000_000 and raw.hexdigest()==R and norm==N,"exact root identity mismatch")
     return {"files":len(rows),"bytes":total,"raw":R,"normalized":N,"proof":P}
 def verify_tree(root,proof):
     root=unlinked(root,True); proof=unlinked(proof)
