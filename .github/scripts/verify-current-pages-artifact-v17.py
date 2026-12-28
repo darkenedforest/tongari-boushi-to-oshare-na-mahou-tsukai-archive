@@ -13,7 +13,7 @@ def digest(p):
 def fetch(artifact_id,output,metadata):
     repo=os.environ['GITHUB_REPOSITORY'];run=int(os.environ['GITHUB_RUN_ID']);attempt=int(os.environ['GITHUB_RUN_ATTEMPT']);commit=os.environ['GITHUB_SHA']
     need(repo=='darkenedforest/tongari-boushi-to-oshare-na-mahou-tsukai-archive' and run>0 and attempt>0 and re.fullmatch('[0-9a-f]{40}',commit),'wrong current workflow identity')
-    need(artifact_id>0,'wrong artifact id');name=f'github-pages-v26-collision-{run}-{attempt}'
+    need(artifact_id>0,'wrong artifact id');name=f'github-pages-v27-title-{run}-{attempt}'
     base='repos/'+repo+'/actions/'
     artifact=json.loads(gh(base+'artifacts/'+str(artifact_id)));run_info=json.loads(gh(base+'runs/'+str(run)))
     pages=json.loads(gh('--paginate','--slurp',base+'runs/'+str(run)+'/artifacts?per_page=100'));listings=[a for page in pages for a in page['artifacts']];need(all(page['total_count']==len(listings) for page in pages),'incomplete artifact list')
